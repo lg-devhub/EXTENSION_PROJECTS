@@ -1,0 +1,11 @@
+from database import database
+from datetime import date, datetime
+
+class Usuario(database.Model):
+    __tablename = 'usuarios'
+
+    id = database.Column(database.Integer, primary_key=True)
+    nome = database.Column(database.String(100), nullable=False)
+    senha = database.Column(database.String(255), nullable=False)
+    email = database.Column(database.String(150), unique = True, nullable=False)
+    data_cadastro = database.Column(database.Date, nullable=False)
