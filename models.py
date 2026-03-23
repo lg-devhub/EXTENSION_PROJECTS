@@ -1,7 +1,8 @@
 from database import database
 from datetime import date, datetime
+from flask_login import UserMixin
 
-class Usuario(database.Model):
+class Usuario(database.Model, UserMixin):
     __tablename = 'usuarios'
 
     id = database.Column(database.Integer, primary_key=True)

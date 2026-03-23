@@ -1,47 +1,55 @@
-from flask import Flask, render_template, request, redirect
+from flask import Flask, render_template, request, redirect, url_for
+from flask_login import LoginManager, login_required, current_user, logout_user
 from database import database
 from models import Usuario
-from datetime import datetime
-from werkzeug.security import generate_password_hash
+
+# Importação das suas funções customizadas
+import functions.register as register
+import functions.login as login_conta
 
 app = Flask(__name__)
+
+# --- Configurações ---
+app.secret_key = 'igreja_code'
 app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:@localhost/database_igreja'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
+# --- Inicialização de Extensões ---
 database.init_app(app)
+lm = LoginManager(app)
+lm.login_view = 'home'
 
-@app.route('/')
+@lm.user_loader
+def user_loader(id):
+    try:
+        if id is None or id == 'None':
+            return None
+        return database.session.get(Usuario, int(id))
+    except (ValueError, TypeError):
+        return None
+
+# --- Rotas ---
+
+@app.route('/', methods=['GET', 'POST'])
 def home():
-        return render_template('/home.html')
+    
+    return login_conta.logar() 
+
+@app.route('/logout')
+@login_required
+def logout():
+    logout_user()
 
 @app.route('/registrar', methods=['GET', 'POST'])
-def registrar():
-    if request.method == 'POST':
-        nome = request.form.get('nome')
-        email = request.form.get('email')
-        senha = request.form.get('senha')
-        data_nascimento_str = request.form.get('date')
-        
-        senha_criptografada = generate_password_hash(senha)
-        data_objeto = datetime.strptime(data_nascimento_str, '%Y-%m-%d').date()
+def rota_registrar():
+    return register.registrar()
 
-        novo_usuario = Usuario(
-            nome=nome, 
-            email=email, 
-            senha=senha_criptografada, 
-            data_cadastro=data_objeto
-        )
-        
-        try:
-            database.session.add(novo_usuario)
-            database.session.commit()
-            return redirect('/')
-        except Exception as e:
-            print(f"Erro ao salvar: {e}")
-            return "Erro interno no servidor."
+@app.route('/test')
+@login_required
+def teste():
+    return render_template('paginas/test.html')
 
-    return render_template('paginas/register.html')
-
+# --- Execução ---
 if __name__ == '__main__':
     with app.app_context():
         database.create_all()
