@@ -33,12 +33,13 @@ def user_loader(id):
 @app.route('/', methods=['GET', 'POST'])
 def home():
     
-    return login_conta.logar() 
+    return login_conta.logar()
 
 @app.route('/logout')
 @login_required
 def logout():
     logout_user()
+    return render_template('pages/register.html')
 
 @app.route('/registrar', methods=['GET', 'POST'])
 def rota_registrar():
@@ -47,7 +48,7 @@ def rota_registrar():
 @app.route('/test')
 @login_required
 def teste():
-    return render_template('paginas/test.html')
+    return render_template('pages/test.html')
 
 # --- Execução ---
 if __name__ == '__main__':

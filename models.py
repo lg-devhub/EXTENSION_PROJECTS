@@ -6,6 +6,7 @@ class Usuario(database.Model, UserMixin):
     __tablename = 'usuarios'
 
     id = database.Column(database.Integer, primary_key=True)
+    codigo = database.Column(database.String(200), unique = True, nullable = False)
     nome = database.Column(database.String(100), nullable=False)
     senha = database.Column(database.String(255), nullable=False)
     email = database.Column(database.String(150), unique = True, nullable=False)
