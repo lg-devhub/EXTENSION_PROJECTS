@@ -6,10 +6,12 @@
     <title>Document</title>
 </head>
 <body>
+    <p>{{current_user.nome}}</p>
     <p>Ola mundo</p>
     <a href="{{ url_for('rota_registrar') }}">eae</a>
     <a href="{{ url_for('logout') }}">logout</a>
     <a href="{{ url_for('teste') }}">teste</a>
+    <a href="{{ url_for('rota_registrar_cate') }}">registrar filho</a>
 
     <form action="/" method="POST"> 
     email: <input type="email" name="email" id="email">

@@ -2,10 +2,13 @@ from flask import Flask, render_template, request, redirect, url_for
 from flask_login import LoginManager, login_required, current_user, logout_user
 from database import database
 from models import Usuario
+from models import Catequisando
+from models import Documento
 
 # Importação das suas funções customizadas
 import functions.register as register
 import functions.login as login_conta
+import functions.register_cate as register_cate
 
 app = Flask(__name__)
 
@@ -44,6 +47,11 @@ def logout():
 @app.route('/registrar', methods=['GET', 'POST'])
 def rota_registrar():
     return register.registrar()
+
+@app.route('/registrar_cate', methods=['GET', 'POST'])
+@login_required
+def rota_registrar_cate():
+    return register_cate.registrar_cate()
 
 @app.route('/test')
 @login_required
