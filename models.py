@@ -11,3 +11,5 @@ class Usuario(database.Model, UserMixin):
     senha = database.Column(database.String(255), nullable=False)
     email = database.Column(database.String(150), unique = True, nullable=False)
     data_cadastro = database.Column(database.Date, nullable=False)
+    idade = database.Column(database.String(150), nullable=False)
+    curso = database.Column(database.String(150), nullable=False)
