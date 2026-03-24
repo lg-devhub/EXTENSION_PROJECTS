@@ -25,10 +25,9 @@ class Documento(database.Model):
     __tablename__ = 'documentos'
     id = database.Column(database.Integer, primary_key=True)
     id_catequisando = database.Column(database.Integer, database.ForeignKey('catequisandos.id'), nullable=False)
-    
-    nome_documento = database.Column(database.String(200), nullable=False) 
-    tipo_documento = database.Column(database.String(200), nullable=False)
-    caminho_arquivo = database.Column(database.String(200), nullable=False)
-    data_entrega = database.Column(database.Date, nullable=False, default=datetime.utcnow)
+    nome_documento = database.Column(database.String(200),) 
+    tipo_documento = database.Column(database.String(200),)
+    caminho_arquivo = database.Column(database.String(200),)
+    data_entrega = database.Column(database.Date, default=datetime.utcnow)
 
     catequisando = database.relationship('Catequisando', backref=database.backref('documentos', lazy=True))

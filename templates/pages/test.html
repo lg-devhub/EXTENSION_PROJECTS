@@ -6,7 +6,27 @@
     <title>Document</title>
 </head>
 <body>
-    <p>Teste para saber se esta logado</p>
-    <p>{{current_user.nome}}</p>
-</body>
+<h3>Meus Catequisandos Cadastrados</h3>
+<table border="1" cellpadding="10">
+    <thead>
+        <tr>
+            <th>Nome</th>
+            <th>Idade</th>
+            <th>Curso</th>
+            <th>Documentos</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for cate in current_user.catequisandos %}
+        <tr>
+            <td>{{ cate.nome }}</td>
+            <td>{{ cate.idade }} anos</td>
+            <td>{{ cate.curso }}</td>
+            <td>
+                <a href="#">Enviar Arquivos</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table></body>
 </html>

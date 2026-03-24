@@ -15,7 +15,6 @@ def logar():
             login_user(user)
             print(current_user.nome)
             print(current_user.email)
-            print(current_user.data_cadastro)
             return redirect(url_for('teste'))
         else:
             return "E-mail ou senha incorretos"
