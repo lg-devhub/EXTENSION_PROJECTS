@@ -23,10 +23,11 @@
             <td>{{ cate.idade }} anos</td>
             <td>{{ cate.curso }}</td>
             <td>
-                <a href="#">Enviar Arquivos</a>
+                <a href="{{ url_for('documentos_html', id=cate.id) }}">Enviar Arquivos</a>
             </td>
         </tr>
         {% endfor %}
     </tbody>
-</table></body>
+</table>
+</body>
 </html>

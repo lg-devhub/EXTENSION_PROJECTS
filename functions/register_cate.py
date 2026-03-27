@@ -1,11 +1,10 @@
 from flask import render_template, request, redirect, url_for
 from database import database
-from werkzeug.security import generate_password_hash
 from datetime import datetime,date
 from models import Catequisando
 from models import Documento
-from flask_login import login_user, current_user
-import random
+from flask_login import current_user
+import os
 
 def registrar_cate():
     if request.method == 'POST':
@@ -30,7 +29,7 @@ def registrar_cate():
         else:
             curso = "Batismo ou Pré-Catequese"
 
-        novo_catequisano = Catequisando(
+        novo_catequisando = Catequisando(
             nome=nome,
             id_usuario=current_user.id,
             data_cadastro=data_objeto,
@@ -39,31 +38,27 @@ def registrar_cate():
         )
 
         try:
-            database.session.add(novo_catequisano)
-            database.session.flush() 
-            tipos_documentos = []
+            database.session.add(novo_catequisando)
+            database.session.flush()
 
+            folder_name = f"{novo_catequisando.id}_{nome.replace(' ', '_')}"
+            upload_path = os.path.join(os.getcwd(), 'templates/storage/Documentos', folder_name) 
+
+            if not os.path.exists(upload_path):
+                os.makedirs(upload_path)
+
+            tipos_documentos = []
             if curso == "Eucaristia":
-                tipos_documentos = [
-                    'Certidão de batismo',
-                    'Certidão de nascimento ou RG',
-                    'Comprovante de residência'
-                ]
+                tipos_documentos = ['Certidão de batismo', 'Certidão de nascimento ou RG', 'Comprovante de residência']
             elif curso in ["Crisma", "Crisma_Maiores_de_idade"]:
-                tipos_documentos = [
-                    'Certidão de batismo',
-                    'Certidão de nascimento ou RG', 
-                    'Lembrança da primeira eucaristia',
-                    'Foto 3x4 recente',
-                    'Comprovante de residência'
-                ]
+                tipos_documentos = ['Certidão de batismo', 'Certidão de nascimento ou RG', 'Lembrança da primeira eucaristia', 'Foto 3x4 recente', 'Comprovante de residência']
             
             for tipo in tipos_documentos:
                 reserva_doc = Documento(
-                    id_catequisando=novo_catequisano.id,
+                    id_catequisando=novo_catequisando.id,
                     nome_documento=tipo,       
                     tipo_documento="Pendente", 
-                    caminho_arquivo="vazio",   
+                    caminho_arquivo=upload_path,
                     data_entrega=hoje
                 )
                 database.session.add(reserva_doc)

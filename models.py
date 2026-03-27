@@ -1,14 +1,18 @@
 from database import database
 from datetime import datetime
 from flask_login import UserMixin
+from werkzeug.security import generate_password_hash
 
 class Usuario(database.Model, UserMixin):
     __tablename__ = 'usuarios' 
     id = database.Column(database.Integer, primary_key=True)
+    nivel = database.Column(database.String(20), unique=False, nullable=False)
     codigo = database.Column(database.String(200), unique=True, nullable=False)
     nome = database.Column(database.String(100), nullable=False)
     senha = database.Column(database.String(255), nullable=False)
     email = database.Column(database.String(150), unique=True, nullable=False)
+
+
 
 class Catequisando(database.Model):
     __tablename__ = 'catequisandos'

@@ -4,11 +4,13 @@ from database import database
 from models import Usuario
 from models import Catequisando
 from models import Documento
+from werkzeug.security import generate_password_hash
 
 # Importação das suas funções customizadas
 import functions.register as register
 import functions.login as login_conta
 import functions.register_cate as register_cate
+import  functions.documentos as documentos
 
 app = Flask(__name__)
 
@@ -44,9 +46,23 @@ def logout():
     logout_user()
     return render_template('pages/register.html')
 
+@app.route('/documentos/<int:id>')
+def documentos_html(id):
+    pessoa = Catequisando.query.get_or_404(id)
+    return render_template('pages/documentos.html', catequisando=pessoa)
+
+@app.route('/fazer-upload/<int:doc_id>', methods=['POST'])
+@login_required
+def upload(doc_id):
+    return documentos.upload_arquivo(doc_id)
+
 @app.route('/registrar', methods=['GET', 'POST'])
 def rota_registrar():
     return register.registrar()
+
+@app.route('/pokemon', methods=['GET', 'POST'])
+def pokemon():
+    return register.pokemon()
 
 @app.route('/registrar_cate', methods=['GET', 'POST'])
 @login_required
@@ -58,8 +74,31 @@ def rota_registrar_cate():
 def teste():
     return render_template('pages/test.html')
 
+def admin_account():  
+        admin_email = "admin@gmail.com"
+        admin_existe = Usuario.query.filter_by(email=admin_email).first()
+        
+        if not admin_existe:
+            admin = Usuario(
+                nome="admin", 
+                email=admin_email, 
+                senha=generate_password_hash("admin1234"), 
+                codigo=1111,
+                nivel=2
+            )
+            try:
+                database.session.add(admin)
+                database.session.commit()
+                print("Usuário Admin criado com sucesso!")
+            except Exception as e:
+                database.session.rollback()
+                print(f"Erro ao criar admin: {e}")
+        else:
+            print("Usuário admin já existe no banco.")
+
 # --- Execução ---
 if __name__ == '__main__':
     with app.app_context():
         database.create_all()
+        admin_account()
     app.run(debug=True)

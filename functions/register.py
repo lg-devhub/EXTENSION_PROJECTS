@@ -12,7 +12,8 @@ def registrar():
         nome = request.form.get('nome')
         email = request.form.get('email')
         senha = request.form.get('senha')
-        
+        nivel = 1
+
         senha_criptografada = generate_password_hash(senha)
 
         novo_usuario = Usuario(
@@ -20,6 +21,7 @@ def registrar():
             email=email, 
             senha=senha_criptografada, 
             codigo=codigo,
+            nivel = nivel
         )
 
         try:
