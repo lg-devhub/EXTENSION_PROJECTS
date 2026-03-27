@@ -1,10 +1,11 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, abort
 from flask_login import LoginManager, login_required, current_user, logout_user
 from database import database
 from models import Usuario
 from models import Catequisando
 from models import Documento
 from werkzeug.security import generate_password_hash
+from functools import wraps
 
 # Importação das suas funções customizadas
 import functions.register as register
@@ -24,6 +25,20 @@ database.init_app(app)
 lm = LoginManager(app)
 lm.login_view = 'home'
 
+def login_required_nivel(nivel_minimo):
+    def decorator(f):
+        @wraps(f)
+        def decorated_function(*args, **kwargs):
+            if not current_user.is_authenticated:
+                return lm.unauthorized()
+            
+            if current_user.nivel < nivel_minimo:
+                abort(403) 
+                
+            return f(*args, **kwargs)
+        return decorated_function
+    return decorator
+
 @lm.user_loader
 def user_loader(id):
     try:
@@ -40,6 +55,8 @@ def home():
     
     return login_conta.logar()
 
+
+
 @app.route('/logout')
 @login_required
 def logout():
@@ -52,7 +69,7 @@ def documentos_html(id):
     return render_template('pages/documentos.html', catequisando=pessoa)
 
 @app.route('/fazer-upload/<int:doc_id>', methods=['POST'])
-@login_required
+@login_required_nivel(1)
 def upload(doc_id):
     return documentos.upload_arquivo(doc_id)
 
@@ -60,19 +77,21 @@ def upload(doc_id):
 def rota_registrar():
     return register.registrar()
 
-@app.route('/pokemon', methods=['GET', 'POST'])
-def pokemon():
-    return register.pokemon()
-
 @app.route('/registrar_cate', methods=['GET', 'POST'])
-@login_required
+@login_required_nivel(1)
 def rota_registrar_cate():
     return register_cate.registrar_cate()
 
 @app.route('/test')
-@login_required
+@login_required_nivel(1)
 def teste():
     return render_template('pages/test.html')
+
+@app.route('/test_Admin')
+@login_required_nivel(2)
+def teste_admin():
+    dados = database.session.query(Catequisando, Usuario).join(Usuario, Catequisando.id_usuario == Usuario.id).all()
+    return render_template('pages/test_admin.html', dados=dados)
 
 def admin_account():  
         admin_email = "admin@gmail.com"
