@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cadastro Crisma</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_Crisma.css') }}">
+
+</head>
+
+<body>
+
+<div class="header">
+    <div>
+        <h1>Paróquia Sagrada Família</h1>
+        <span>Sistema de Crisma</span>
+    </div>
+    <a href="/">Voltar</a>
+</div>
+
+<div class="container">
+<div class="card">
+
+<form action="/cadastrar_crisma" method="POST" enctype="multipart/form-data">
+
+<div class="title">Cadastro - Crisma</div>
+<div class="subtitle">Preencha os dados do candidato para o Sacramento da Confirmação</div>
+
+<!-- DADOS -->
+<div class="section">
+<h3>Dados do Candidato</h3>
+
+<div class="form-group">
+<label>Nome Completo *</label>
+<input name="nome" required>
+</div>
+
+<div class="row">
+<div class="form-group">
+<label>Data de Nascimento *</label>
+<input id="data_nascimento" name="data_nascimento" required>
+</div>
+
+<div class="form-group">
+<label>CPF</label>
+<input id="cpf" name="cpf">
+</div>
+</div>
+
+<div class="row">
+<div class="form-group">
+<label>RG</label>
+<input name="rg">
+</div>
+
+<div class="form-group">
+<label>Batizado *</label>
+<select name="batizado" required>
+<option>Selecione</option>
+<option>Sim</option>
+<option>Não</option>
+</select>
+</div>
+</div>
+</div>
+
+<!-- RESPONSAVEL (AGORA OPCIONAL) -->
+<div class="section">
+<h3>Dados do Responsável</h3>
+
+<div class="form-group">
+<label>Nome do Responsável</label>
+<input name="nome_responsavel">
+</div>
+
+<div class="row">
+<div class="form-group">
+<label>CPF do Responsável</label>
+<input id="cpf_responsavel" name="cpf_responsavel">
+</div>
+
+<div class="form-group">
+<label>Telefone</label>
+<input id="telefone" name="telefone">
+</div>
+</div>
+
+<div class="form-group">
+<label>E-mail</label>
+<input name="email">
+</div>
+</div>
+
+<!-- ENDEREÇO -->
+<div class="section">
+<h3>Endereço</h3>
+
+<div class="form-group">
+<label>Endereço *</label>
+<input name="endereco" required>
+</div>
+
+<div class="row">
+<div class="form-group">
+<label>Bairro *</label>
+<input name="bairro" required>
+</div>
+
+<div class="form-group">
+<label>Cidade *</label>
+<input name="cidade" required>
+</div>
+</div>
+
+<div class="row">
+<div class="form-group">
+<label>Estado *</label>
+<select name="estado" required>
+<option>Selecione</option>
+<option>SP</option>
+<option>RJ</option>
+</select>
+</div>
+
+<div class="form-group">
+<label>CEP *</label>
+<input id="cep" name="cep" required>
+</div>
+</div>
+</div>
+
+<!-- DOCUMENTOS (IDÊNTICO + 2 NOVOS) -->
+<div class="section">
+<h3>Documentos Necessários</h3>
+
+<div class="form-group">
+<label>Cópia da Certidão de Batismo *</label>
+<div class="file-box">
+<button type="button" onclick="upload('batismo')">Escolher arquivo</button>
+<span id="n1" class="file-name">Nenhum arquivo escolhido</span>
+<input id="batismo" name="batismo" type="file" required onchange="showFile(this,'n1')">
+</div>
+</div>
+
+<div class="form-group">
+<label>Cópia da Certidão de Nascimento ou RG *</label>
+<div class="file-box">
+<button type="button" onclick="upload('documento')">Escolher arquivo</button>
+<span id="n2" class="file-name">Nenhum arquivo escolhido</span>
+<input id="documento" name="documento" type="file" required onchange="showFile(this,'n2')">
+</div>
+</div>
+
+<div class="form-group">
+<label>1 Foto 3x4 Recente *</label>
+<div class="file-box">
+<button type="button" onclick="upload('foto')">Escolher arquivo</button>
+<span id="n3" class="file-name">Nenhum arquivo escolhido</span>
+<input id="foto" name="foto" type="file" required onchange="showFile(this,'n3')">
+</div>
+</div>
+
+<div class="form-group">
+<label>Cópia do Comprovante de Endereço *</label>
+<div class="file-box">
+<button type="button" onclick="upload('comprovante')">Escolher arquivo</button>
+<span id="n4" class="file-name">Nenhum arquivo escolhido</span>
+<input id="comprovante" name="comprovante" type="file" required onchange="showFile(this,'n4')">
+</div>
+</div>
+
+
+
+<div class="form-group">
+<label>Cópia da Lembrança da 1ª Eucaristia</label>
+<div class="file-box">
+<button type="button" onclick="upload('eucaristia')">Escolher arquivo</button>
+<span id="n6" class="file-name">Nenhum arquivo escolhido</span>
+<input id="eucaristia" name="eucaristia" type="file" onchange="showFile(this,'n6')">
+</div>
+</div>
+
+<div class="form-group">
+<label>Observações</label>
+<textarea name="observacoes"></textarea>
+</div>
+
+</div>
+
+<div class="buttons">
+<button type="reset" class="btn btn-cancel">Cancelar</button>
+<button type="submit" class="btn btn-submit">Cadastrar</button>
+</div>
+
+</form>
+
+</div>
+</div>
+
+<h3>Documentos de: {{ catequisando.nome }}</h3>
+    <table border="1" cellpadding="10">
+        <thead>
+            <tr>
+                <th>Documento</th>
+                <th>Data de Entrega</th>
+                <th>Situação</th>
+                <th>Upload</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for doc in catequisando.documentos %}
+            <tr>
+                <td>{{ doc.nome_documento }}</td>
+                <td>{{ doc.data_entrega.strftime('%d/%m/%Y') if doc.data_entrega else 'Pendente' }}</td>
+                <td>{{ doc.tipo_documento }}</td>
+                <td>
+                    <form action="{{ url_for('upload', doc_id=doc.id) }}" method="POST" enctype="multipart/form-data">
+                        <input type="file" name="documento" required> 
+                        <button type="submit">Enviar</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+<script>
+function upload(id){
+    document.getElementById(id).click();
+}
+
+function showFile(input, spanId){
+    const fileName = input.files[0]?.name || "Nenhum arquivo escolhido";
+    document.getElementById(spanId).innerText = fileName;
+}
+</script>
+
+</body>
+</html>
