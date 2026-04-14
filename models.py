@@ -12,7 +12,28 @@ class Usuario(database.Model, UserMixin):
     senha = database.Column(database.String(255), nullable=False)
     email = database.Column(database.String(150), unique=True, nullable=False)
 
+class Responsavel(database.Model):
+    __tablename__ = 'responsavel'
+    id = database.Column(database.Integer, primary_key=True)
+    id_usuario = database.Column(database.Integer, database.ForeignKey('usuarios.id'), nullable=False)
+    nome_responsavel = database.Column(database.String(100), nullable=False)
+    cpf_responsavel = database.Column(database.Date, nullable=False, default=datetime.utcnow)
+    telefone_responsavel = database.Column(database.String(150), nullable=False)
+    email_responsavel = database.Column(database.String(150), nullable=False)
+    
+    usuario_responsavel = database.relationship('Usuario', backref=database.backref('responsavel', lazy=True))
 
+class Endereco(database.Model):
+    __tablename__ = 'endereco'
+    id = database.Column(database.Integer, primary_key=True)
+    id_responsavel = database.Column(database.Integer, database.ForeignKey('responsavel.id'), nullable=False)
+    endereco = database.Column(database.String(150), nullable=False)
+    bairro = database.Column(database.Date, nullable=False)
+    cidade = database.Column(database.String(150), nullable=False)
+    estado = database.Column(database.String(150), nullable=False)
+    cep = database.Column(database.String(150), nullable=False)
+    
+    endereco_responsavel = database.relationship('Responsavel', backref=database.backref('endereco', lazy=True))
 
 class Catequisando(database.Model):
     __tablename__ = 'catequisandos'

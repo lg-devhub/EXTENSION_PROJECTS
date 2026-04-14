@@ -1,24 +1,83 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Catequese</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+
 </head>
 <body>
-    <p>{{current_user.nome}}</p>
-    <p>Ola mundo</p>
-    <a href="{{ url_for('rota_registrar') }}">eae</a>
-    <a href="{{ url_for('logout') }}">logout</a>
-    <a href="{{ url_for('teste') }}">teste</a>
-    <a href="{{ url_for('teste_admin') }}">teste_admin</a>
-    <a href="{{ url_for('rota_registrar_cate') }}">registrar filho</a>
+
+<div class="container">
+
+  <div class="left">
+    <div>
+      <h1>Catequese</h1>
+      <p>Preparação para a Primeira Eucaristia</p>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="box">
+
+      <div class="top">
+        <img src="https://cdn-icons-png.flaticon.com/512/3176/3176363.png">
+        <span>Paróquia Sagrada Família</span>
+      </div>
+
+      <h2>Bem-vindo</h2>
+      <p class="desc">Entre com suas credenciais para acessar o sistema de catequese</p>
 
 
-    <form action="/" method="POST"> 
-    email: <input type="email" name="email" id="email">
-    senha: <input type="password" name="senha" id="senha">
-    <input type="submit" value="logar">
-    </form>
+      
+
+<form action="/" method="POST"> 
+
+      <div class="input-group">
+        <label>E-mail ou Usuário</label>
+        <input type="email" name="email" id="email" placeholder="seu.usuario@gmail.com">
+      </div>
+
+      <div class="input-group password">
+        <label>Senha</label>
+        <input type="password" name="senha" id="senha" placeholder="••••••••">
+        <span class="eye" onclick="toggleSenha()">👁</span>
+      </div>
+
+      <div class="options">
+        <label><input type="checkbox"> Lembrar de mim</label>
+        <a href="#">Esqueceu a senha?</a>
+      </div>
+
+    <input type="submit" value="Entrar" class="btn primary">
+</form>
+
+      <div class="divider"><span>Primeiro acesso?</span></div>
+
+      <a style="color: #000" href="{{ url_for('rota_registrar') }}"><button class="btn outline">Criar Nova Conta</button></a>
+
+
+      <div class="contact">
+        <div>📧 contato@paroquiasagradafamilia.com.br</div>
+        <div>📞 (11) 99999-9999</div>
+        <div>📍 Rua Exemplo, 123 - Centro, Cidade - SP</div>
+        <div>📸 @paroquiasagradafamilia</div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+function toggleSenha(){
+  const input = document.getElementById('senha');
+  input.type = input.type === 'password' ? 'text' : 'password';
+}
+</script>
+
 </body>
 </html>

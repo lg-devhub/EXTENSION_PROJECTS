@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Criar Conta - Paróquia Sagrada Família</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/registro.css') }}">
+
+</head>
+<body>
+
+<div class="container">
+
+  <div class="left">
+    <div>
+      <h1>Catequese</h1>
+      <p>Preparação para a Primeira Eucaristia</p>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="box">
+
+      <div class="top">
+        <img src="https://cdn-icons-png.flaticon.com/512/3176/3176363.png">
+        <span>Paróquia Sagrada Família</span>
+      </div>
+
+      <h2>Criar Conta</h2>
+      <p class="desc">Preencha os dados abaixo para se cadastrar no sistema de catequese</p>
+
+      <form action="/registrar" method="POST"> 
+        <div class="input-group">
+          <label>Nome Completo</label>
+          <input type="text" name="nome" id="nome" placeholder="Digite seu nome completo" required>
+        </div>
+
+        <div class="input-group">
+          <label>E-mail</label>
+          <input type="email" name="email" id="email" placeholder="seu.email@exemplo.com" required>
+        </div>
+
+        <div class="input-group password">
+          <label>Senha</label>
+          <input type="password" name="senha" id="senha" placeholder="Mínimo 6 caracteres" required>
+          <span class="eye" onclick="toggleSenha('senha')">👁</span>
+        </div>
+
+        <div class="input-group password">
+          <label>Confirmar Senha</label>
+          <input type="password" name="confirmar_senha" id="confirmar_senha" placeholder="Digite a senha novamente" required>
+          <span class="eye" onclick="toggleSenha('confirmar_senha')">👁</span>
+        </div>
+
+        <input type="submit" value="Criar Conta" class="btn primary">
+      </form>
+
+      <div class="divider"><span>Já tem uma conta?</span></div>
+
+      <a style="color: #000" href="{{ url_for('home') }}"><button class="btn outline" type="button">Fazer Login</button></a>
+
+      <div class="contact">
+        <div>📧 contato@paroquiasagradafamilia.com.br</div>
+        <div>📞 (11) 99999-9999</div>
+        <div>📍 Rua Exemplo, 123 - Centro, Cidade - SP</div>
+        <div>📸 @paroquiasagradafamilia</div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+function toggleSenha(id){
+  const input = document.getElementById(id);
+  input.type = input.type === 'password' ? 'text' : 'password';
+}
+</script>
+
+</body>
+</html>

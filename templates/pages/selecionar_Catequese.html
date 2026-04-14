@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Cadastro de Aluno</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_aluno.css') }}">
+</head>
+
+<body>
+
+<header>
+  <div class="logo-area">
+    <div class="logo"></div>
+    <div class="logo-text">
+      <h1>Paróquia Sagrada Família</h1>
+      <span>Sistema de Catequese</span>
+    </div>
+  </div>
+
+  <a href="/dashboard.html" class="voltar" style="text-decoration: none; color: #000">← Voltar</a>
+</header>
+
+<main>
+  <h2>Cadastro de Aluno</h2>
+  <div class="subtitle">
+    Selecione o tipo de sacramento para realizar o cadastro
+  </div>
+
+  <div class="cards">
+
+    <!-- Catequese -->
+     <a href="{{ url_for('cadastroCatequese') }}">
+    <div class="card">
+      
+<div class="card-image catequese">
+        <div>
+          <div class="card-title">Catequese</div>
+          <div class="card-subtitle">Preparação para a Primeira Eucaristia</div>
+        </div>
+      </div>
+
+      <div class="card-body">
+        Cadastro para crianças que irão se preparar para receber a Primeira Comunhão.
+        Voltado para alunos entre 8 e 12 anos.
+      </div>
+
+      <div class="card-footer">
+        Clique para cadastrar
+        <span class="arrow">→</span>
+      </div>
+    </div>
+  </a>
+    <!-- Crisma -->
+  
+  <a href="{{ url_for('cadastroCrisma') }}"> 
+    <div class="card">
+      <div class="card-image crisma">
+        <div>
+          <div class="card-title">Crisma</div>
+          <div class="card-subtitle">Sacramento da Confirmação</div>
+        </div>
+      </div>
+
+      <div class="card-body">
+        Cadastro para jovens e adultos que desejam receber o Sacramento da Confirmação.
+        Voltado para candidatos a partir de 14 anos.
+      </div>
+
+      <div class="card-footer">
+        Clique para cadastrar
+        <span class="arrow">→</span>
+      </div>
+    </div>
+  </a>
+  </div>
+</main>
+
+
+
+</body>
+</html>

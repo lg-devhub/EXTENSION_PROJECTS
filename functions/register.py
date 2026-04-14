@@ -12,9 +12,13 @@ def registrar():
         nome = request.form.get('nome')
         email = request.form.get('email')
         senha = request.form.get('senha')
+        confirmar_senha = request.form.get('confirmar_senha')
         nivel = 1
 
         senha_criptografada = generate_password_hash(senha)
+
+        if senha != confirmar_senha:
+            return "As senhas não coincidem"
 
         novo_usuario = Usuario(
             nome=nome, 
@@ -37,4 +41,4 @@ def registrar():
             print(f"Erro ao salvar: {e}")
             return "Erro ao processar o cadastro. O e-mail já pode estar em uso."
 
-    return render_template('pages/register.html')
+    return render_template('pages/registro.html')

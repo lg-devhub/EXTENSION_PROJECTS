@@ -10,7 +10,6 @@ from functools import wraps
 # Importação das suas funções customizadas
 import functions.register as register
 import functions.login as login_conta
-import functions.register_cate as register_cate
 import  functions.documentos as documentos
 
 app = Flask(__name__)
@@ -61,7 +60,7 @@ def home():
 @login_required
 def logout():
     logout_user()
-    return render_template('pages/register.html')
+    return render_template('home.html')
 
 @app.route('/documentos/<int:id>')
 def documentos_html(id):
@@ -77,15 +76,31 @@ def upload(doc_id):
 def rota_registrar():
     return register.registrar()
 
-@app.route('/registrar_cate', methods=['GET', 'POST'])
+@app.route('/selecionar_Catequese', methods=['GET', 'POST'])
 @login_required_nivel(1)
-def rota_registrar_cate():
-    return register_cate.registrar_cate()
+def selecionar_Catequese():
+    return render_template('pages/selecionar_Catequese.html')
 
-@app.route('/test')
+@app.route('/dashboard.html')
 @login_required_nivel(1)
-def teste():
-    return render_template('pages/test.html')
+def principalPage():
+    return render_template('pages/dashboard.html')
+
+@app.route('/cadastro_Catequese.html')
+@login_required_nivel(1)
+def cadastroCatequese():
+    return render_template('pages/cadastro_Catequese.html')
+
+@app.route('/cadastro_Crisma.html')
+@login_required_nivel(1)
+def cadastroCrisma():
+    return render_template('pages/cadastro_Crisma.html')
+
+@app.route('/verificar_situacao')
+@login_required_nivel(1)
+def verificar_situacao():
+    alunos = database.session.query(Catequisando).filter_by(id_usuario=current_user.id).all()
+    return render_template('pages/verificar_situacao.html', alunos=alunos)
 
 @app.route('/test_Admin')
 @login_required_nivel(2)
