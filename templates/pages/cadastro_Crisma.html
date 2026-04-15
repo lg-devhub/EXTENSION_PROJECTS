@@ -1,12 +1,11 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cadastro Catequese</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_Crisma.css') }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro Crisma - Paróquia Sagrada Família</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_Crisma.css') }}">
 </head>
-
 <body>
 
 <div class="header">
@@ -21,193 +20,166 @@
 </div>
 
 <div class="container">
-<div class="card">
+    <div class="card">
+        <form action="/cadastrar_Crisma" method="POST">
 
-<form action="/cadastrar" method="POST" enctype="multipart/form-data">
+            <div class="title">Cadastro - Crisma</div>
+            <div class="subtitle">Preencha os dados do aluno para a Crisma</div>
 
-<div class="title">Cadastro - Crisma</div>
-<div class="subtitle">Preencha os dados do aluno para a Primeira Eucaristia</div>
+            <div class="section">
+                <h3>Dados do Aluno</h3>
+                <div class="form-group">
+                    <label>Nome Completo *</label>
+                    <input id="nome" name="nome" type="text" placeholder="Nome completo do aluno" required>
+                </div>
 
-<!-- ALUNO -->
-<div class="section">
-<h3>Dados do Aluno</h3>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Data de Nascimento *</label>
+                        <input name="data_nascimento" type="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>CPF</label>
+                        <input name="cpf" type="text" placeholder="000.000.000-00">
+                    </div>
+                </div>
 
-<div class="form-group">
-<label>Nome Completo *</label>
-<input id="nome" name="nome" type="text" placeholder="Nome completo do aluno" required>
-</div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>RG</label>
+                        <input name="rg" type="text" placeholder="00.000.000-0">
+                    </div>
+                    <div class="form-group">
+                        <label>Já é batizado? *</label>
+                        <select name="batizado" required>
+                            <option value="">Selecione</option>
+                            <option value="Sim">Sim</option>
+                            <option value="Não">Não</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
 
-<div class="row">
-<div class="form-group">
-<label>Data de Nascimento *</label>
-<input id="data_nascimento" name="data_nascimento" placeholder="dd/mm/aaaa" required>
-</div>
+            <div class="section">
+                <h3>Endereço</h3>
+                <div class="form-group">
+                    <label>Rua/Logradouro *</label>
+                    <input name="endereco" type="text" placeholder="Ex: Rua das Flores, 123" required>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Bairro *</label>
+                        <input name="bairro" type="text" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Cidade *</label>
+                        <input name="cidade" type="text" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Estado *</label>
+                        <input name="estado" type="text" placeholder="Ex: SP" required>
+                    </div>
+                    <div class="form-group">
+                        <label>CEP *</label>
+                        <input name="cep" type="text" placeholder="00000-000" required>
+                    </div>
+                </div>
+            </div>
 
-<div class="form-group">
-<label>CPF</label>
-<input id="cpf" name="cpf" placeholder="000.000.000-00">
-</div>
-</div>
+            <div class="section">
+                <h3>Dados do Responsável</h3>
+                <div class="form-group">
+                    <label>Nome do Responsável *</label>
+                    <input name="nome_responsavel" type="text" required>
+                </div>
+                <div class="form-group">
+                    <label>CPF do Responsável *</label>
+                    <input name="cpf_responsavel" type="text" placeholder="000.000.000-00" required>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Telefone *</label>
+                        <input name="telefone_responsavel" type="text" placeholder="(00) 00000-0000" required>
+                    </div>
+                    <div class="form-group">
+                        <label>E-mail *</label>
+                        <input name="email_responsavel" type="email" placeholder="email@exemplo.com" required>
+                    </div>
+                </div>
+            </div>
 
-<div class="row">
-<div class="form-group">
-<label>RG</label>
-<input id="rg" name="rg" placeholder="00.000.000-0">
-</div>
+            <div class="section">
+                <h3>Documentos</h3>
 
-<div class="form-group">
-<label>Batizado *</label>
-<select id="batizado" name="batizado" required>
-<option value="">Selecione</option>
-<option>Sim</option>
-<option>Não</option>
-</select>
-</div>
-</div>
-</div>
+                <div class="form-group">
+                    <label>Foto do Aluno</label>
+                    <div class="file-box">
+                        <button type="button" onclick="upload('foto')">Escolher arquivo</button>
+                        <span id="n3" class="file-name">Nenhum arquivo escolhido</span>
+                        <input id="foto" name="foto" type="file" onchange="showFile(this,'n3')">
+                    </div>
+                </div>
 
-<!-- RESPONSAVEL -->
-<div class="section">
-<h3>Dados do Responsável</h3>
+                <div class="form-group">
+                    <label>Cópia da Certidão de Nascimento</label>
+                    <div class="file-box">
+                        <button type="button" onclick="upload('certidao')">Escolher arquivo</button>
+                        <span id="n10" class="file-name">Nenhum arquivo escolhido</span>
+                        <input id="certidao" name="certidao_nascimento" type="file" onchange="showFile(this,'n10')">
+                    </div>
+                </div>
 
-<div class="form-group">
-<label>Nome do Responsável *</label>
-<input id="nome_responsavel" name="nome_responsavel" placeholder="Nome completo do responsável" required>
-</div>
+                <div class="form-group">
+                    <label>Cópia do Comprovante de Endereço</label>
+                    <div class="file-box">
+                        <button type="button" onclick="upload('comprovante')">Escolher arquivo</button>
+                        <span id="n4" class="file-name">Nenhum arquivo escolhido</span>
+                        <input id="comprovante" name="comprovante" type="file" onchange="showFile(this,'n4')">
+                    </div>
+                </div>
 
-<div class="row">
-<div class="form-group">
-<label>CPF do Responsável *</label>
-<input id="cpf_responsavel" name="cpf_responsavel" placeholder="000.000.000-00" required>
-</div>
+                <div class="form-group">
+                    <label>Cópia da Lembrança da 1ª Eucaristia</label>
+                    <div class="file-box">
+                        <button type="button" onclick="upload('eucaristia')">Escolher arquivo</button>
+                        <span id="n6" class="file-name">Nenhum arquivo escolhido</span>
+                        <input id="eucaristia" name="eucaristia" type="file" onchange="showFile(this,'n6')">
+                    </div>
+                </div>
 
-<div class="form-group">
-<label>Telefone *</label>
-<input id="telefone_responsavel" name="telefone" placeholder="(00) 00000-0000" required>
-</div>
-</div>
+                <div class="form-group">
+                    <label>Certificado de Batismo</label>
+                    <div class="file-box">
+                        <button type="button" onclick="upload('batismo')">Escolher arquivo</button>
+                        <span id="n11" class="file-name">Nenhum arquivo escolhido</span>
+                        <input id="batismo" name="batismo_cert" type="file" onchange="showFile(this,'n11')">
+                    </div>
+                </div>
 
-<div class="form-group">
-<label>E-mail *</label>
-<input id="email_responsavel" name="email" placeholder="email@exemplo.com" required>
-</div>
-</div>
+                <div class="form-group">
+                    <label>Observações</label>
+                    <textarea name="observacoes"></textarea>
+                </div>
+            </div>
 
-<!-- ENDEREÇO -->
-<div class="section">
-<h3>Endereço</h3>
-
-<div class="form-group">
-<label>Endereço *</label>
-<input id="endereco" name="endereco" placeholder="Rua, Avenida, número" required>
-</div>
-
-<div class="row">
-<div class="form-group">
-<label>Bairro *</label>
-<input id="bairro" name="bairro" placeholder="Bairro" required>
-</div>
-
-<div class="form-group">
-<label>Cidade *</label>
-<input id="cidade" name="cidade" placeholder="Cidade" required>
-</div>
-</div>
-
-<div class="row">
-<div class="form-group">
-<label>Estado *</label>
-<select id="estado" name="estado" required>
-<option value="">Selecione</option>
-<option>SP</option>
-<option>RJ</option>
-<option>MG</option>
-</select>
-</div>
-
-<div class="form-group">
-<label>CEP *</label>
-<input id="cep" name="cep" placeholder="00000-000" required>
-</div>
-</div>
-</div>
-
-<!-- DOCUMENTOS (IDÊNTICO + 2 NOVOS) -->
-<div class="section">
-<h3>Documentos Necessários</h3>
-
-<div class="form-group">
-<label>Cópia da Certidão de Batismo *</label>
-<div class="file-box">
-<button type="button" onclick="upload('batismo')">Escolher arquivo</button>
-<span id="n1" class="file-name">Nenhum arquivo escolhido</span>
-<input id="batismo" name="batismo" type="file" required onchange="showFile(this,'n1')">
-</div>
-</div>
-
-<div class="form-group">
-<label>Cópia da Certidão de Nascimento ou RG *</label>
-<div class="file-box">
-<button type="button" onclick="upload('documento')">Escolher arquivo</button>
-<span id="n2" class="file-name">Nenhum arquivo escolhido</span>
-<input id="documento" name="documento" type="file" required onchange="showFile(this,'n2')">
-</div>
-</div>
-
-<div class="form-group">
-<label>1 Foto 3x4 Recente *</label>
-<div class="file-box">
-<button type="button" onclick="upload('foto')">Escolher arquivo</button>
-<span id="n3" class="file-name">Nenhum arquivo escolhido</span>
-<input id="foto" name="foto" type="file" required onchange="showFile(this,'n3')">
-</div>
-</div>
-
-<div class="form-group">
-<label>Cópia do Comprovante de Endereço *</label>
-<div class="file-box">
-<button type="button" onclick="upload('comprovante')">Escolher arquivo</button>
-<span id="n4" class="file-name">Nenhum arquivo escolhido</span>
-<input id="comprovante" name="comprovante" type="file" required onchange="showFile(this,'n4')">
-</div>
-</div>
-
-
-
-<div class="form-group">
-<label>Cópia da Lembrança da 1ª Eucaristia</label>
-<div class="file-box">
-<button type="button" onclick="upload('eucaristia')">Escolher arquivo</button>
-<span id="n6" class="file-name">Nenhum arquivo escolhido</span>
-<input id="eucaristia" name="eucaristia" type="file" onchange="showFile(this,'n6')">
-</div>
+            <div class="buttons">
+                <button type="submit" class="btn-enviar">Finalizar Cadastro</button>
+            </div>
+        </form>
+    </div>
 </div>
 
-<div class="form-group">
-<label>Observações</label>
-<textarea name="observacoes"></textarea>
-</div>
-
-</div>
-
-<div class="buttons">
-<button type="reset" class="btn btn-cancel">Cancelar</button>
-<button type="submit" class="btn btn-submit">Cadastrar</button>
-</div>
-
-</form>
-
-</div>
-</div>
-</body>
 <script>
-function upload(id){
-    document.getElementById(id).click();
-}
-
-function showFile(input, spanId){
-    const nome = input.files[0]?.name || "Nenhum arquivo escolhido";
-    document.getElementById(spanId).innerText = nome;
-}
+    function upload(id) {
+        document.getElementById(id).click();
+    }
+    function showFile(input, spanId) {
+        let fileName = input.files[0].name;
+        document.getElementById(spanId).innerText = fileName;
+    }
 </script>
 
+</body>
+</html>

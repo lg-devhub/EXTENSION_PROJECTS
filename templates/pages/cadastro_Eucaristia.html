@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro Eucaristia</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_Catequese.css') }}">
+</head>
+
+<body>
+
+<div class="header">
+    <div class="logo-area">
+        <div class="logo"></div>
+        <div class="header-text">
+            <h1>Paróquia Sagrada Família</h1>
+            <span>Sistema de Catequese</span>
+        </div>
+    </div>
+    <a href="/selecionar_Catequese" class="voltar">← Voltar</a>
+</div>
+
+<div class="container">
+    <div class="card">
+
+        <form action="/cadastrar_Eucaristia" method="POST">
+
+            <div class="title">Cadastro - Eucaristia</div>
+            <div class="subtitle">Preencha os dados do aluno para a Primeira Eucaristia</div>
+
+            <div class="section">
+                <h3>Dados do Aluno</h3>
+                <div class="form-group">
+                    <label>Nome Completo *</label>
+                    <input id="nome" name="nome" type="text" placeholder="Nome completo do aluno" required>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Data de Nascimento *</label>
+                        <input id="data_nascimento" name="data_nascimento" type="text" placeholder="dd/mm/aaaa" required>
+                    </div>
+                    <div class="form-group">
+                        <label>CPF</label>
+                        <input id="cpf" name="cpf" type="text" placeholder="000.000.000-00">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>RG</label>
+                        <input id="rg" name="rg" type="text" placeholder="00.000.000-0">
+                    </div>
+                    <div class="form-group">
+                        <label>Batizado *</label>
+                        <select id="batizado" name="batizado" required>
+                            <option value="">Selecione</option>
+                            <option value="Sim">Sim</option>
+                            <option value="Não">Não</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>Dados do Responsável</h3>
+                <div class="form-group">
+                    <label>Nome do Responsável *</label>
+                    <input id="nome_responsavel" name="nome_responsavel" type="text" placeholder="Nome completo" required>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>CPF do Responsável *</label>
+                        <input id="cpf_responsavel" name="cpf_responsavel" type="text" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Telefone *</label>
+                        <input id="telefone_responsavel" name="telefone_responsavel" type="text" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>E-mail *</label>
+                    <input id="email_responsavel" name="email_responsavel" type="email" required>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>Endereço</h3>
+                <div class="form-group">
+                    <label>Endereço *</label>
+                    <input id="endereco" name="endereco" type="text" required>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Bairro *</label>
+                        <input id="bairro" name="bairro" type="text" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Cidade *</label>
+                        <input id="cidade" name="cidade" type="text" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Estado *</label>
+                        <select name="estado" required>
+                            <option value="SP">SP</option>
+                            <option value="RJ">RJ</option>
+                            <option value="MG">MG</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>CEP *</label>
+                        <input id="cep" name="cep" type="text" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>Documentos Necessários</h3>
+
+                <div class="form-group">
+                    <label>Cópia da Certidão de Batismo</label>
+                    <div class="file-box">
+                        <button type="button" onclick="upload('batismo')">Escolher arquivo</button>
+                        <span class="file-name" id="nome-batismo">Nenhum arquivo escolhido</span>
+                        <input id="batismo" name="batismo" type="file" style="display:none" onchange="showFile(this,'nome-batismo')">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Cópia da Certidão de Nascimento ou RG</label>
+                    <div class="file-box">
+                        <button type="button" onclick="upload('doc_id')">Escolher arquivo</button>
+                        <span class="file-name" id="nome-doc_id">Nenhum arquivo escolhido</span>
+                        <input id="doc_id" name="doc_id" type="file" style="display:none" onchange="showFile(this,'nome-doc_id')">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>1 Foto 3x4 Recente</label>
+                    <div class="file-box">
+                        <button type="button" onclick="upload('foto')">Escolher arquivo</button>
+                        <span class="file-name" id="nome-foto">Nenhum arquivo escolhido</span>
+                        <input id="foto" name="foto" type="file" style="display:none" onchange="showFile(this,'nome-foto')">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Cópia do Comprovante de Endereço</label>
+                    <div class="file-box">
+                        <button type="button" onclick="upload('comprovante')">Escolher arquivo</button>
+                        <span class="file-name" id="nome-comprovante">Nenhum arquivo escolhido</span>
+                        <input id="comprovante" name="comprovante" type="file" style="display:none" onchange="showFile(this,'nome-comprovante')">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Observações</label>
+                    <textarea id="observacoes" name="observacoes" placeholder="Informações adicionais (alergias, necessidades especiais, etc.)"></textarea>
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button type="reset" class="btn btn-cancel">Cancelar</button>
+                <button type="submit" class="btn btn-submit">Cadastrar</button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+// Função para simular o clique no input file escondido
+function upload(id){
+    document.getElementById(id).click();
+}
+
+// Função para exibir o nome do arquivo selecionado no span
+function showFile(input, spanId){
+    const nome = input.files[0]?.name || "Nenhum arquivo escolhido";
+    document.getElementById(spanId).innerText = nome;
+}
+</script>
+
+</body>
+</html>

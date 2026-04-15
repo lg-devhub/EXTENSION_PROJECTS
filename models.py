@@ -17,7 +17,7 @@ class Responsavel(database.Model):
     id = database.Column(database.Integer, primary_key=True)
     id_usuario = database.Column(database.Integer, database.ForeignKey('usuarios.id'), nullable=False)
     nome_responsavel = database.Column(database.String(100), nullable=False)
-    cpf_responsavel = database.Column(database.Date, nullable=False, default=datetime.utcnow)
+    cpf_responsavel = database.Column(database.String(20), nullable=False)
     telefone_responsavel = database.Column(database.String(150), nullable=False)
     email_responsavel = database.Column(database.String(150), nullable=False)
     
@@ -28,7 +28,7 @@ class Endereco(database.Model):
     id = database.Column(database.Integer, primary_key=True)
     id_responsavel = database.Column(database.Integer, database.ForeignKey('responsavel.id'), nullable=False)
     endereco = database.Column(database.String(150), nullable=False)
-    bairro = database.Column(database.Date, nullable=False)
+    bairro = database.Column(database.String(150), nullable=False) # MUDADO DE Date PARA String
     cidade = database.Column(database.String(150), nullable=False)
     estado = database.Column(database.String(150), nullable=False)
     cep = database.Column(database.String(150), nullable=False)
@@ -43,6 +43,9 @@ class Catequisando(database.Model):
     data_cadastro = database.Column(database.Date, nullable=False, default=datetime.utcnow)
     idade = database.Column(database.String(150), nullable=False)
     curso = database.Column(database.String(150), nullable=False)
+    cpf = database.Column(database.String(20))
+    rg = database.Column(database.String(20))
+    batizado = database.Column(database.String(10))
     
     usuario_criador = database.relationship('Usuario', backref=database.backref('catequisandos', lazy=True))
 
