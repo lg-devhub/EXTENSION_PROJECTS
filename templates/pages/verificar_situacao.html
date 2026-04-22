@@ -87,13 +87,50 @@
             </div>
         </div>
         <div class="student-actions">
+            {% set dot_color = 'dot-yellow' %}
+            {% set badge_name = 'Em Análise' %}
+            
+            {% if aluno.status == 'aprovado' %}
+                {% set dot_color = 'dot-green' %}
+                {% set badge_name = 'Aprovado/Confirmado' %}
+            {% elif aluno.status == 'desaprovado' %}
+                {% set dot_color = 'dot-red' %}
+                {% set badge_name = 'Documentos Inválidos' %}
+            {% elif aluno.status == 'pendencia' %}
+                {% set dot_color = 'dot-purple' %}
+                {% set badge_name = 'Sem Vagas' %}
+            {% endif %}
+            
             <div class="status-badge yellow">
-                <div class="dot"></div> Em Análise
+                <div class="dot {{ dot_color }}"></div> {{ badge_name }}
             </div>
-            <a href="{{ url_for('documentos_html', id=aluno.id) }}" class="btn-primary">
+            <a href="{{ url_for('visualizar_ficha', id=aluno.id) }}" class="btn-primary">
                 <i class="fa-regular fa-file-lines"></i> Ver Ficha
             </a>
         </div>
+        
+        <!-- Detalhes dos Documentos -->
+        {% if aluno.documentos %}
+        <div class="documents-status-list" style="width: 100%; margin-top: 20px; border-top: 1px solid #eee; padding-top: 15px;">
+            <div style="font-size: 0.85em; font-weight: 600; color: #64748b; margin-bottom: 10px; text-transform: uppercase;">Situação dos Documentos:</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px;">
+                {% for doc in aluno.documentos %}
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 0.9em; padding: 5px 10px; background: #f8fafc; border-radius: 6px;">
+                    {% if doc.status == 'aprovado' %}
+                        <i class="fa-solid fa-circle-check" style="color: #22c55e;"></i>
+                    {% elif doc.status == 'desaprovado' %}
+                        <i class="fa-solid fa-circle-xmark" style="color: #ef4444;"></i>
+                    {% elif doc.status == 'pendencia' %}
+                        <i class="fa-solid fa-circle-exclamation" style="color: #f59e0b;"></i>
+                    {% else %}
+                        <i class="fa-solid fa-circle-notch fa-spin" style="color: #3b82f6;"></i>
+                    {% endif %}
+                    <span style="color: #334155;">{{ doc.nome_documento }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
     </div>
     {% else %}
     <div class="card" style="text-align: center; color: #6b7280; padding: 30px;">

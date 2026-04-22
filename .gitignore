@@ -3,3 +3,4 @@ __pycache__/
 .vscode/
 .env
 instance/
+config_secrets.py

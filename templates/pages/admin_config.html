@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurações - Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_dashboard.css') }}">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <style>
+        .config-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .config-btn {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 35px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            text-decoration: none;
+            color: var(--text-primary);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        .config-btn:hover {
+            border-color: var(--blue);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+            transform: translateY(-2px);
+            color: var(--blue);
+        }
+        .config-btn i.bx {
+            font-size: 45px;
+            color: var(--blue);
+        }
+        .config-btn.drive-btn:hover {
+            border-color: #34A853;
+            color: #34A853;
+        }
+        .config-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .config-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        .voltar-btn {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+        .voltar-btn:hover { color: var(--blue); }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-left">
+            <img src="https://cdn-icons-png.flaticon.com/512/3176/3176363.png" alt="Logo Paróquia">
+            <div class="title-box">
+                <h1>Configurações do Sistema</h1>
+                <p style="color: var(--text-secondary); font-weight: 500;">Painel do Administrador</p>
+            </div>
+        </div>
+        
+        <div class="header-right">
+            <a href="{{ url_for('test_admin') }}" class="voltar-btn">
+                <i class='bx bx-arrow-back'></i> Voltar
+            </a>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="header-section">
+            <h2 style="font-size: 20px; font-weight: 700; color: var(--text-primary);">Acessos e Ferramentas</h2>
+            <p style="color: var(--text-secondary); font-size: 14px; margin-top: 5px;">Configure os professores da instituição, adicione novos auxiliadores ou acesse os arquivos em nuvem.</p>
+        </div>
+
+        <div class="config-container">
+            <a href="#" class="config-btn">
+                <i class='bx bx-user-plus'></i>
+                <div>
+                    <div class="config-title">Adicionar Professores</div>
+                    <div class="config-desc">Cadastrar professores para as turmas</div>
+                </div>
+            </a>
+
+            <a href="#" class="config-btn">
+                <i class='bx bx-group'></i>
+                <div>
+                    <div class="config-title">Adicionar Auxiliadores</div>
+                    <div class="config-desc">Convidar assistentes para o sistema</div>
+                </div>
+            </a>
+
+            <a href="https://drive.google.com/drive/u/5/" target="_blank" class="config-btn drive-btn">
+                <img src="https://cdn-icons-png.flaticon.com/512/5968/5968523.png" width="45" height="45" alt="Google Drive">
+                <div>
+                    <div class="config-title">Acessar Google Drive</div>
+                    <div class="config-desc">Ver planilhas e documentos salvos</div>
+                </div>
+            </a>
+
+            <a href="javascript:void(0)" class="config-btn" onclick="toggleDelimitar()">
+                <i class='bx bx-slider-alt'></i>
+                <div>
+                    <div class="config-title">Delimitar Inscritos</div>
+                    <div class="config-desc">Definir o limite de vagas por curso</div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Painel Retrátil de Delimitação -->
+        <div id="delimitarPanel" style="display: none; background: var(--white); border-radius: 12px; padding: 25px; border: 1px solid var(--border-color); margin-top: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.03);">
+            <h3 style="margin-bottom: 20px; font-size: 18px; color: var(--text-primary);">Definir Limite de Vagas</h3>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500; color: var(--text-secondary);">Eucaristia</label>
+                    <input type="number" id="vagasEucaristia" value="{{ limites.get('vagas_eucaristia', '') }}" placeholder="Ex: 50" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); outline: none; font-size: 15px;">
+                </div>
+                
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500; color: var(--text-secondary);">Crisma para Jovens</label>
+                    <input type="number" id="vagasCrismaJovens" value="{{ limites.get('vagas_crisma_jovens', '') }}" placeholder="Ex: 30" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); outline: none; font-size: 15px;">
+                </div>
+
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500; color: var(--text-secondary);">Crisma para Adultos</label>
+                    <input type="number" id="vagasCrismaAdultos" value="{{ limites.get('vagas_crisma_adultos', '') }}" placeholder="Ex: 20" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); outline: none; font-size: 15px;">
+                </div>
+            </div>
+            
+            <div style="margin-top: 25px; text-align: right;">
+                <button style="padding: 10px 24px; border-radius: 20px; border: none; background: var(--blue); color: white; cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.2s;" onclick="salvarLimites()" onmouseover="this.style.backgroundColor='#2563EB'" onmouseout="this.style.backgroundColor='var(--blue)'">
+                    <i class='bx bx-check'></i> Salvar Limites
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function toggleDelimitar() {
+            const panel = document.getElementById('delimitarPanel');
+            if (panel.style.display === 'none') {
+                panel.style.display = 'block';
+                // Animação suave simples
+                panel.animate([
+                    { opacity: 0, transform: 'translateY(-10px)' },
+                    { opacity: 1, transform: 'translateY(0)' }
+                ], { duration: 300, fill: 'forwards' });
+            } else {
+                panel.style.display = 'none';
+            }
+        }
+        
+        function salvarLimites() {
+            const eucaristia = document.getElementById('vagasEucaristia').value || "0";
+            const crismaJovens = document.getElementById('vagasCrismaJovens').value || "0";
+            const crismaAdultos = document.getElementById('vagasCrismaAdultos').value || "0";
+            
+            fetch('/admin/salvar_limites', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    'vagas_eucaristia': eucaristia,
+                    'vagas_crisma_jovens': crismaJovens,
+                    'vagas_crisma_adultos': crismaAdultos
+                })
+            }).then(res => res.json()).then(data => {
+                if (data.success) {
+                    document.getElementById('delimitarPanel').innerHTML = `
+                        <div style="text-align: center; padding: 30px;">
+                            <i class='bx bx-check-circle' style="font-size: 50px; color: var(--green); margin-bottom: 10px;"></i>
+                            <h3 style="color: var(--text-primary);">Limites salvos com sucesso no Banco de Dados!</h3>
+                        </div>
+                    `;
+                    setTimeout(() => {
+                        location.reload();
+                    }, 2000);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

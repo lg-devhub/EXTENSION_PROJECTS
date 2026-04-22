@@ -1,20 +1,31 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import render_template, request, redirect, url_for
 from database import database
 from models import Usuario
 from werkzeug.security import check_password_hash
-from flask_login import login_user,current_user
+from flask_login import login_user
 
 def logar():
+    """
+    Gerencia o login unificado de usuários e administradores.
+    Níveis de acesso: 1 (Comum), 2 (Admin).
+    """
     if request.method == 'POST':
-        email = request.form.get('email')
+        identificador = request.form.get('email')
         senha_plana = request.form.get('senha')
 
-        user = database.session.query(Usuario).filter_by(email=email).first()
+        # Busca por email ou por nome de usuário (identificador flexível)
+        user = database.session.query(Usuario).filter_by(email=identificador).first()
+        if not user:
+            user = database.session.query(Usuario).filter_by(nome=identificador).first()
 
+        # Validação de senha com hash seguro
         if user and check_password_hash(user.senha, senha_plana):
             login_user(user)
-            print(current_user.nome)
-            print(current_user.email)
+            
+            # Redirecionamento baseado no nível de permissão
+            if user.nivel >= 2:
+                return redirect(url_for('test_admin'))
+                
             return redirect(url_for('principalPage'))
         else:
             return "E-mail ou senha incorretos"

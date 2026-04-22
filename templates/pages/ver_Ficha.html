@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ficha do Aluno - {{ aluno.nome }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_Catequese.css') }}">
+    <style>
+        .info-label { font-weight: bold; color: #555; text-transform: uppercase; font-size: 0.85em; }
+        .info-value { margin-bottom: 15px; font-size: 1.1em; color: #222; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        .document-link { display: inline-block; padding: 8px 15px; background: #e9ecef; border-radius: 5px; color: #007bff; text-decoration: none; margin-right: 10px; border: 1px solid #ddd; }
+        .document-link:hover { background: #dee2e6; }
+        
+        /* Estilos para Documentos e Status */
+        .doc-item { background: #f9f9f9; border: 1px solid #eee; border-radius: 10px; padding: 15px; margin-bottom: 20px; display: flex; gap: 20px; align-items: center; transition: all 0.3s; }
+        .doc-item:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .doc-preview { width: 120px; height: 120px; border-radius: 8px; object-fit: cover; border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1); cursor: pointer; }
+        .doc-info { flex: 1; }
+        .doc-name { font-weight: bold; font-size: 1.1em; margin-bottom: 5px; display: block; }
+        .doc-status-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75em; font-weight: bold; text-transform: uppercase; margin-bottom: 10px; }
+        .status-analise { background: #e0f2fe; color: #0369a1; }
+        .status-aprovado { background: #dcfce7; color: #166534; }
+        .status-desaprovado { background: #fee2e2; color: #991b1b; }
+        .status-pendencia { background: #fef3c7; color: #92400e; }
+        
+        .status-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn-status { border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8em; font-weight: 600; transition: all 0.2s; }
+        .btn-approve { background: #22c55e; color: white; }
+        .btn-approve:hover { background: #16a34a; }
+        .btn-reject { background: #ef4444; color: white; }
+        .btn-reject:hover { background: #dc2626; }
+        .btn-pending { background: #f59e0b; color: white; }
+        .btn-pending:hover { background: #d97706; }
+        .btn-reset { background: #64748b; color: white; }
+        .btn-reset:hover { background: #475569; }
+
+        @media print { .header, .voltar, .buttons-print, .status-actions { display: none; } .container { width: 100%; margin: 0; } .card { border: none; box-shadow: none; } }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo-area">
+        <div class="logo"></div>
+        <div class="header-text">
+            <h1>Paróquia Sagrada Família</h1>
+            <span>Ficha Detalhada do Aluno</span>
+        </div>
+    </div>
+    <a href="{{ url_for('verificar_situacao') }}" class="voltar">← Voltar para Lista</a>
+</div>
+
+<div class="container">
+    <div class="card">
+        <div class="title">Ficha de Inscrição</div>
+        <div class="subtitle">Primeira Eucaristia - ID #{{ aluno.id }}</div>
+
+        <div class="section">
+            <h3><i class="icon">👤</i> Dados do Aluno</h3>
+            <div class="form-group">
+                <div class="info-label">Nome Completo</div>
+                <div class="info-value">{{ aluno.nome }}</div>
+            </div>
+            <div class="row">
+                <div class="form-group">
+                    <div class="info-label">Idade / Curso</div>
+                    <div class="info-value">{{ aluno.idade }} - {{ aluno.curso }}</div>
+                </div>
+                <div class="form-group">
+                    <div class="info-label">CPF</div>
+                    <div class="info-value">{{ aluno.cpf or 'Não informado' }}</div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group">
+                    <div class="info-label">RG</div>
+                    <div class="info-value">{{ aluno.rg or 'Não informado' }}</div>
+                </div>
+                <div class="form-group">
+                    <div class="info-label">Batizado</div>
+                    <div class="info-value">{{ aluno.batizado }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3><i class="icon">🏠</i> Dados do Responsável</h3>
+            {% if responsavel %}
+            <div class="form-group">
+                <div class="info-label">Nome do Responsável</div>
+                <div class="info-value">{{ responsavel.nome_responsavel }}</div>
+            </div>
+            <div class="row">
+                <div class="form-group">
+                    <div class="info-label">CPF do Responsável</div>
+                    <div class="info-value">{{ responsavel.cpf_responsavel }}</div>
+                </div>
+                <div class="form-group">
+                    <div class="info-label">Telefone</div>
+                    <div class="info-value">{{ responsavel.telefone_responsavel }}</div>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="info-label">E-mail</div>
+                <div class="info-value">{{ responsavel.email_responsavel }}</div>
+            </div>
+            {% else %}
+            <div class="info-value">Dados do responsável não encontrados.</div>
+            {% endif %}
+        </div>
+
+        <div class="section">
+            <h3><i class="icon">📍</i> Endereço</h3>
+            {% if endereco %}
+            <div class="form-group">
+                <div class="info-label">Logradouro</div>
+                <div class="info-value">{{ endereco.endereco }}</div>
+            </div>
+            <div class="row">
+                <div class="form-group">
+                    <div class="info-label">Bairro</div>
+                    <div class="info-value">{{ endereco.bairro }}</div>
+                </div>
+                <div class="form-group">
+                    <div class="info-label">Cidade/Estado</div>
+                    <div class="info-value">{{ endereco.cidade }} / {{ endereco.estado }}</div>
+                </div>
+                <div class="form-group">
+                    <div class="info-label">CEP</div>
+                    <div class="info-value">{{ endereco.cep }}</div>
+                </div>
+            </div>
+            {% else %}
+            <div class="info-value">Endereço não cadastrado.</div>
+            {% endif %}
+        </div>
+
+        <div class="section">
+            <h3><i class="icon">📄</i> Documentação Necessária</h3>
+            <div class="documents-grid">
+                {% if documentos %}
+                    {% for doc in documentos %}
+                    <div class="doc-item" id="doc-{{ doc.id }}">
+                        {% if doc.caminho_arquivo.startswith('http') %}
+                            <a href="{{ doc.caminho_arquivo }}" target="_blank">
+                                <div class="doc-preview" style="display: flex; align-items: center; justify-content: center; background: #eee; font-size: 2em;">☁️</div>
+                            </a>
+                        {% elif doc.caminho_arquivo.endswith('.pdf') %}
+                            <a href="{{ url_for('static', filename=doc.caminho_arquivo) }}" target="_blank">
+                                <div class="doc-preview" style="display: flex; align-items: center; justify-content: center; background: #fee2e2; font-size: 2em;">📄</div>
+                            </a>
+                        {% else %}
+                            <img src="{{ url_for('static', filename=doc.caminho_arquivo) }}" class="doc-preview" onclick="window.open(this.src)">
+                        {% endif %}
+
+                        <div class="doc-info">
+                            <span class="doc-name">{{ doc.nome_documento }}</span>
+                            <span class="doc-status-badge status-{{ doc.status }}" id="badge-{{ doc.id }}">
+                                {% if doc.status == 'analise' %}Em Análise
+                                {% elif doc.status == 'aprovado' %}Aprovado (Drive)
+                                {% elif doc.status == 'desaprovado' %}Recusado
+                                {% elif doc.status == 'pendencia' %}Pendente
+                                {% endif %}
+                            </span>
+                            
+                            {% if current_user.nivel == 2 %}
+                            <div class="status-actions">
+                                <button class="btn-status btn-approve" onclick="updateDocStatus({{ doc.id }}, 'aprovado')">Aprovar</button>
+                                <button class="btn-status btn-reject" onclick="updateDocStatus({{ doc.id }}, 'desaprovado')">Recusar</button>
+                                <button class="btn-status btn-pending" onclick="updateDocStatus({{ doc.id }}, 'pendencia')">Pendente</button>
+                                <button class="btn-status btn-reset" onclick="updateDocStatus({{ doc.id }}, 'analise')">Reiniciar</button>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="info-value" style="color: #999; border: none;">Nenhum documento enviado.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="buttons buttons-print">
+            <button type="button" class="btn btn-cancel" onclick="window.print()">Imprimir Ficha</button>
+            <a href="/editar_aluno/{{ aluno.id }}" class="btn btn-submit" style="text-decoration: none; text-align: center;">Editar Dados</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateDocStatus(docId, newStatus) {
+    fetch(`/admin/atualizar_documento_status/${docId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Atualiza a badge visualmente
+            const badge = document.getElementById(`badge-${docId}`);
+            badge.className = `doc-status-badge status-${newStatus}`;
+            
+            const labels = {
+                'analise': 'Em Análise',
+                'aprovado': 'Aprovado (Drive)',
+                'desaprovado': 'Recusado',
+                'pendencia': 'Pendente'
+            };
+            badge.innerText = labels[newStatus];
+            
+            if (newStatus === 'aprovado') {
+                alert('Documento aprovado e enviado para o Google Drive!');
+                location.reload(); // Recarrega para mostrar o ícone de nuvem se necessário
+            }
+        } else {
+            alert('Erro ao atualizar status: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Erro:', error);
+        alert('Erro na requisição.');
+    });
+}
+</script>
+
+</body>
+</html>

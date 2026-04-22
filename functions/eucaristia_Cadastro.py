@@ -1,24 +1,59 @@
-from flask import render_template, request, redirect, url_for, flash
+from flask import render_template, request, redirect, url_for
 from flask_login import current_user
 from database import database
-from models import Catequisando, Endereco, Responsavel
+from models import Catequisando, Endereco, Responsavel, Configuracao, Documento
+import os
+import unicodedata
+import re
+import traceback
+
+# ==========================================
+# UTILITÁRIOS DE ARQUIVOS
+# ==========================================
+
+def formatar_nome_arquivo(nome):
+    """Remove acentos e caracteres especiais para nomes de arquivos seguros."""
+    nome = nome.strip().lower()
+    nome = unicodedata.normalize('NFKD', nome).encode('ascii', 'ignore').decode('ascii')
+    nome = re.sub(r'[^a-z0-9_]', '_', nome)
+    return nome
+
+EXTENSOES_PERMITIDAS = {'pdf', 'jpg', 'jpeg', 'png'}
+def arquivo_valido(filename):
+    """Verifica se a extensão do arquivo é permitida."""
+    return '.' in filename and filename.split('.')[-1].lower() in EXTENSOES_PERMITIDAS
+
+# ==========================================
+# LÓGICA DE CADASTRO - EUCARISTIA
+# ==========================================
 
 def eucaristia_Cadastro():
+    error_message = None
+    
+    # Validação de Limite de Vagas
+    conf = Configuracao.query.filter_by(chave='vagas_eucaristia').first()
+    if conf and conf.valor.isdigit() and int(conf.valor) > 0:
+        qtd_atual = Catequisando.query.filter_by(curso="Eucaristia").count()
+        if qtd_atual >= int(conf.valor):
+            error_message = "O limite de vagas para a turma de Eucaristia foi atingido."
+
     if request.method == 'POST':
+        if error_message:
+            return render_template('pages/cadastro_Eucaristia.html', error_message=error_message)
+
         try:
-            # 1. Criar o Responsável e dar COMMIT imediato para gerar o ID
+            # 1. Criação do Responsável
             novo_Responsavel = Responsavel(
                 id_usuario=current_user.id,
                 nome_responsavel=request.form.get('nome_responsavel'),
                 cpf_responsavel=request.form.get('cpf_responsavel'),
-                # IMPORTANTE: Os nomes abaixo devem ser iguais ao 'name' no HTML
                 telefone_responsavel=request.form.get('telefone_responsavel'),
                 email_responsavel=request.form.get('email_responsavel')
             )
             database.session.add(novo_Responsavel)
-            database.session.commit() # <--- Garante que o ID seja gerado agora
+            database.session.commit() # Commit antecipado para gerar ID do responsável
 
-            # 2. Criar o Endereço usando o ID gerado acima
+            # 2. Criação do Endereço
             novo_Endereco = Endereco(
                 id_responsavel=novo_Responsavel.id,
                 endereco=request.form.get('endereco'),
@@ -28,27 +63,60 @@ def eucaristia_Cadastro():
                 cep=request.form.get('cep')
             )
 
-            # 3. Criar o Catequisando
+            # 3. Criação do Registro do Aluno (Catequisando)
             novo_Catequisando = Catequisando(
                 id_usuario=current_user.id,
                 nome=request.form.get('nome'),
                 idade=request.form.get('data_nascimento'),
-                curso="Eucaristia", # Ou "Crisma" no outro ficheiro
+                curso="Eucaristia",
                 cpf=request.form.get('cpf'),
                 rg=request.form.get('rg'),
                 batizado=request.form.get('batizado')
             )
-
             database.session.add(novo_Endereco)
             database.session.add(novo_Catequisando)
+            database.session.commit() # Commit para gerar ID do catequisando
+
+            # 4. Processamento de Documentos (Salvamento Local Temporário)
+            documentos_campos = {
+                'batismo': 'Certidão de Batismo',
+                'doc_id': 'Documento de Identidade',
+                'foto': 'Foto 3x4',
+                'comprovante': 'Comprovante de Endereço'
+            }
+
+            upload_folder = os.path.join('static', 'uploads', str(novo_Catequisando.id))
+            if not os.path.exists(upload_folder):
+                os.makedirs(upload_folder)
+
+            for campo, label in documentos_campos.items():
+                file = request.files.get(campo)
+                if file and file.filename != '' and arquivo_valido(file.filename):
+                    ext = file.filename.split('.')[-1].lower()
+                    nome_limpo = formatar_nome_arquivo(novo_Catequisando.nome)
+                    nome_final = f"{campo}_{nome_limpo}.{ext}"
+                    
+                    caminho_local = os.path.join(upload_folder, nome_final)
+                    file.save(caminho_local)
+
+                    # Registra o caminho relativo no banco para visualização do admin
+                    caminho_db = f"uploads/{novo_Catequisando.id}/{nome_final}"
+                    
+                    novo_doc = Documento(
+                        id_catequisando=novo_Catequisando.id,
+                        nome_documento=label,
+                        tipo_documento=campo,
+                        caminho_arquivo=caminho_db,
+                        status='analise'
+                    )
+                    database.session.add(novo_doc)
+
             database.session.commit()
-            
-            print("SUCESSO: Tudo salvo corretamente!")
             return redirect(url_for('verificar_situacao'))
 
         except Exception as e:
             database.session.rollback()
-            print(f"ERRO CRÍTICO: {e}")
-            return f"Erro ao salvar: {e}", 500
+            print(f"ERRO NO CADASTRO EUCARISTIA: {traceback.format_exc()}")
+            return f"Erro ao processar cadastro: {e}", 500
 
-    return render_template('pages/cadastro_Eucaristia.html')
+    return render_template('pages/cadastro_Eucaristia.html', error_message=error_message)

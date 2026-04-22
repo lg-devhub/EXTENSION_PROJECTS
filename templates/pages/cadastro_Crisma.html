@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cadastro Crisma - Paróquia Sagrada Família</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_Crisma.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_Catequese.css') }}">
 </head>
 <body>
 
@@ -13,7 +13,7 @@
         <div class="logo"></div>
         <div class="header-text">
             <h1>Paróquia Sagrada Família</h1>
-            <span>Sistema de Crisma</span>
+            <span>Sistema de Catequese</span>
         </div>
     </div>
     <a href="/selecionar_Catequese" class="voltar">← Voltar</a>
@@ -21,10 +21,27 @@
 
 <div class="container">
     <div class="card">
-        <form action="/cadastrar_Crisma" method="POST">
+        <form action="/cadastrar_Crisma" method="POST" enctype="multipart/form-data">
 
             <div class="title">Cadastro - Crisma</div>
             <div class="subtitle">Preencha os dados do aluno para a Crisma</div>
+
+            {% if aviso_parcial %}
+            <div style="background-color: #fffbeb; border: 1px solid #f59e0b; color: #b45309; padding: 20px; border-radius: 12px; margin-bottom: 25px; text-align: center;">
+                <div style="font-size: 30px; margin-bottom: 10px;">⚠️</div>
+                <h3 style="margin-bottom: 5px; font-size: 16px;">Aviso Importante</h3>
+                <p style="font-size: 14px; line-height: 1.5; font-weight: 500;">{{ aviso_parcial }}</p>
+            </div>
+            {% endif %}
+
+            {% if error_message %}
+            <div style="background-color: #fee2e2; border: 1px solid #ef4444; color: #991b1b; padding: 30px 20px; border-radius: 12px; margin-top: 25px; margin-bottom: 25px; text-align: center;">
+                <div style="font-size: 40px; margin-bottom: 10px;">🛑</div>
+                <h3 style="margin-bottom: 10px; font-size: 20px;">Cadastro Indisponível</h3>
+                <p style="font-size: 15px; line-height: 1.5;">{{ error_message }}</p>
+                <p style="margin-top: 15px; font-size: 14px; font-weight: bold;">Por favor, procure a secretaria da Paróquia para mais informações.</p>
+            </div>
+            {% else %}
 
             <div class="section">
                 <h3>Dados do Aluno</h3>
@@ -36,22 +53,21 @@
                 <div class="row">
                     <div class="form-group">
                         <label>Data de Nascimento *</label>
-                        <input name="data_nascimento" type="date" required>
+                        <input id="data_nascimento" name="data_nascimento" type="date" required>
                     </div>
                     <div class="form-group">
                         <label>CPF</label>
-                        <input name="cpf" type="text" placeholder="000.000.000-00">
+                        <input id="cpf" name="cpf" type="text" placeholder="000.000.000-00">
                     </div>
                 </div>
-
                 <div class="row">
                     <div class="form-group">
                         <label>RG</label>
-                        <input name="rg" type="text" placeholder="00.000.000-0">
+                        <input id="rg" name="rg" type="text" placeholder="00.000.000-0">
                     </div>
                     <div class="form-group">
                         <label>Já é batizado? *</label>
-                        <select name="batizado" required>
+                        <select id="batizado" name="batizado" required>
                             <option value="">Selecione</option>
                             <option value="Sim">Sim</option>
                             <option value="Não">Não</option>
@@ -61,73 +77,77 @@
             </div>
 
             <div class="section">
+                <h3>Dados do Responsável</h3>
+                <div class="form-group">
+                    <label>Nome do Responsável *</label>
+                    <input id="nome_responsavel" name="nome_responsavel" type="text" placeholder="Nome completo do responsável" required>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>CPF do Responsável *</label>
+                        <input id="cpf_responsavel" name="cpf_responsavel" type="text" placeholder="000.000.000-00" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Telefone *</label>
+                        <input id="telefone_responsavel" name="telefone_responsavel" type="text" placeholder="(00) 00000-0000" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>E-mail *</label>
+                    <input id="email_responsavel" name="email_responsavel" type="email" placeholder="exemplo@email.com" required>
+                </div>
+            </div>
+
+            <div class="section">
                 <h3>Endereço</h3>
                 <div class="form-group">
-                    <label>Rua/Logradouro *</label>
-                    <input name="endereco" type="text" placeholder="Ex: Rua das Flores, 123" required>
+                    <label>Endereço *</label>
+                    <input id="endereco" name="endereco" type="text" placeholder="Rua, número, complemento" required>
                 </div>
                 <div class="row">
                     <div class="form-group">
                         <label>Bairro *</label>
-                        <input name="bairro" type="text" required>
+                        <input id="bairro" name="bairro" type="text" placeholder="Seu bairro" required>
                     </div>
                     <div class="form-group">
                         <label>Cidade *</label>
-                        <input name="cidade" type="text" required>
+                        <input id="cidade" name="cidade" type="text" placeholder="Sua cidade" required>
                     </div>
                 </div>
                 <div class="row">
                     <div class="form-group">
                         <label>Estado *</label>
-                        <input name="estado" type="text" placeholder="Ex: SP" required>
+                        <select name="estado" required>
+                            <option value="SP">SP</option>
+                            <option value="RJ">RJ</option>
+                            <option value="MG">MG</option>
+                        </select>
                     </div>
                     <div class="form-group">
                         <label>CEP *</label>
-                        <input name="cep" type="text" placeholder="00000-000" required>
+                        <input id="cep" name="cep" type="text" placeholder="00000-000" required>
                     </div>
                 </div>
             </div>
 
             <div class="section">
-                <h3>Dados do Responsável</h3>
-                <div class="form-group">
-                    <label>Nome do Responsável *</label>
-                    <input name="nome_responsavel" type="text" required>
-                </div>
-                <div class="form-group">
-                    <label>CPF do Responsável *</label>
-                    <input name="cpf_responsavel" type="text" placeholder="000.000.000-00" required>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label>Telefone *</label>
-                        <input name="telefone_responsavel" type="text" placeholder="(00) 00000-0000" required>
-                    </div>
-                    <div class="form-group">
-                        <label>E-mail *</label>
-                        <input name="email_responsavel" type="email" placeholder="email@exemplo.com" required>
-                    </div>
-                </div>
-            </div>
-
-            <div class="section">
-                <h3>Documentos</h3>
+                <h3>Documentos Necessários</h3>
 
                 <div class="form-group">
                     <label>Foto do Aluno</label>
                     <div class="file-box">
                         <button type="button" onclick="upload('foto')">Escolher arquivo</button>
-                        <span id="n3" class="file-name">Nenhum arquivo escolhido</span>
-                        <input id="foto" name="foto" type="file" onchange="showFile(this,'n3')">
+                        <span id="nome-foto" class="file-name">Nenhum arquivo escolhido</span>
+                        <input id="foto" name="foto" type="file" style="display:none" onchange="showFile(this,'nome-foto')">
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label>Cópia da Certidão de Nascimento</label>
+                    <label>Cópia da Certidão de Nascimento ou RG</label>
                     <div class="file-box">
                         <button type="button" onclick="upload('certidao')">Escolher arquivo</button>
-                        <span id="n10" class="file-name">Nenhum arquivo escolhido</span>
-                        <input id="certidao" name="certidao_nascimento" type="file" onchange="showFile(this,'n10')">
+                        <span id="nome-certidao" class="file-name">Nenhum arquivo escolhido</span>
+                        <input id="certidao" name="certidao_nascimento" type="file" style="display:none" onchange="showFile(this,'nome-certidao')">
                     </div>
                 </div>
 
@@ -135,8 +155,8 @@
                     <label>Cópia do Comprovante de Endereço</label>
                     <div class="file-box">
                         <button type="button" onclick="upload('comprovante')">Escolher arquivo</button>
-                        <span id="n4" class="file-name">Nenhum arquivo escolhido</span>
-                        <input id="comprovante" name="comprovante" type="file" onchange="showFile(this,'n4')">
+                        <span id="nome-comprovante" class="file-name">Nenhum arquivo escolhido</span>
+                        <input id="comprovante" name="comprovante" type="file" style="display:none" onchange="showFile(this,'nome-comprovante')">
                     </div>
                 </div>
 
@@ -144,29 +164,30 @@
                     <label>Cópia da Lembrança da 1ª Eucaristia</label>
                     <div class="file-box">
                         <button type="button" onclick="upload('eucaristia')">Escolher arquivo</button>
-                        <span id="n6" class="file-name">Nenhum arquivo escolhido</span>
-                        <input id="eucaristia" name="eucaristia" type="file" onchange="showFile(this,'n6')">
+                        <span id="nome-eucaristia" class="file-name">Nenhum arquivo escolhido</span>
+                        <input id="eucaristia" name="eucaristia" type="file" style="display:none" onchange="showFile(this,'nome-eucaristia')">
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label>Certificado de Batismo</label>
+                    <label>Certidão de Batismo</label>
                     <div class="file-box">
                         <button type="button" onclick="upload('batismo')">Escolher arquivo</button>
-                        <span id="n11" class="file-name">Nenhum arquivo escolhido</span>
-                        <input id="batismo" name="batismo_cert" type="file" onchange="showFile(this,'n11')">
+                        <span id="nome-batismo" class="file-name">Nenhum arquivo escolhido</span>
+                        <input id="batismo" name="batismo_cert" type="file" style="display:none" onchange="showFile(this,'nome-batismo')">
                     </div>
                 </div>
 
                 <div class="form-group">
                     <label>Observações</label>
-                    <textarea name="observacoes"></textarea>
+                    <textarea id="observacoes" name="observacoes" placeholder="Informações adicionais (alergias, etc.)"></textarea>
                 </div>
             </div>
 
             <div class="buttons">
-                <button type="submit" class="btn-enviar">Finalizar Cadastro</button>
+                <button type="submit" class="btn btn-submit">Finalizar Cadastro</button>
             </div>
+            {% endif %}
         </form>
     </div>
 </div>

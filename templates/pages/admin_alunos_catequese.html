@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar Alunos Eucaristia - Admin</title>
+    <!-- Reaproveita toda a base estrutural e variáveis -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_dashboard.css') }}">
+    <!-- Estilo específico para essa tela de alunos -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_alunos.css') }}">
+    <!-- Ícones -->
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-left">
+            <img src="https://cdn-icons-png.flaticon.com/512/3176/3176363.png" alt="Logo Paróquia">
+            <div class="title-box">
+                <h1>Gerenciar Alunos — Eucaristia</h1>
+                <p style="color: var(--text-secondary); font-weight: 500;">Painel do Administrador</p>
+            </div>
+        </div>
+        
+        <div class="header-right">
+            <a href="{{ url_for('test_admin') }}" class="voltar-btn">
+                <i class='bx bx-arrow-back'></i> Voltar
+            </a>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- Filtros (Busca e Status) -->
+        <div class="filters-container">
+            <div class="search-box">
+                <i class='bx bx-search'></i>
+                <input type="text" id="searchInput" placeholder="Buscar por nome..." onkeyup="filtrarAlunos()">
+            </div>
+            
+            <div class="select-box">
+                <i class='bx bx-error-circle' style="color: var(--text-secondary);"></i>
+                <select id="statusFilter" onchange="filtrarAlunos()">
+                    <option value="todos">Todos os Status</option>
+                    <option value="aprovado">Aprovado</option>
+                    <option value="analise">Em Análise</option>
+                    <option value="pendencia">Pendência</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Lista de Alunos -->
+        <div class="alunos-list" id="listaAlunos">
+            {% for aluno in alunos %}
+            <div class="aluno-card" data-status="{{ aluno.status }}">
+                <div class="aluno-info">
+                    <!-- Gera um avatar com as iniciais do aluno automaticamente através da API grátis ui-avatars -->
+                    <img src="https://ui-avatars.com/api/?name={{ aluno.nome|urlencode }}&background=EDF2F7&color=4A5568&bold=true" alt="Avatar" class="aluno-avatar">
+                    <div class="aluno-details">
+                        <h4 class="aluno-nome">{{ aluno.nome }}</h4>
+                        <p class="aluno-curso">{{ aluno.curso }} <span class="bullet">•</span> {{ aluno.data_cadastro }}</p>
+                        <p class="aluno-resp">Responsável: {{ aluno.responsavel }}</p>
+                    </div>
+                </div>
+                
+                <div class="aluno-actions">
+                    {% set badge_class = 'badge-warning' %}
+                    {% if aluno.status == 'aprovado' %}{% set badge_class = 'badge-success' %}{% endif %}
+                    {% if aluno.status == 'desaprovado' %}{% set badge_class = 'badge-danger' %}{% endif %}
+                    {% if aluno.status == 'pendencia' %}{% set badge_class = 'badge-info' %}{% endif %}
+                    
+                    <div class="status-badge {{ badge_class }} lbl-status">{{ aluno.status_label }}</div>
+                    
+                    <div class="action-buttons">
+                        <a href="{{ url_for('visualizar_ficha', id=aluno.id) }}" class="btn-blue" style="text-decoration: none;">
+                            <i class='bx bx-low-vision'></i> Ver Detalhes
+                        </a>
+                        <select class="btn-orange" style="appearance: auto; -webkit-appearance: auto; cursor: pointer;" onchange="alteraStatusFrontend(this, {{ aluno.id }})">
+                            <option value="analise" {% if aluno.status == 'analise' %}selected{% endif %}>Em Análise</option>
+                            <option value="aprovado" {% if aluno.status == 'aprovado' %}selected{% endif %}>Aprovado</option>
+                            <option value="desaprovado" {% if aluno.status == 'desaprovado' %}selected{% endif %}>Desaprovado</option>
+                            <option value="pendencia" {% if aluno.status == 'pendencia' %}selected{% endif %}>Pendência</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div style="text-align: center; color: var(--text-secondary); margin-top: 40px;">
+                <i class='bx bx-user-x' style="font-size: 40px; margin-bottom: 10px;"></i>
+                <p>Nenhum aluno cadastrado no momento.</p>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="pagination-info" id="qtdExibindo">
+            Exibindo {{ alunos|length }} de {{ alunos|length }} aluno(s)
+        </div>
+    </main>
+
+    <!-- Simples JS para Filtro -->
+    <script>
+        function filtrarAlunos() {
+            let search = document.getElementById("searchInput").value.toLowerCase();
+            let status = document.getElementById("statusFilter").value;
+            let cards = document.getElementsByClassName("aluno-card");
+            let visiveis = 0;
+
+            for(let i = 0; i < cards.length; i++) {
+                let show = true;
+                let nome = cards[i].querySelector(".aluno-nome").innerText.toLowerCase();
+                let cardStatus = cards[i].getAttribute("data-status");
+
+                if (status !== "todos" && cardStatus !== status) {
+                    show = false;
+                }
+
+                if (search !== "" && !nome.includes(search)) {
+                    show = false;
+                }
+
+                if (show) {
+                    cards[i].style.display = "flex";
+                    visiveis++;
+                } else {
+                    cards[i].style.display = "none";
+                }
+            }
+
+            document.getElementById("qtdExibindo").innerText = `Exibindo ${visiveis} aluno(s)`;
+        }
+
+        // Função de envio e alteração
+        function alteraStatusFrontend(selectElement, id) {
+            const card = selectElement.closest('.aluno-card');
+            const badge = card.querySelector('.lbl-status');
+            const val = selectElement.value;
+            
+            if(val === 'aprovado'){
+                badge.innerText = 'Aprovado/Confirmado';
+                badge.className = 'status-badge badge-success lbl-status';
+                card.setAttribute('data-status', 'aprovado');
+            } else if (val === 'desaprovado') {
+                badge.innerText = 'Documentos Inválidos';
+                badge.className = 'status-badge badge-danger lbl-status';
+                card.setAttribute('data-status', 'desaprovado');
+            } else if (val === 'pendencia') {
+                badge.innerText = 'Sem Vagas';
+                badge.className = 'status-badge badge-info lbl-status';
+                card.setAttribute('data-status', 'pendencia');
+            } else {
+                badge.innerText = 'Em Análise';
+                badge.className = 'status-badge badge-warning lbl-status';
+                card.setAttribute('data-status', 'analise');
+            }
+            
+            // Requisitar pro Banco de dados!
+            fetch('/admin/atualizar_status/' + id, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: val })
+            }).then(res => res.json()).then(data => {
+                if(!data.success) {
+                    alert("Erro ao salvar status no banco de dados.");
+                }
+            }).catch(err => alert("Erro na requisição: " + err));
+            
+            // Depois ele roda o filtro caso voce esteja filtrando por status e mude o status do cara pra um que suma da tela
+            filtrarAlunos();
+        }
+    </script>
+</body>
+</html>

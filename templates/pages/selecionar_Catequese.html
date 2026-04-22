@@ -30,51 +30,83 @@
   <div class="cards">
 
     <!-- EUCARISTIA -->
-     <a href="{{ url_for('cadastroEucaristia') }}">
-    <div class="card">
-      
-<div class="card-image catequese">
-        <div>
-          <div class="card-title">Catequese</div>
-          <div class="card-subtitle">Preparação para a Primeira Eucaristia</div>
+    {% if eucaristia_lotado %}
+    <a href="javascript:void(0)" onclick="showVagasEsgotadas('Eucaristia')">
+    {% else %}
+    <a href="{{ url_for('cadastroEucaristia') }}">
+    {% endif %}
+      <div class="card">
+        <div class="card-image catequese">
+          <div>
+            <div class="card-title">Eucaristia</div>
+            <div class="card-subtitle">Preparação para a<br>Primeira Eucaristia</div>
+          </div>
+        </div>
+
+        <div class="card-body">
+          Cadastro para crianças que irão se preparar para receber a Primeira Comunhão.
+          Voltado para alunos entre 8 e 12 anos.
+        </div>
+
+        <div class="card-footer">
+          Clique para cadastrar
+          <span class="arrow">→</span>
         </div>
       </div>
+    </a>
 
-      <div class="card-body">
-        Cadastro para crianças que irão se preparar para receber a Primeira Comunhão.
-        Voltado para alunos entre 8 e 12 anos.
-      </div>
-
-      <div class="card-footer">
-        Clique para cadastrar
-        <span class="arrow">→</span>
-      </div>
-    </div>
-  </a>
     <!-- CRISMA -->
-  
-  <a href="{{ url_for('cadastroCrisma') }}"> 
-    <div class="card">
-      <div class="card-image crisma">
-        <div>
-          <div class="card-title">Crisma</div>
-          <div class="card-subtitle">Sacramento da Confirmação</div>
+    {% if crisma_lotado %}
+    <a href="javascript:void(0)" onclick="showVagasEsgotadas('Crisma')">
+    {% else %}
+    <a href="{{ url_for('cadastroCrisma') }}"> 
+    {% endif %}
+      <div class="card">
+        <div class="card-image crisma">
+          <div>
+            <div class="card-title">Crismandos</div>
+            <div class="card-subtitle">Sacramento da<br>Confirmação</div>
+          </div>
+        </div>
+
+        <div class="card-body">
+          Cadastro para jovens e adultos que desejam receber o Sacramento da Confirmação.
+          Voltado para candidatos a partir de 14 anos.
+        </div>
+
+        <div class="card-footer">
+          Clique para cadastrar
+          <span class="arrow">→</span>
         </div>
       </div>
-
-      <div class="card-body">
-        Cadastro para jovens e adultos que desejam receber o Sacramento da Confirmação.
-        Voltado para candidatos a partir de 14 anos.
-      </div>
-
-      <div class="card-footer">
-        Clique para cadastrar
-        <span class="arrow">→</span>
-      </div>
-    </div>
-  </a>
+    </a>
   </div>
 </main>
+
+<!-- Modal de Aviso -->
+<div id="modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(4px);">
+    <div style="background: #fff; border-radius: 16px; padding: 35px 30px; max-width: 400px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
+        <div style="font-size: 55px; margin-bottom: 15px;">🛑</div>
+        <h3 style="margin-bottom: 10px; color: #1a1a1a; font-size: 22px;">Cadastro Indisponível</h3>
+        <p id="modal-text" style="color: #666; font-size: 15px; line-height: 1.5; margin-bottom: 30px;"></p>
+        <button onclick="closeModal()" style="background: #ef4444; color: #fff; border: none; padding: 12px 35px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 15px; transition: 0.2s;" onmouseover="this.style.backgroundColor='#dc2626'" onmouseout="this.style.backgroundColor='#ef4444'">Entendido</button>
+    </div>
+</div>
+
+<script>
+    function showVagasEsgotadas(curso) {
+        const msg = curso === 'Eucaristia' 
+            ? "As vagas para a turma de Eucaristia estão esgotadas no momento."
+            : "As vagas para as turmas de Crisma (Jovens e Adultos) estão totalmente esgotadas.";
+            
+        document.getElementById('modal-text').innerText = msg;
+        document.getElementById('modal-overlay').style.display = 'flex';
+    }
+    
+    function closeModal() {
+        document.getElementById('modal-overlay').style.display = 'none';
+    }
+</script>
 
 
 

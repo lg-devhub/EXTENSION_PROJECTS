@@ -23,10 +23,19 @@
 <div class="container">
     <div class="card">
 
-        <form action="/cadastrar_Eucaristia" method="POST">
+        <form action="/cadastrar_Eucaristia" method="POST" enctype="multipart/form-data">
 
             <div class="title">Cadastro - Eucaristia</div>
             <div class="subtitle">Preencha os dados do aluno para a Primeira Eucaristia</div>
+
+            {% if error_message %}
+            <div style="background-color: #fee2e2; border: 1px solid #ef4444; color: #991b1b; padding: 30px 20px; border-radius: 12px; margin-top: 25px; margin-bottom: 25px; text-align: center;">
+                <div style="font-size: 40px; margin-bottom: 10px;">🛑</div>
+                <h3 style="margin-bottom: 10px; font-size: 20px;">Cadastro Indisponível</h3>
+                <p style="font-size: 15px; line-height: 1.5;">{{ error_message }}</p>
+                <p style="margin-top: 15px; font-size: 14px; font-weight: bold;">Por favor, procure a secretaria da Paróquia para mais informações.</p>
+            </div>
+            {% else %}
 
             <div class="section">
                 <h3>Dados do Aluno</h3>
@@ -37,7 +46,7 @@
                 <div class="row">
                     <div class="form-group">
                         <label>Data de Nascimento *</label>
-                        <input id="data_nascimento" name="data_nascimento" type="text" placeholder="dd/mm/aaaa" required>
+                        <input id="data_nascimento" name="data_nascimento" type="date" required>
                     </div>
                     <div class="form-group">
                         <label>CPF</label>
@@ -69,16 +78,16 @@
                 <div class="row">
                     <div class="form-group">
                         <label>CPF do Responsável *</label>
-                        <input id="cpf_responsavel" name="cpf_responsavel" type="text" required>
+                        <input id="cpf_responsavel" name="cpf_responsavel" type="text" placeholder="000.000.000-00" required>
                     </div>
                     <div class="form-group">
                         <label>Telefone *</label>
-                        <input id="telefone_responsavel" name="telefone_responsavel" type="text" required>
+                        <input id="telefone_responsavel" name="telefone_responsavel" type="text" placeholder="(00) 00000-0000" required>
                     </div>
                 </div>
                 <div class="form-group">
                     <label>E-mail *</label>
-                    <input id="email_responsavel" name="email_responsavel" type="email" required>
+                    <input id="email_responsavel" name="email_responsavel" type="email" placeholder="exemplo@email.com" required>
                 </div>
             </div>
 
@@ -86,16 +95,16 @@
                 <h3>Endereço</h3>
                 <div class="form-group">
                     <label>Endereço *</label>
-                    <input id="endereco" name="endereco" type="text" required>
+                    <input id="endereco" name="endereco" type="text" placeholder="Rua, número, complemento" required>
                 </div>
                 <div class="row">
                     <div class="form-group">
                         <label>Bairro *</label>
-                        <input id="bairro" name="bairro" type="text" required>
+                        <input id="bairro" name="bairro" type="text" placeholder="Seu bairro" required>
                     </div>
                     <div class="form-group">
                         <label>Cidade *</label>
-                        <input id="cidade" name="cidade" type="text" required>
+                        <input id="cidade" name="cidade" type="text" placeholder="Sua cidade" required>
                     </div>
                 </div>
                 <div class="row">
@@ -109,7 +118,7 @@
                     </div>
                     <div class="form-group">
                         <label>CEP *</label>
-                        <input id="cep" name="cep" type="text" required>
+                        <input id="cep" name="cep" type="text" placeholder="00000-000" required>
                     </div>
                 </div>
             </div>
@@ -160,10 +169,9 @@
             </div>
 
             <div class="buttons">
-                <button type="reset" class="btn btn-cancel">Cancelar</button>
-                <button type="submit" class="btn btn-submit">Cadastrar</button>
+                <button type="submit" class="btn btn-submit">Finalizar Cadastro</button>
             </div>
-
+            {% endif %}
         </form>
     </div>
 </div>
