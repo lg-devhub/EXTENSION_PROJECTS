@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar Turmas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_dashboard.css') }}">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <style>
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .course-tabs { display: flex; gap: 15px; margin-bottom: 20px; }
+        .course-btn { padding: 12px 25px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; color: #64748b; background: white; border: 1px solid #cbd5e1; transition: 0.2s; text-decoration: none; display: inline-block; }
+        .course-btn.active { background: #2563eb; color: white; border-color: #2563eb; }
+        .course-btn:hover:not(.active) { background: #f8fafc; }
+        
+        .main-layout { display: flex; gap: 20px; align-items: flex-start; }
+        
+        /* Painel Alunos sem Turma */
+        .unassigned-panel { width: 300px; background: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 20px; flex-shrink: 0; position: sticky; top: 20px; max-height: 85vh; display: flex; flex-direction: column; }
+        .unassigned-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
+        .student-list { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+        
+        .student-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; display: flex; justify-content: space-between; align-items: center; cursor: grab; }
+        .student-card:active { cursor: grabbing; }
+        .student-info h4 { margin: 0; font-size: 0.95em; color: #1e293b; }
+        .student-info p { margin: 2px 0 0 0; font-size: 0.8em; color: #64748b; }
+        
+        /* Grid Turmas */
+        .turmas-grid { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+        
+        .turma-card { background: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 20px; display: flex; flex-direction: column; }
+        .turma-header { border-bottom: 1px solid #f1f5f9; padding-bottom: 15px; margin-bottom: 15px; }
+        .turma-title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .turma-title-row input { font-size: 1.2em; font-weight: bold; color: #1e293b; border: 1px solid transparent; background: transparent; width: 60%; padding: 4px; border-radius: 4px; }
+        .turma-title-row input:focus { border-color: #cbd5e1; background: white; outline: none; }
+        .btn-icon { background: none; border: none; cursor: pointer; color: #64748b; font-size: 1.2em; transition: 0.2s; padding: 5px; border-radius: 4px; }
+        .btn-icon:hover { background: #f1f5f9; color: #ef4444; }
+        
+        .turma-settings { display: flex; flex-direction: column; gap: 8px; font-size: 0.9em; }
+        .setting-row { display: flex; justify-content: space-between; align-items: center; }
+        .setting-row select, .setting-row input { padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.9em; width: 65%; }
+        
+        .turma-students { min-height: 100px; background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; margin-top: 15px; }
+        .turma-students.dragover { background: #e0f2fe; border-color: #0ea5e9; }
+        
+        .turma-student-card { background: white; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.9em; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        .btn-remove-student { background: none; border: none; color: #ef4444; cursor: pointer; font-size: 1.2em; }
+        
+        .btn-primary { background: #2563eb; color: white; border: none; padding: 10px 15px; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-auto { background: #10b981; color: white; border: none; padding: 10px 15px; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px; width: 100%; justify-content: center; margin-bottom: 15px; }
+        .btn-auto:hover { background: #059669; }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-left">
+            <a href="{{ url_for('test_admin') }}" style="color: inherit; text-decoration: none; margin-right: 15px; font-size: 1.5em;"><i class='bx bx-arrow-back'></i></a>
+            <div class="title-box">
+                <h1>Gerenciar Turmas</h1>
+                <p>Organize os alunos aprovados nas turmas</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="course-tabs">
+            <a href="?curso=eucaristia" class="course-btn {% if curso == 'eucaristia' %}active{% endif %}">Eucaristia</a>
+            <a href="?curso=crisma_jovem" class="course-btn {% if curso == 'crisma_jovem' %}active{% endif %}">Crisma Jovem</a>
+            <a href="?curso=crisma_adulto" class="course-btn {% if curso == 'crisma_adulto' %}active{% endif %}">Crisma Adultos</a>
+        </div>
+
+        <div class="page-header">
+            <h2 style="font-size: 1.2em; color: #1e293b;">Turmas Atuais ({{ turmas|length }})</h2>
+            <button class="btn-primary" onclick="criarTurma()"><i class='bx bx-plus'></i> Nova Turma</button>
+        </div>
+
+        <div class="main-layout">
+            
+            <div class="unassigned-panel">
+                <div class="unassigned-header">
+                    <h3 style="margin: 0; font-size: 1.1em;">Sem Turma <span style="background: #e2e8f0; padding: 2px 8px; border-radius: 12px; font-size: 0.8em; margin-left: 5px;">{{ alunos_sem_turma|length }}</span></h3>
+                </div>
+                
+                <button class="btn-auto" onclick="distribuirAutomaticamente()">
+                    <i class='bx bx-magic-wand'></i> Distribuir Automaticamente
+                </button>
+                
+                <div class="student-list" id="unassigned-list" ondragover="allowDrop(event)" ondrop="drop(event, null)">
+                    {% for aluno in alunos_sem_turma %}
+                    <div class="student-card" draggable="true" ondragstart="drag(event, {{ aluno.id }})" id="student-{{ aluno.id }}">
+                        <div class="student-info">
+                            <h4>{{ aluno.nome }}</h4>
+                            <p><i class='bx bx-building-house'></i> {{ aluno.instituicao_ensino or 'Escola não informada' }}</p>
+                        </div>
+                        <i class='bx bx-grid-vertical' style="color: #cbd5e1; font-size: 1.2em;"></i>
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; color: #94a3b8; font-size: 0.9em; padding: 20px;">
+                        Nenhum aluno aguardando turma.
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="turmas-grid">
+                {% for turma in turmas %}
+                <div class="turma-card">
+                    <div class="turma-header">
+                        <div class="turma-title-row">
+                            <input type="text" value="{{ turma.nome }}" onblur="atualizarTurma({{ turma.id }}, 'nome', this.value)" title="Clique para editar">
+                            <div>
+                                <span style="font-size: 0.8em; background: #f1f5f9; padding: 3px 8px; border-radius: 12px; margin-right: 5px;" id="count-{{ turma.id }}">{{ turma.alunos|length }}/{{ turma.capacidade }}</span>
+                                <button class="btn-icon" onclick="excluirTurma({{ turma.id }})"><i class='bx bx-trash'></i></button>
+                            </div>
+                        </div>
+                        <div class="turma-settings">
+                            <div class="setting-row">
+                                <span>Capacidade:</span>
+                                <input type="number" value="{{ turma.capacidade }}" min="1" onblur="atualizarTurma({{ turma.id }}, 'capacidade', this.value)">
+                            </div>
+                            <div class="setting-row">
+                                <span>Professor:</span>
+                                <select onchange="atualizarTurma({{ turma.id }}, 'id_professor', this.value)">
+                                    <option value="">Não definido</option>
+                                    {% for p in professores %}
+                                    <option value="{{ p.id }}" {% if turma.id_professor == p.id %}selected{% endif %}>{{ p.nome }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="setting-row">
+                                <span>Auxiliador:</span>
+                                <select onchange="atualizarTurma({{ turma.id }}, 'id_auxiliador', this.value)">
+                                    <option value="">Não definido</option>
+                                    {% for a in auxiliadores %}
+                                    <option value="{{ a.id }}" {% if turma.id_auxiliador == a.id %}selected{% endif %}>{{ a.nome }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="turma-students" id="turma-{{ turma.id }}" ondragover="allowDrop(event)" ondrop="drop(event, {{ turma.id }})">
+                        {% for aluno in turma.alunos %}
+                        <div class="turma-student-card" id="student-in-{{ aluno.id }}" title="Escola: {{ aluno.instituicao_ensino or 'Não informada' }}">
+                            <div>
+                                <strong>{{ aluno.nome }}</strong>
+                                <div style="font-size: 0.8em; color: #64748b;">{{ aluno.instituicao_ensino or '' }}</div>
+                            </div>
+                            <button class="btn-remove-student" onclick="moverAluno({{ aluno.id }}, null)" title="Remover da turma"><i class='bx bx-x'></i></button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        const cursoAtual = "{{ curso }}";
+        const mapTipo = {
+            'eucaristia': 'Eucaristia',
+            'crisma_jovem': 'Crisma Jovem',
+            'crisma_adulto': 'Crisma Adulto'
+        };
+
+        function criarTurma() {
+            fetch('/admin/turmas/api/create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ tipo: mapTipo[cursoAtual], nome: 'Nova Turma', capacidade: 15 })
+            }).then(r => r.json()).then(res => {
+                if(res.success) location.reload();
+            });
+        }
+
+        function atualizarTurma(id, campo, valor) {
+            const data = {};
+            data[campo] = valor;
+            fetch('/admin/turmas/api/update/' + id, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+        }
+
+        function excluirTurma(id) {
+            if(confirm('Tem certeza? Os alunos inscritos voltarão para "Sem Turma".')) {
+                fetch('/admin/turmas/api/delete/' + id, { method: 'POST' })
+                .then(r => r.json()).then(res => {
+                    if(res.success) location.reload();
+                });
+            }
+        }
+
+        function moverAluno(aluno_id, turma_id) {
+            fetch('/admin/turmas/api/move_student', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ aluno_id: aluno_id, turma_id: turma_id })
+            }).then(r => r.json()).then(res => {
+                if(res.success) {
+                    location.reload();
+                } else {
+                    alert(res.message);
+                }
+            });
+        }
+
+        function distribuirAutomaticamente() {
+            if(confirm('Isso irá distribuir os alunos sem turma entre as turmas existentes. A regra da escola será aplicada (alunos da mesma escola não ficarão na mesma turma). Deseja continuar?')) {
+                fetch('/admin/turmas/api/auto_distribute', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ curso: cursoAtual })
+                }).then(r => r.json()).then(res => {
+                    alert(res.message);
+                    if(res.success) location.reload();
+                });
+            }
+        }
+
+        // --- LÓGICA DE DRAG AND DROP ---
+        function allowDrop(ev) {
+            ev.preventDefault();
+            ev.currentTarget.classList.add('dragover');
+        }
+
+        function drag(ev, aluno_id) {
+            ev.dataTransfer.setData("aluno_id", aluno_id);
+        }
+
+        function drop(ev, turma_id) {
+            ev.preventDefault();
+            document.querySelectorAll('.turma-students, .student-list').forEach(el => el.classList.remove('dragover'));
+            
+            var aluno_id = ev.dataTransfer.getData("aluno_id");
+            if (aluno_id) {
+                moverAluno(aluno_id, turma_id);
+            }
+        }
+        
+        document.querySelectorAll('.turma-students, .student-list').forEach(el => {
+            el.addEventListener('dragleave', function(e) {
+                e.currentTarget.classList.remove('dragover');
+            });
+        });
+    </script>
+</body>
+</html>

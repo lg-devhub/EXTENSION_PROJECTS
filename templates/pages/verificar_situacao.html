@@ -87,26 +87,34 @@
             </div>
         </div>
         <div class="student-actions">
+            {% set badge_class = 'yellow' %}
             {% set dot_color = 'dot-yellow' %}
-            {% set badge_name = 'Em Análise' %}
+            {% set badge_name = aluno.status %}
             
-            {% if aluno.status == 'aprovado' %}
+            {% if aluno.status == 'Aprovado' %}
+                {% set badge_class = 'green' %}
                 {% set dot_color = 'dot-green' %}
-                {% set badge_name = 'Aprovado/Confirmado' %}
-            {% elif aluno.status == 'desaprovado' %}
+            {% elif aluno.status == 'Pendente' %}
+                {% set badge_class = 'blue' %}
+                {% set dot_color = 'dot-blue' %}
+            {% elif aluno.status == 'Divergência na documentação' %}
+                {% set badge_class = 'red' %}
                 {% set dot_color = 'dot-red' %}
-                {% set badge_name = 'Documentos Inválidos' %}
-            {% elif aluno.status == 'pendencia' %}
-                {% set dot_color = 'dot-purple' %}
-                {% set badge_name = 'Sem Vagas' %}
             {% endif %}
             
-            <div class="status-badge yellow">
+            <div class="status-badge {{ badge_class }}">
                 <div class="dot {{ dot_color }}"></div> {{ badge_name }}
             </div>
-            <a href="{{ url_for('visualizar_ficha', id=aluno.id) }}" class="btn-primary">
-                <i class="fa-regular fa-file-lines"></i> Ver Ficha
-            </a>
+            
+            {% if current_user.nivel == 2 %}
+                <a href="{{ url_for('visualizar_ficha', id=aluno.id) }}" class="btn-primary">
+                    <i class="fa-regular fa-file-lines"></i> Ver Ficha (ADM)
+                </a>
+            {% else %}
+                <a href="{{ url_for('minha_ficha', id=aluno.id) }}" class="btn-primary">
+                    <i class="fa-regular fa-file-lines"></i> Ver Minha Ficha
+                </a>
+            {% endif %}
         </div>
         
         <!-- Detalhes dos Documentos -->

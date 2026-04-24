@@ -23,9 +23,13 @@ def logar():
             login_user(user)
             
             # Redirecionamento baseado no nível de permissão
-            if user.nivel >= 2:
+            if user.nivel == 2:
                 return redirect(url_for('test_admin'))
-                
+            elif user.nivel == 3:
+                return redirect(url_for('dashboard_professor'))
+            elif user.nivel == 4:
+                return redirect(url_for('dashboard_auxiliador'))
+            
             return redirect(url_for('principalPage'))
         else:
             return "E-mail ou senha incorretos"

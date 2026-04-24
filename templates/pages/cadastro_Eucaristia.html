@@ -67,6 +67,16 @@
                         </select>
                     </div>
                 </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Instituição de Ensino *</label>
+                        <input id="instituicao_ensino" name="instituicao_ensino" type="text" placeholder="Nome da escola" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Série/ano/grau *</label>
+                        <input id="serie_ano_grau" name="serie_ano_grau" type="text" placeholder="Ex: 5º Ano do Ens. Fundamental" required>
+                    </div>
+                </div>
             </div>
 
             <div class="section">
@@ -165,6 +175,16 @@
                 <div class="form-group">
                     <label>Observações</label>
                     <textarea id="observacoes" name="observacoes" placeholder="Informações adicionais (alergias, necessidades especiais, etc.)"></textarea>
+                </div>
+
+                <div class="form-group" style="margin-top: 20px; display: flex; align-items: center; gap: 10px; background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                    <input type="checkbox" id="aceite_termos" name="aceite_termos" required style="width: 20px; height: 20px; cursor: pointer;">
+                    <label for="aceite_termos" style="margin: 0; font-size: 0.95em; cursor: pointer; color: #334155;">
+                        Li e aceito os Termos e Condições *
+                    </label>
+                    <a href="{{ url_for('static', filename='termos_condicoes.pdf') }}" target="_blank" style="margin-left: auto; color: #2563eb; text-decoration: none; font-size: 0.9em; font-weight: 600;">
+                        Visualizar Termos e Condições
+                    </a>
                 </div>
             </div>
 

@@ -88,7 +88,7 @@
         </div>
 
         <div class="config-container">
-            <a href="#" class="config-btn">
+            <a href="javascript:void(0)" class="config-btn" onclick="toggleAddMembro(3)">
                 <i class='bx bx-user-plus'></i>
                 <div>
                     <div class="config-title">Adicionar Professores</div>
@@ -96,7 +96,7 @@
                 </div>
             </a>
 
-            <a href="#" class="config-btn">
+            <a href="javascript:void(0)" class="config-btn" onclick="toggleAddMembro(4)">
                 <i class='bx bx-group'></i>
                 <div>
                     <div class="config-title">Adicionar Auxiliadores</div>
@@ -119,6 +119,34 @@
                     <div class="config-desc">Definir o limite de vagas por curso</div>
                 </div>
             </a>
+        </div>
+
+        <!-- Painel Retrátil de Adicionar Membro -->
+        <div id="addMembroPanel" style="display: none; background: var(--white); border-radius: 12px; padding: 25px; border: 1px solid var(--border-color); margin-top: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.03);">
+            <h3 id="addMembroTitle" style="margin-bottom: 20px; font-size: 18px; color: var(--text-primary);">Adicionar Membro</h3>
+            <input type="hidden" id="membroNivel">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500; color: var(--text-secondary);">Nome Completo</label>
+                    <input type="text" id="membroNome" placeholder="Ex: João da Silva" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); outline: none; font-size: 15px;">
+                </div>
+                
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500; color: var(--text-secondary);">E-mail</label>
+                    <input type="email" id="membroEmail" placeholder="Ex: joao@email.com" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); outline: none; font-size: 15px;">
+                </div>
+
+                <div>
+                    <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 500; color: var(--text-secondary);">Senha de Acesso</label>
+                    <input type="password" id="membroSenha" placeholder="Digite uma senha" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); outline: none; font-size: 15px;">
+                </div>
+            </div>
+            
+            <div style="margin-top: 25px; text-align: right;">
+                <button style="padding: 10px 24px; border-radius: 20px; border: none; background: var(--blue); color: white; cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.2s;" onclick="salvarMembro()" onmouseover="this.style.backgroundColor='#2563EB'" onmouseout="this.style.backgroundColor='var(--blue)'">
+                    <i class='bx bx-check'></i> Criar Conta
+                </button>
+            </div>
         </div>
 
         <!-- Painel Retrátil de Delimitação -->
@@ -153,6 +181,8 @@
     <script>
         function toggleDelimitar() {
             const panel = document.getElementById('delimitarPanel');
+            const panelMembro = document.getElementById('addMembroPanel');
+            panelMembro.style.display = 'none';
             if (panel.style.display === 'none') {
                 panel.style.display = 'block';
                 // Animação suave simples
@@ -163,6 +193,62 @@
             } else {
                 panel.style.display = 'none';
             }
+        }
+
+        function toggleAddMembro(nivel) {
+            const panel = document.getElementById('addMembroPanel');
+            const panelDelimitar = document.getElementById('delimitarPanel');
+            panelDelimitar.style.display = 'none';
+            
+            document.getElementById('membroNivel').value = nivel;
+            document.getElementById('addMembroTitle').innerText = nivel === 3 ? 'Adicionar Professor' : 'Adicionar Auxiliador';
+            
+            if (panel.style.display === 'none') {
+                panel.style.display = 'block';
+                panel.animate([
+                    { opacity: 0, transform: 'translateY(-10px)' },
+                    { opacity: 1, transform: 'translateY(0)' }
+                ], { duration: 300, fill: 'forwards' });
+            } else {
+                // Se o painel já está aberto, mas para um nível diferente, não fecha, apenas atualiza o título
+                // Se for o mesmo nível, fecha.
+                if (panel.dataset.currentNivel == nivel) {
+                    panel.style.display = 'none';
+                }
+            }
+            panel.dataset.currentNivel = nivel;
+        }
+
+        function salvarMembro() {
+            const nome = document.getElementById('membroNome').value;
+            const email = document.getElementById('membroEmail').value;
+            const senha = document.getElementById('membroSenha').value;
+            const nivel = document.getElementById('membroNivel').value;
+            
+            if (!nome || !email || !senha) {
+                alert("Preencha todos os campos!");
+                return;
+            }
+
+            fetch('/admin/adicionar_membro', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nome, email, senha, nivel })
+            }).then(res => res.json()).then(data => {
+                if (data.success) {
+                    document.getElementById('addMembroPanel').innerHTML = `
+                        <div style="text-align: center; padding: 30px;">
+                            <i class='bx bx-check-circle' style="font-size: 50px; color: var(--green); margin-bottom: 10px;"></i>
+                            <h3 style="color: var(--text-primary);">Conta criada com sucesso!</h3>
+                        </div>
+                    `;
+                    setTimeout(() => {
+                        location.reload();
+                    }, 2000);
+                } else {
+                    alert("Erro: " + data.message);
+                }
+            }).catch(e => alert("Erro ao conectar com o servidor."));
         }
         
         function salvarLimites() {

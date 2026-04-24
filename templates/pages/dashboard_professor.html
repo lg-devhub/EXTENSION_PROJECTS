@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Painel do Professor - Paróquia Sagrada Família</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  .btn i { margin-right: 8px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+  .stat-card { background: #f8fafc; padding: 20px; border-radius: 10px; text-align: center; border: 1px solid #e2e8f0; }
+  .stat-card h3 { color: #64748b; font-size: 0.9em; margin-bottom: 10px; text-transform: uppercase; }
+  .stat-card .value { font-size: 2em; font-weight: bold; color: #2563eb; }
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<header class="navbar">
+  <div class="nav-left">
+    <img src="https://cdn-icons-png.flaticon.com/512/3176/3176363.png" alt="Logo">
+    <div class="nav-title">
+      <h1>Paróquia Sagrada Família</h1>
+      <span>Painel do Professor</span>
+    </div>
+  </div>
+
+  <div class="nav-right">
+    <div class="bell">🔔</div>
+    <div class="profile">
+      <div class="avatar">👤</div>
+      <span>{{current_user.nome}}</span>
+    </div>
+    <div class="logout">🚪 <span><a href="{{ url_for('logout') }}">sair</a></span></div>
+  </div>
+</header>
+
+<div class="wrapper">
+  <div class="grid">
+    <!-- MENU -->
+    <div class="menu">
+      <h2>Ferramentas</h2>
+      
+      <a href="#" style="text-decoration: none;"><button class="btn blue"><i class="fa-solid fa-users"></i> Minhas Turmas</button></a>
+      <a href="#" style="text-decoration: none;"><button class="btn green"><i class="fa-solid fa-comments"></i> Chat / Comunicação</button></a>
+      <a href="#" style="text-decoration: none;"><button class="btn purple"><i class="fa-regular fa-calendar-days"></i> Cronograma</button></a>
+      <a href="https://www.bibliaonline.com.br/" target="_blank" style="text-decoration: none;"><button class="btn blue" style="background: #64748b;"><i class="fa-solid fa-book-bible"></i> Bíblia Online</button></a>
+    </div>
+
+    <!-- CONTEÚDO -->
+    <div class="content">
+      <div class="card">
+        <h2>Visão Geral das Turmas</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3>Eucaristia (Alunos)</h3>
+            <div class="value">{{ qtd_eucaristia }}</div>
+          </div>
+          <div class="stat-card">
+            <h3>Crisma (Alunos)</h3>
+            <div class="value">{{ qtd_crismandos }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Próximos Eventos do Cronograma</h2>
+        <div class="aviso blue-aviso">
+          <h3>Aula: Os Sacramentos</h3>
+          <p>Turma de Eucaristia. Preparar material didático sobre os 7 sacramentos.</p>
+          <small>Data: 05/04/2026 às 09:00</small>
+        </div>
+        <div class="aviso purple-aviso">
+          <h3>Reunião de Professores</h3>
+          <p>Alinhamento sobre a metodologia do segundo semestre.</p>
+          <small>Data: 10/04/2026 às 19:30</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

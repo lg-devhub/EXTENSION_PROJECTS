@@ -110,7 +110,7 @@
                 </div>
                 <h3>Avisos Importantes</h3>
                 <p>Criar, editar e gerenciar os avisos importantes do sistema</p>
-                <a href="#" class="module-link">Acessar <i class='bx bx-right-arrow-alt'></i></a>
+                <a href="{{ url_for('admin_comunicados', tab='aviso') }}" class="module-link">Acessar <i class='bx bx-right-arrow-alt'></i></a>
             </div>
 
             <div class="module-card green">
@@ -119,7 +119,7 @@
                 </div>
                 <h3>Notícias Recentes</h3>
                 <p>Publicar e gerenciar notícias que aparecem no dashboard</p>
-                <a href="#" class="module-link">Acessar <i class='bx bx-right-arrow-alt'></i></a>
+                <a href="{{ url_for('admin_comunicados', tab='noticia') }}" class="module-link">Acessar <i class='bx bx-right-arrow-alt'></i></a>
             </div>
 
             <div class="module-card indigo">
@@ -128,7 +128,7 @@
                 </div>
                 <h3>Gerenciar Turmas</h3>
                 <p>Organizar alunos aprovados em turmas e gerenciar professores</p>
-                <a href="#" class="module-link">0 aprovados <i class='bx bx-right-arrow-alt'></i></a>
+                <a href="{{ url_for('admin_turmas') }}" class="module-link">Gerenciar <i class='bx bx-right-arrow-alt'></i></a>
             </div>
 
             <div class="module-card red">

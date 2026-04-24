@@ -81,6 +81,16 @@
                     <div class="info-value">{{ aluno.batizado }}</div>
                 </div>
             </div>
+            <div class="row">
+                <div class="form-group">
+                    <div class="info-label">Instituição de Ensino</div>
+                    <div class="info-value">{{ aluno.instituicao_ensino or 'Não informado' }}</div>
+                </div>
+                <div class="form-group">
+                    <div class="info-label">Série/ano/grau</div>
+                    <div class="info-value">{{ aluno.serie_ano_grau or 'Não informado' }}</div>
+                </div>
+            </div>
         </div>
 
         <div class="section">

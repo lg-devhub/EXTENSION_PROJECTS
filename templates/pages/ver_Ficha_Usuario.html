@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha Ficha - {{ aluno.nome }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_Catequese.css') }}">
+    <style>
+        .info-label { font-weight: bold; color: #555; text-transform: uppercase; font-size: 0.85em; }
+        .info-value { margin-bottom: 15px; font-size: 1.1em; color: #222; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        .document-link { display: inline-block; padding: 8px 15px; background: #e9ecef; border-radius: 5px; color: #007bff; text-decoration: none; margin-right: 10px; border: 1px solid #ddd; }
+        .document-link:hover { background: #dee2e6; }
+        
+        /* Estilos para Documentos e Status */
+        .doc-item { background: #f9f9f9; border: 1px solid #eee; border-radius: 10px; padding: 15px; margin-bottom: 20px; display: flex; gap: 20px; align-items: center; transition: all 0.3s; }
+        .doc-item:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .doc-preview { width: 120px; height: 120px; border-radius: 8px; object-fit: cover; border: 2px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.1); cursor: pointer; }
+        .doc-info { flex: 1; }
+        .doc-name { font-weight: bold; font-size: 1.1em; margin-bottom: 5px; display: block; }
+        .doc-status-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75em; font-weight: bold; text-transform: uppercase; margin-bottom: 10px; }
+        .status-analise { background: #e0f2fe; color: #0369a1; }
+        .status-aprovado { background: #dcfce7; color: #166534; }
+        .status-desaprovado { background: #fee2e2; color: #991b1b; }
+        .status-pendencia { background: #fef3c7; color: #92400e; }
+        
+        .status-geral-box { padding: 15px; border-radius: 8px; margin-bottom: 20px; font-weight: bold; }
+        .geral-aprovado { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .geral-pendente { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+        .geral-divergencia { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+        @media print { .header, .voltar, .buttons-print { display: none; } .container { width: 100%; margin: 0; } .card { border: none; box-shadow: none; } }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo-area">
+        <div class="logo"></div>
+        <div class="header-text">
+            <h1>Paróquia Sagrada Família</h1>
+            <span>Minha Ficha</span>
+        </div>
+    </div>
+    <a href="{{ url_for('verificar_situacao') }}" class="voltar">← Voltar para Lista</a>
+</div>
+
+<div class="container">
+    <div class="card">
+        <div class="title">Ficha de Inscrição</div>
+        <div class="subtitle">{{ aluno.curso }} - ID #{{ aluno.id }}</div>
+
+        {% if status_inscricao == 'Aprovado' %}
+            <div class="status-geral-box geral-aprovado">
+                ✅ Inscrição Aprovada. Todos os documentos estão corretos!
+            </div>
+        {% elif status_inscricao == 'Pendente' %}
+            <div class="status-geral-box geral-pendente">
+                ⚠️ Inscrição Pendente. Faltam os seguintes documentos ou estão em análise:
+                <ul style="margin-top: 5px; padding-left: 20px;">
+                {% for pend in pendencias %}
+                    <li>{{ pend }}</li>
+                {% endfor %}
+                </ul>
+            </div>
+        {% elif status_inscricao == 'Divergência na documentação' %}
+            <div class="status-geral-box geral-divergencia">
+                ❌ Divergência na documentação. Os seguintes documentos foram recusados ou estão incorretos:
+                <ul style="margin-top: 5px; padding-left: 20px;">
+                {% for div in pendencias %}
+                    <li>{{ div }}</li>
+                {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <div class="section">
+            <h3><i class="icon">👤</i> Dados do Aluno</h3>
+            <div class="form-group">
+                <div class="info-label">Nome Completo</div>
+                <div class="info-value">{{ aluno.nome }}</div>
+            </div>
+            <div class="row">
+                <div class="form-group">
+                    <div class="info-label">Idade / Curso</div>
+                    <div class="info-value">{{ aluno.idade }} - {{ aluno.curso }}</div>
+                </div>
+                <div class="form-group">
+                    <div class="info-label">CPF</div>
+                    <div class="info-value">{{ aluno.cpf or 'Não informado' }}</div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group">
+                    <div class="info-label">RG</div>
+                    <div class="info-value">{{ aluno.rg or 'Não informado' }}</div>
+                </div>
+                <div class="form-group">
+                    <div class="info-label">Batizado</div>
+                    <div class="info-value">{{ aluno.batizado }}</div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group">
+                    <div class="info-label">Instituição de Ensino</div>
+                    <div class="info-value">{{ aluno.instituicao_ensino or 'Não informado' }}</div>
+                </div>
+                <div class="form-group">
+                    <div class="info-label">Série/ano/grau</div>
+                    <div class="info-value">{{ aluno.serie_ano_grau or 'Não informado' }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3><i class="icon">🏠</i> Dados do Responsável</h3>
+            {% if responsavel %}
+            <div class="form-group">
+                <div class="info-label">Nome do Responsável</div>
+                <div class="info-value">{{ responsavel.nome_responsavel }}</div>
+            </div>
+            <div class="row">
+                <div class="form-group">
+                    <div class="info-label">CPF do Responsável</div>
+                    <div class="info-value">{{ responsavel.cpf_responsavel }}</div>
+                </div>
+                <div class="form-group">
+                    <div class="info-label">Telefone</div>
+                    <div class="info-value">{{ responsavel.telefone_responsavel }}</div>
+                </div>
+            </div>
+            <div class="form-group">
+                <div class="info-label">E-mail</div>
+                <div class="info-value">{{ responsavel.email_responsavel }}</div>
+            </div>
+            {% else %}
+            <div class="info-value">Dados do responsável não encontrados.</div>
+            {% endif %}
+        </div>
+
+        <div class="section">
+            <h3><i class="icon">📍</i> Endereço</h3>
+            {% if endereco %}
+            <div class="form-group">
+                <div class="info-label">Logradouro</div>
+                <div class="info-value">{{ endereco.endereco }}</div>
+            </div>
+            <div class="row">
+                <div class="form-group">
+                    <div class="info-label">Bairro</div>
+                    <div class="info-value">{{ endereco.bairro }}</div>
+                </div>
+                <div class="form-group">
+                    <div class="info-label">Cidade/Estado</div>
+                    <div class="info-value">{{ endereco.cidade }} / {{ endereco.estado }}</div>
+                </div>
+                <div class="form-group">
+                    <div class="info-label">CEP</div>
+                    <div class="info-value">{{ endereco.cep }}</div>
+                </div>
+            </div>
+            {% else %}
+            <div class="info-value">Endereço não cadastrado.</div>
+            {% endif %}
+        </div>
+
+        <div class="section">
+            <h3><i class="icon">📄</i> Documentação Necessária</h3>
+            <div class="documents-grid">
+                {% if documentos %}
+                    {% for doc in documentos %}
+                    <div class="doc-item" id="doc-{{ doc.id }}">
+                        {% if doc.caminho_arquivo.startswith('http') %}
+                            <a href="{{ doc.caminho_arquivo }}" target="_blank">
+                                <div class="doc-preview" style="display: flex; align-items: center; justify-content: center; background: #eee; font-size: 2em;">☁️</div>
+                            </a>
+                        {% elif doc.caminho_arquivo.endswith('.pdf') %}
+                            <a href="{{ url_for('static', filename=doc.caminho_arquivo) }}" target="_blank">
+                                <div class="doc-preview" style="display: flex; align-items: center; justify-content: center; background: #fee2e2; font-size: 2em;">📄</div>
+                            </a>
+                        {% else %}
+                            <img src="{{ url_for('static', filename=doc.caminho_arquivo) }}" class="doc-preview" onclick="window.open(this.src)">
+                        {% endif %}
+
+                        <div class="doc-info">
+                            <span class="doc-name">{{ doc.nome_documento }}</span>
+                            <span class="doc-status-badge status-{{ doc.status }}" id="badge-{{ doc.id }}">
+                                {% if doc.status == 'analise' %}Em Análise
+                                {% elif doc.status == 'aprovado' %}Aprovado
+                                {% elif doc.status == 'desaprovado' %}Recusado
+                                {% elif doc.status == 'pendencia' %}Pendente
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="info-value" style="color: #999; border: none;">Nenhum documento enviado.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="buttons buttons-print">
+            <button type="button" class="btn btn-cancel" onclick="window.print()">Imprimir Ficha</button>
+            <a href="/editar_aluno/{{ aluno.id }}" class="btn btn-submit" style="text-decoration: none; text-align: center;">Editar Dados</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Ficha - {{ aluno.nome }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_Catequese.css') }}">
+    <style>
+        .doc-alert {
+            background: #fff8f1;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #92400e;
+        }
+        .doc-status-indicator {
+            display: inline-block;
+            margin-left: 10px;
+            font-size: 0.85em;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+        .status-aprovado { background: #dcfce7; color: #166534; }
+        .status-desaprovado { background: #fee2e2; color: #991b1b; }
+        .status-pendencia { background: #fef3c7; color: #92400e; }
+        .status-analise { background: #e0f2fe; color: #0369a1; }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    <div class="logo-area">
+        <div class="logo"></div>
+        <div class="header-text">
+            <h1>Paróquia Sagrada Família</h1>
+            <span>Edição de Ficha</span>
+        </div>
+    </div>
+    <a href="/minha_ficha/{{ aluno.id }}" class="voltar">← Voltar para Ficha</a>
+</div>
+
+<div class="container">
+    <div class="card">
+
+        <form action="/editar_aluno/{{ aluno.id }}" method="POST" enctype="multipart/form-data">
+
+            <div class="title">Atualizar Dados</div>
+            <div class="subtitle">{{ aluno.curso }} - ID #{{ aluno.id }}</div>
+
+            {% if error_message %}
+            <div style="background-color: #fee2e2; border: 1px solid #ef4444; color: #991b1b; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                {{ error_message }}
+            </div>
+            {% endif %}
+
+            <div class="section">
+                <h3>Dados do Aluno</h3>
+                <div class="form-group">
+                    <label>Nome Completo *</label>
+                    <input id="nome" name="nome" type="text" value="{{ aluno.nome }}" required>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Data de Nascimento *</label>
+                        <input id="data_nascimento" name="data_nascimento" type="date" value="{{ aluno.idade }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>CPF</label>
+                        <input id="cpf" name="cpf" type="text" value="{{ aluno.cpf or '' }}">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>RG</label>
+                        <input id="rg" name="rg" type="text" value="{{ aluno.rg or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Batizado *</label>
+                        <select id="batizado" name="batizado" required>
+                            <option value="Sim" {% if aluno.batizado == 'Sim' %}selected{% endif %}>Sim</option>
+                            <option value="Não" {% if aluno.batizado == 'Não' %}selected{% endif %}>Não</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Instituição de Ensino *</label>
+                        <input id="instituicao_ensino" name="instituicao_ensino" type="text" value="{{ aluno.instituicao_ensino or '' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Série/ano/grau *</label>
+                        <input id="serie_ano_grau" name="serie_ano_grau" type="text" value="{{ aluno.serie_ano_grau or '' }}" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>Dados do Responsável</h3>
+                <div class="form-group">
+                    <label>Nome do Responsável *</label>
+                    <input id="nome_responsavel" name="nome_responsavel" type="text" value="{{ responsavel.nome_responsavel if responsavel else '' }}" required>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>CPF do Responsável *</label>
+                        <input id="cpf_responsavel" name="cpf_responsavel" type="text" value="{{ responsavel.cpf_responsavel if responsavel else '' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Telefone *</label>
+                        <input id="telefone_responsavel" name="telefone_responsavel" type="text" value="{{ responsavel.telefone_responsavel if responsavel else '' }}" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>E-mail *</label>
+                    <input id="email_responsavel" name="email_responsavel" type="email" value="{{ responsavel.email_responsavel if responsavel else '' }}" required>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>Endereço</h3>
+                <div class="form-group">
+                    <label>Endereço *</label>
+                    <input id="endereco" name="endereco" type="text" value="{{ endereco.endereco if endereco else '' }}" required>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Bairro *</label>
+                        <input id="bairro" name="bairro" type="text" value="{{ endereco.bairro if endereco else '' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Cidade *</label>
+                        <input id="cidade" name="cidade" type="text" value="{{ endereco.cidade if endereco else '' }}" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Estado *</label>
+                        <select name="estado" required>
+                            {% set estados = ['SP', 'RJ', 'MG', 'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'PA', 'PB', 'PR', 'PE', 'PI', 'RN', 'RS', 'RO', 'RR', 'SC', 'SE', 'TO'] %}
+                            {% for est in estados %}
+                                <option value="{{ est }}" {% if endereco and endereco.estado == est %}selected{% endif %}>{{ est }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>CEP *</label>
+                        <input id="cep" name="cep" type="text" value="{{ endereco.cep if endereco else '' }}" required>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>Documentos Necessários</h3>
+                <div class="doc-alert">
+                    <strong>Atenção:</strong> Você só precisa selecionar arquivos para os documentos que deseja alterar ou que foram <strong>recusados/pendentes</strong>. Se você não selecionar nenhum arquivo novo, o documento anterior será mantido e não passará por uma nova análise.
+                </div>
+
+                {% macro render_doc_input(slug, label) %}
+                    {% set doc_obj = none %}
+                    {% for d in documentos %}
+                        {% if d.tipo_documento == slug %}
+                            {% set doc_obj = d %}
+                        {% endif %}
+                    {% endfor %}
+
+                    <div class="form-group">
+                        <label>
+                            {{ label }}
+                            {% if doc_obj %}
+                                <span class="doc-status-indicator status-{{ doc_obj.status }}">
+                                    {% if doc_obj.status == 'aprovado' %}Aprovado
+                                    {% elif doc_obj.status == 'desaprovado' %}Recusado
+                                    {% elif doc_obj.status == 'pendencia' %}Pendente
+                                    {% else %}Em Análise
+                                    {% endif %}
+                                </span>
+                            {% else %}
+                                <span class="doc-status-indicator status-pendencia">Não Enviado</span>
+                            {% endif %}
+                        </label>
+                        <div class="file-box" {% if doc_obj and doc_obj.status in ['desaprovado', 'pendencia'] %}style="border-color: #ef4444; background: #fef2f2;"{% endif %}>
+                            <button type="button" onclick="upload('{{ slug }}')">Escolher novo arquivo</button>
+                            <span class="file-name" id="nome-{{ slug }}">Nenhum arquivo novo escolhido</span>
+                            <input id="{{ slug }}" name="{{ slug }}" type="file" style="display:none" onchange="showFile(this,'nome-{{ slug }}')">
+                        </div>
+                    </div>
+                {% endmacro %}
+
+                {% if aluno.curso == 'Eucaristia' %}
+                    {{ render_doc_input('batismo', 'Cópia da Certidão de Batismo') }}
+                    {{ render_doc_input('doc_id', 'Cópia da Certidão de Nascimento ou RG') }}
+                    {{ render_doc_input('foto', '1 Foto 3x4 Recente') }}
+                    {{ render_doc_input('comprovante', 'Cópia do Comprovante de Endereço') }}
+                {% else %}
+                    {{ render_doc_input('foto', 'Foto do Aluno') }}
+                    {{ render_doc_input('certidao_nascimento', 'Certidão de Nascimento/RG') }}
+                    {{ render_doc_input('comprovante', 'Comprovante de Endereço') }}
+                    {{ render_doc_input('eucaristia', 'Lembrança da 1ª Eucaristia') }}
+                    {{ render_doc_input('batismo_cert', 'Certidão de Batismo') }}
+                {% endif %}
+                
+                <div class="form-group">
+                    <label>Observações Adicionais</label>
+                    <textarea id="observacoes" name="observacoes" placeholder="Caso deseje adicionar algo ao avaliador"></textarea>
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button type="submit" class="btn btn-submit" style="width: 100%;">Salvar Alterações</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function upload(id){
+    document.getElementById(id).click();
+}
+
+function showFile(input, spanId){
+    const nome = input.files[0]?.name || "Nenhum arquivo novo escolhido";
+    document.getElementById(spanId).innerText = nome;
+}
+</script>
+
+</body>
+</html>

@@ -58,8 +58,12 @@ class Catequisando(database.Model):
     rg = database.Column(database.String(20))
     batizado = database.Column(database.String(10)) # Sim / Não
     status = database.Column(database.String(50), default="analise") # Geral do cadastro
+    instituicao_ensino = database.Column(database.String(150))
+    serie_ano_grau = database.Column(database.String(50))
+    id_turma = database.Column(database.Integer, database.ForeignKey('turmas.id'), nullable=True)
     
     usuario_criador = database.relationship('Usuario', backref=database.backref('catequisandos', lazy=True))
+    turma = database.relationship('Turma', backref=database.backref('alunos', lazy=True))
 
 # ==========================================
 # MODELO DE DOCUMENTO
@@ -75,6 +79,32 @@ class Documento(database.Model):
     data_entrega = database.Column(database.Date, default=datetime.utcnow)
 
     catequisando = database.relationship('Catequisando', backref=database.backref('documentos', lazy=True))
+
+# ==========================================
+# MODELO DE TURMA
+# ==========================================
+class Turma(database.Model):
+    __tablename__ = 'turmas'
+    id = database.Column(database.Integer, primary_key=True)
+    nome = database.Column(database.String(100), nullable=False)
+    tipo = database.Column(database.String(50), nullable=False) # 'Eucaristia', 'Crisma Jovem', 'Crisma Adulto'
+    capacidade = database.Column(database.Integer, default=15)
+    id_professor = database.Column(database.Integer, database.ForeignKey('usuarios.id'), nullable=True)
+    id_auxiliador = database.Column(database.Integer, database.ForeignKey('usuarios.id'), nullable=True)
+    
+    professor = database.relationship('Usuario', foreign_keys=[id_professor], backref='turmas_como_professor')
+    auxiliador = database.relationship('Usuario', foreign_keys=[id_auxiliador], backref='turmas_como_auxiliador')
+
+# ==========================================
+# MODELO DE COMUNICADO (Notícias e Avisos)
+# ==========================================
+class Comunicado(database.Model):
+    __tablename__ = 'comunicados'
+    id = database.Column(database.Integer, primary_key=True)
+    tipo = database.Column(database.String(50), nullable=False) # 'Aviso' ou 'Notícia'
+    titulo = database.Column(database.String(200), nullable=False)
+    conteudo = database.Column(database.Text, nullable=False)
+    data_publicacao = database.Column(database.DateTime, default=datetime.utcnow)
 
 # ==========================================
 # MODELO DE CONFIGURAÇÃO (Variáveis do Sistema)

@@ -71,7 +71,9 @@ def eucaristia_Cadastro():
                 curso="Eucaristia",
                 cpf=request.form.get('cpf'),
                 rg=request.form.get('rg'),
-                batizado=request.form.get('batizado')
+                batizado=request.form.get('batizado'),
+                instituicao_ensino=request.form.get('instituicao_ensino'),
+                serie_ano_grau=request.form.get('serie_ano_grau')
             )
             database.session.add(novo_Endereco)
             database.session.add(novo_Catequisando)
