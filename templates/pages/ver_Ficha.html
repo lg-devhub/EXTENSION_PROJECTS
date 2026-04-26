@@ -36,6 +36,7 @@
 
         @media print { .header, .voltar, .buttons-print, .status-actions { display: none; } .container { width: 100%; margin: 0; } .card { border: none; box-shadow: none; } }
     </style>
+    <script src="{{ url_for('static', filename='js/transitions.js') }}" defer></script>
 </head>
 <body>
 
@@ -190,9 +191,24 @@
             </div>
         </div>
 
-        <div class="buttons buttons-print">
+        <div class="section">
+            <h3><i class="icon">💬</i> Parecer / Retorno ao Inscrito</h3>
+            <form action="{{ url_for('finalizar_ficha', id=aluno.id) }}" method="POST">
+                <div class="form-group">
+                    <div class="info-label">Mensagem para o inscrito (Diga se está tudo ok ou o que falta)</div>
+                    <textarea name="texto_retorno" rows="4" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc; font-family: inherit; margin-top: 5px; margin-bottom: 15px;" placeholder="Ex: Inscrição confirmada!">{{ aluno.texto_retorno or '' }}</textarea>
+                </div>
+                
+                <div class="buttons buttons-print" style="margin-top: 0; padding-top: 0;">
+                    <button type="submit" name="acao" value="aprovar" class="btn btn-submit" style="background: #22c55e; border-color: #16a34a; flex: 1;">✅ Cadastro OK</button>
+                    <button type="submit" name="acao" value="pendencia" class="btn btn-cancel" style="background: #f59e0b; color: white; border-color: #d97706; flex: 1;">⚠️ Notificar Pendência</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="buttons buttons-print" style="margin-top: 20px;">
             <button type="button" class="btn btn-cancel" onclick="window.print()">Imprimir Ficha</button>
-            <a href="/editar_aluno/{{ aluno.id }}" class="btn btn-submit" style="text-decoration: none; text-align: center;">Editar Dados</a>
+            <a href="/editar_aluno/{{ aluno.id }}" class="btn btn-submit" style="text-decoration: none; text-align: center; background: #64748b; border-color: #475569;">Editar Dados Manuais</a>
         </div>
     </div>
 </div>

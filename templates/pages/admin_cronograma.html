@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cronograma - Administrador</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_dashboard.css') }}">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <script src="{{ url_for('static', filename='js/transitions.js') }}" defer></script>
+    <style>
+        :root {
+            --blue: #2563eb; --blue-light: #eff6ff;
+            --green: #10b981; --green-light: #ecfdf5;
+            --red: #ef4444; --amber: #f59e0b;
+            --slate-50: #f8fafc; --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0; --slate-400: #94a3b8;
+            --slate-600: #475569; --slate-700: #334155; --slate-900: #0f172a;
+        }
+
+        /* ---- Tabs ---- */
+        .course-tabs { display: flex; gap: 12px; margin-bottom: 28px; }
+        .course-btn {
+            padding: 11px 26px; border-radius: 8px; font-weight: 600; cursor: pointer;
+            color: var(--slate-600); background: white; border: 1.5px solid var(--slate-200);
+            transition: all 0.2s; text-decoration: none; font-size: 0.95em;
+        }
+        .course-btn.active { background: var(--blue); color: white; border-color: var(--blue); box-shadow: 0 2px 8px rgba(37,99,235,0.25); }
+        .course-btn:hover:not(.active) { background: var(--slate-50); border-color: var(--blue); color: var(--blue); }
+
+        /* ---- Layout Split ---- */
+        .split-layout { display: grid; grid-template-columns: 420px 1fr; gap: 24px; align-items: start; }
+        @media (max-width: 900px) { .split-layout { grid-template-columns: 1fr; } }
+
+        /* ---- Painel Adicionar ---- */
+        .add-panel {
+            background: white; border-radius: 14px; border: 1.5px solid var(--slate-200);
+            padding: 24px; position: sticky; top: 20px;
+        }
+        .add-panel h3 { margin: 0 0 18px 0; font-size: 1.1em; color: var(--slate-900); display: flex; align-items: center; gap: 8px; }
+
+        /* ---- Tipo Toggle ---- */
+        .tipo-toggle { display: flex; background: var(--slate-100); border-radius: 8px; padding: 4px; margin-bottom: 18px; gap: 4px; }
+        .tipo-btn {
+            flex: 1; text-align: center; padding: 8px; border-radius: 6px; border: none; cursor: pointer;
+            font-weight: 600; font-size: 0.9em; color: var(--slate-600); background: transparent; transition: all 0.2s;
+        }
+        .tipo-btn.active { background: white; color: var(--blue); box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+
+        /* ---- Form Fields ---- */
+        .form-group { margin-bottom: 14px; }
+        .form-label { display: block; font-size: 0.8em; font-weight: 700; color: var(--slate-400); text-transform: uppercase; margin-bottom: 5px; }
+        .form-input, .form-textarea, .form-select {
+            width: 100%; padding: 9px 12px; border: 1.5px solid var(--slate-200); border-radius: 8px;
+            font-size: 0.95em; color: var(--slate-700); font-family: inherit; box-sizing: border-box;
+            transition: border-color 0.2s; background: var(--slate-50);
+        }
+        .form-input:focus, .form-textarea:focus { outline: none; border-color: var(--blue); background: white; }
+        .form-textarea { resize: vertical; min-height: 120px; }
+
+        /* ---- Upload Area ---- */
+        .upload-area {
+            border: 2px dashed var(--slate-200); border-radius: 10px; padding: 28px 16px;
+            text-align: center; cursor: pointer; transition: all 0.2s; position: relative;
+            background: var(--slate-50);
+        }
+        .upload-area:hover { border-color: var(--blue); background: var(--blue-light); }
+        .upload-area.dragover { border-color: var(--blue); background: var(--blue-light); }
+        .upload-area i { font-size: 2.2em; color: var(--slate-400); display: block; margin-bottom: 8px; }
+        .upload-area p { color: var(--slate-400); font-size: 0.9em; margin: 0; }
+        .upload-area input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+        .upload-preview { display: none; align-items: center; gap: 10px; padding: 10px 12px; background: #eff6ff; border-radius: 8px; margin-top: 10px; }
+        .upload-preview i { color: var(--blue); font-size: 1.4em; }
+        .upload-preview span { font-size: 0.9em; color: var(--slate-700); flex: 1; word-break: break-all; }
+
+        /* ---- Botão Submit ---- */
+        .btn-publish {
+            width: 100%; padding: 11px; border: none; border-radius: 8px; background: var(--blue);
+            color: white; font-weight: 700; font-size: 1em; cursor: pointer; transition: background 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 6px;
+        }
+        .btn-publish:hover { background: #1d4ed8; }
+
+        /* ---- Lista de Itens ---- */
+        .list-panel { display: flex; flex-direction: column; gap: 14px; }
+        .crono-item {
+            background: white; border: 1.5px solid var(--slate-200); border-radius: 12px;
+            overflow: hidden; transition: box-shadow 0.2s;
+        }
+        .crono-item:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+
+        .crono-item-header {
+            padding: 16px 20px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+        }
+        .crono-item-title { font-weight: 700; color: var(--slate-900); margin: 0 0 4px 0; font-size: 1.05em; }
+        .crono-item-meta { font-size: 0.8em; color: var(--slate-400); display: flex; gap: 10px; align-items: center; }
+        .crono-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 20px; font-size: 0.78em; font-weight: 700; }
+        .badge-texto { background: #f0fdf4; color: #15803d; }
+        .badge-arquivo { background: #eff6ff; color: #1d4ed8; }
+        .btn-del { background: none; border: none; color: var(--slate-400); cursor: pointer; font-size: 1.15em; padding: 4px 7px; border-radius: 6px; transition: all 0.2s; }
+        .btn-del:hover { background: #fee2e2; color: var(--red); }
+
+        /* ---- Conteúdo do Item ---- */
+        .crono-item-body { border-top: 1.5px solid var(--slate-100); padding: 14px 20px; background: var(--slate-50); }
+        .crono-text-content { white-space: pre-wrap; font-size: 0.93em; color: var(--slate-700); line-height: 1.6; }
+        .crono-file-preview { display: flex; gap: 14px; align-items: center; }
+        .crono-img-preview { max-height: 180px; border-radius: 8px; border: 1px solid var(--slate-200); object-fit: contain; }
+        .btn-open-file { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: var(--blue-light); color: var(--blue); border-radius: 7px; text-decoration: none; font-weight: 600; font-size: 0.9em; transition: background 0.2s; }
+        .btn-open-file:hover { background: #dbeafe; }
+
+        .empty-state { text-align: center; padding: 50px 20px; color: var(--slate-400); }
+        .empty-state i { font-size: 3em; margin-bottom: 10px; display: block; }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-left">
+            <a href="{{ url_for('test_admin') }}" style="color: inherit; text-decoration: none; margin-right: 15px; font-size: 1.5em;"><i class='bx bx-arrow-back'></i></a>
+            <div class="title-box">
+                <h1>Cronograma</h1>
+                <p>Gerencie os cronogramas de Eucaristia e Crisma</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+
+        <div class="course-tabs">
+            <button onclick="mudarCurso('eucaristia')" class="course-btn {% if curso == 'eucaristia' %}active{% endif %}">
+                <i class='bx bx-church'></i> Eucaristia
+            </button>
+            <button onclick="mudarCurso('crisma')" class="course-btn {% if curso == 'crisma' %}active{% endif %}">
+                <i class='bx bx-star'></i> Crisma
+            </button>
+        </div>
+
+        <div class="split-layout">
+
+            <!-- ── Painel Adicionar ── -->
+            <div class="add-panel">
+                <h3><i class='bx bx-plus-circle' style="color: var(--blue);"></i> Adicionar ao Cronograma</h3>
+
+                <div class="tipo-toggle">
+                    <button type="button" class="tipo-btn active" id="btn-texto" onclick="setTipo('texto')">
+                        <i class='bx bx-text'></i> Texto
+                    </button>
+                    <button type="button" class="tipo-btn" id="btn-arquivo" onclick="setTipo('arquivo')">
+                        <i class='bx bx-file'></i> Arquivo / Imagem
+                    </button>
+                </div>
+
+                <!-- Form Texto -->
+                <form id="form-texto" action="{{ url_for('admin_cronograma') }}" method="POST">
+                    <input type="hidden" name="tipo" value="texto">
+                    <input type="hidden" name="curso" value="{{ 'Eucaristia' if curso == 'eucaristia' else 'Crisma' }}">
+                    <div class="form-group">
+                        <label class="form-label">Título</label>
+                        <input type="text" name="titulo" class="form-input" placeholder="Ex: Aulas de Janeiro" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Conteúdo</label>
+                        <textarea name="conteudo" class="form-textarea" placeholder="Descreva as datas, horários, locais..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-publish"><i class='bx bx-send'></i> Publicar</button>
+                </form>
+
+                <!-- Form Arquivo -->
+                <form id="form-arquivo" action="{{ url_for('admin_cronograma') }}" method="POST" enctype="multipart/form-data" style="display: none;">
+                    <input type="hidden" name="tipo" value="arquivo">
+                    <input type="hidden" name="curso" value="{{ 'Eucaristia' if curso == 'eucaristia' else 'Crisma' }}">
+                    <div class="form-group">
+                        <label class="form-label">Título</label>
+                        <input type="text" name="titulo" class="form-input" placeholder="Ex: Cronograma 2025 — Eucaristia" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Arquivo (PDF, JPG, PNG, etc.)</label>
+                        <div class="upload-area" id="upload-area">
+                            <i class='bx bx-cloud-upload'></i>
+                            <p>Arraste um arquivo ou clique para selecionar</p>
+                            <p style="font-size: 0.8em; margin-top: 4px; opacity: 0.7;">PDF · JPG · PNG · GIF · WEBP</p>
+                            <input type="file" name="arquivo" id="input-arquivo" accept=".pdf,.jpg,.jpeg,.png,.gif,.webp" onchange="previewArquivo(this)">
+                        </div>
+                        <div class="upload-preview" id="upload-preview">
+                            <i class='bx bx-file-blank'></i>
+                            <span id="arquivo-nome">Nenhum arquivo</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-publish"><i class='bx bx-upload'></i> Enviar Arquivo</button>
+                </form>
+            </div>
+
+            <!-- ── Lista de Itens ── -->
+            <div class="list-panel">
+                {% set itens = itens_eucaristia if curso == 'eucaristia' else itens_crisma %}
+                {% for item in itens %}
+                <div class="crono-item">
+                    <div class="crono-item-header">
+                        <div>
+                            <p class="crono-item-title">{{ item.titulo }}</p>
+                            <div class="crono-item-meta">
+                                <span class="crono-badge {% if item.tipo == 'texto' %}badge-texto{% else %}badge-arquivo{% endif %}">
+                                    <i class='bx {% if item.tipo == "texto" %}bx-text{% else %}bx-file{% endif %}'></i>
+                                    {{ 'Texto' if item.tipo == 'texto' else 'Arquivo' }}
+                                </span>
+                                <span>{{ item.data_publicacao.strftime('%d/%m/%Y %H:%M') }}</span>
+                            </div>
+                        </div>
+                        <form action="{{ url_for('deletar_cronograma', id=item.id) }}" method="POST" onsubmit="return confirm('Remover este item?');">
+                            <button type="submit" class="btn-del" title="Excluir"><i class='bx bx-trash'></i></button>
+                        </form>
+                    </div>
+
+                    <div class="crono-item-body">
+                        {% if item.tipo == 'texto' %}
+                            <div class="crono-text-content">{{ item.conteudo or '(sem conteúdo)' }}</div>
+                        {% else %}
+                            {% set ext = item.caminho_arquivo.split('.')[-1].lower() if item.caminho_arquivo else '' %}
+                            <div class="crono-file-preview">
+                                {% if ext in ['jpg', 'jpeg', 'png', 'gif', 'webp'] %}
+                                    <img src="{{ url_for('static', filename=item.caminho_arquivo) }}" class="crono-img-preview" alt="{{ item.titulo }}">
+                                {% endif %}
+                                <a href="{{ url_for('static', filename=item.caminho_arquivo) }}" target="_blank" class="btn-open-file">
+                                    <i class='bx {% if ext == "pdf" %}bxs-file-pdf{% else %}bx-image{% endif %}'></i>
+                                    {% if ext == 'pdf' %}Abrir PDF{% else %}Ver arquivo{% endif %}
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class='bx bx-calendar-x'></i>
+                    <p>Nenhum cronograma publicado ainda.<br>Use o painel ao lado para adicionar.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ---- Tabs de Curso ----
+        function mudarCurso(curso) {
+            document.body.classList.add('page-exiting');
+            setTimeout(() => { window.location.replace('?curso=' + curso); }, 180);
+        }
+
+        // ---- Toggle Tipo (Texto / Arquivo) ----
+        function setTipo(tipo) {
+            document.getElementById('btn-texto').classList.toggle('active', tipo === 'texto');
+            document.getElementById('btn-arquivo').classList.toggle('active', tipo === 'arquivo');
+            document.getElementById('form-texto').style.display = tipo === 'texto' ? 'block' : 'none';
+            document.getElementById('form-arquivo').style.display = tipo === 'arquivo' ? 'block' : 'none';
+        }
+
+        // ---- Preview do Arquivo Selecionado ----
+        function previewArquivo(input) {
+            const preview = document.getElementById('upload-preview');
+            const nome = document.getElementById('arquivo-nome');
+            if (input.files && input.files[0]) {
+                preview.style.display = 'flex';
+                nome.textContent = input.files[0].name;
+                // Detecta ícone pelo tipo
+                const ext = input.files[0].name.split('.').pop().toLowerCase();
+                const icon = preview.querySelector('i');
+                icon.className = ext === 'pdf' ? 'bx bxs-file-pdf' : 'bx bx-image';
+            } else {
+                preview.style.display = 'none';
+            }
+        }
+
+        // ---- Drag & Drop na upload area ----
+        const uploadArea = document.getElementById('upload-area');
+        if (uploadArea) {
+            uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('dragover'); });
+            uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+            uploadArea.addEventListener('drop', e => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                const inputFile = document.getElementById('input-arquivo');
+                if (e.dataTransfer.files.length) {
+                    inputFile.files = e.dataTransfer.files;
+                    previewArquivo(inputFile);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_dashboard.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_alunos.css') }}">
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <script src="{{ url_for('static', filename='js/transitions.js') }}" defer></script>
 </head>
 <body>
 
@@ -70,12 +71,6 @@
                         <a href="{{ url_for('visualizar_ficha', id=aluno.id) }}" class="btn-blue" style="text-decoration: none;">
                             <i class='bx bx-low-vision'></i> Ver Detalhes
                         </a>
-                        <select class="btn-orange" style="appearance: auto; -webkit-appearance: auto; cursor: pointer;" onchange="alteraStatusFrontend(this, {{ aluno.id }})">
-                            <option value="analise" {% if aluno.status == 'analise' %}selected{% endif %}>Em Análise</option>
-                            <option value="aprovado" {% if aluno.status == 'aprovado' %}selected{% endif %}>Aprovado</option>
-                            <option value="desaprovado" {% if aluno.status == 'desaprovado' %}selected{% endif %}>Desaprovado</option>
-                            <option value="pendencia" {% if aluno.status == 'pendencia' %}selected{% endif %}>Pendência</option>
-                        </select>
                     </div>
                 </div>
             </div>
@@ -121,40 +116,6 @@
             }
 
             document.getElementById("qtdExibindo").innerText = `Exibindo ${visiveis} crismando(s)`;
-        }
-
-        function alteraStatusFrontend(selectElement, id) {
-            const card = selectElement.closest('.aluno-card');
-            const badge = card.querySelector('.lbl-status');
-            const val = selectElement.value;
-            
-            if(val === 'aprovado'){
-                badge.innerText = 'Aprovado/Confirmado';
-                badge.className = 'status-badge badge-success lbl-status';
-                card.setAttribute('data-status', 'aprovado');
-            } else if (val === 'desaprovado') {
-                badge.innerText = 'Documentos Inválidos';
-                badge.className = 'status-badge badge-danger lbl-status';
-                card.setAttribute('data-status', 'desaprovado');
-            } else if (val === 'pendencia') {
-                badge.innerText = 'Sem Vagas';
-                badge.className = 'status-badge badge-info lbl-status';
-                card.setAttribute('data-status', 'pendencia');
-            } else {
-                badge.innerText = 'Em Análise';
-                badge.className = 'status-badge badge-warning lbl-status';
-                card.setAttribute('data-status', 'analise');
-            }
-            
-            fetch('/admin/atualizar_status/' + id, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ status: val })
-            }).then(res => res.json()).then(data => {
-                if(!data.success) alert("Erro ao salvar status no banco de dados.");
-            }).catch(err => alert("Erro na requisição: " + err));
-            
-            filtrarAlunos();
         }
     </script>
 </body>

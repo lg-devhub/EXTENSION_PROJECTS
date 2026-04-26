@@ -30,6 +30,7 @@
 
         @media print { .header, .voltar, .buttons-print { display: none; } .container { width: 100%; margin: 0; } .card { border: none; box-shadow: none; } }
     </style>
+    <script src="{{ url_for('static', filename='js/transitions.js') }}" defer></script>
 </head>
 <body>
 
@@ -71,6 +72,13 @@
                 {% endfor %}
                 </ul>
             </div>
+        {% endif %}
+
+        {% if aluno.texto_retorno %}
+        <div class="status-geral-box" style="background: #f8fafc; border: 1px solid #cbd5e1; color: #334155; margin-top: -10px;">
+            <div style="font-size: 0.8em; text-transform: uppercase; color: #64748b; margin-bottom: 5px; font-weight: bold;">💬 Mensagem da Coordenação:</div>
+            <div style="white-space: pre-wrap; font-weight: normal;">{{ aluno.texto_retorno }}</div>
+        </div>
         {% endif %}
 
         <div class="section">

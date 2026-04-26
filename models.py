@@ -61,6 +61,7 @@ class Catequisando(database.Model):
     instituicao_ensino = database.Column(database.String(150))
     serie_ano_grau = database.Column(database.String(50))
     id_turma = database.Column(database.Integer, database.ForeignKey('turmas.id'), nullable=True)
+    texto_retorno = database.Column(database.Text, nullable=True) # Feedback do Admin
     
     usuario_criador = database.relationship('Usuario', backref=database.backref('catequisandos', lazy=True))
     turma = database.relationship('Turma', backref=database.backref('alunos', lazy=True))
@@ -104,6 +105,19 @@ class Comunicado(database.Model):
     tipo = database.Column(database.String(50), nullable=False) # 'Aviso' ou 'Notícia'
     titulo = database.Column(database.String(200), nullable=False)
     conteudo = database.Column(database.Text, nullable=False)
+    data_publicacao = database.Column(database.DateTime, default=datetime.utcnow)
+
+# ==========================================
+# MODELO DE CRONOGRAMA
+# ==========================================
+class Cronograma(database.Model):
+    __tablename__ = 'cronogramas'
+    id = database.Column(database.Integer, primary_key=True)
+    curso = database.Column(database.String(50), nullable=False)  # 'Eucaristia' ou 'Crisma'
+    titulo = database.Column(database.String(200), nullable=False)
+    tipo = database.Column(database.String(20), nullable=False)  # 'texto' ou 'arquivo'
+    conteudo = database.Column(database.Text, nullable=True)     # Usado quando tipo='texto'
+    caminho_arquivo = database.Column(database.String(300), nullable=True)  # Usado quando tipo='arquivo'
     data_publicacao = database.Column(database.DateTime, default=datetime.utcnow)
 
 # ==========================================

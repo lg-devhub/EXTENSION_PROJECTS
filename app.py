@@ -1,7 +1,7 @@
 import functools
 import os
 from datetime import datetime
-from flask import Flask, render_template, abort, request, jsonify
+from flask import Flask, render_template, abort, request, jsonify, redirect, url_for
 from flask_login import LoginManager, login_required, current_user, logout_user
 from werkzeug.security import generate_password_hash
 
@@ -350,6 +350,74 @@ def deletar_comunicado(id):
     database.session.commit()
     return redirect(url_for('admin_comunicados', tab=tipo))
 
+@app.route('/admin/cronograma', methods=['GET', 'POST'])
+@login_required_nivel(2)
+def admin_cronograma():
+    from models import Cronograma
+    import os
+    
+    curso = request.args.get('curso', 'eucaristia')
+    curso_label = 'Eucaristia' if curso == 'eucaristia' else 'Crisma'
+    
+    if request.method == 'POST':
+        tipo = request.form.get('tipo')  # 'texto' ou 'arquivo'
+        titulo = request.form.get('titulo', '').strip()
+        curso_post = request.form.get('curso', 'Eucaristia')
+        
+        if not titulo:
+            pass  # Ignora envios sem título
+        elif tipo == 'texto':
+            conteudo = request.form.get('conteudo', '').strip()
+            novo = Cronograma(curso=curso_post, titulo=titulo, tipo='texto', conteudo=conteudo)
+            database.session.add(novo)
+            database.session.commit()
+        elif tipo == 'arquivo':
+            arquivo = request.files.get('arquivo')
+            if arquivo and arquivo.filename:
+                ext = os.path.splitext(arquivo.filename)[1].lower()
+                permitidos = ['.pdf', '.jpg', '.jpeg', '.png', '.gif', '.webp']
+                if ext in permitidos:
+                    upload_dir = os.path.join('static', 'uploads', 'cronogramas')
+                    os.makedirs(upload_dir, exist_ok=True)
+                    # Nome seguro e único
+                    import time
+                    nome_arquivo = f"crono_{int(time.time())}{ext}"
+                    caminho_completo = os.path.join(upload_dir, nome_arquivo)
+                    arquivo.save(caminho_completo)
+                    caminho_db = f"uploads/cronogramas/{nome_arquivo}"
+                    novo = Cronograma(curso=curso_post, titulo=titulo, tipo='arquivo', caminho_arquivo=caminho_db)
+                    database.session.add(novo)
+                    database.session.commit()
+        
+        curso_redirect = 'eucaristia' if curso_post == 'Eucaristia' else 'crisma'
+        return redirect(url_for('admin_cronograma', curso=curso_redirect))
+    
+    itens_eucaristia = Cronograma.query.filter_by(curso='Eucaristia').order_by(Cronograma.data_publicacao.desc()).all()
+    itens_crisma = Cronograma.query.filter_by(curso='Crisma').order_by(Cronograma.data_publicacao.desc()).all()
+    
+    return render_template('pages/admin_cronograma.html',
+                           itens_eucaristia=itens_eucaristia,
+                           itens_crisma=itens_crisma,
+                           curso=curso)
+
+@app.route('/admin/cronograma/deletar/<int:id>', methods=['POST'])
+@login_required_nivel(2)
+def deletar_cronograma(id):
+    from models import Cronograma
+    import os
+    item = Cronograma.query.get_or_404(id)
+    curso_redirect = 'eucaristia' if item.curso == 'Eucaristia' else 'crisma'
+    
+    # Remove o arquivo físico se existir
+    if item.caminho_arquivo:
+        caminho_fisico = os.path.join('static', item.caminho_arquivo)
+        if os.path.exists(caminho_fisico):
+            os.remove(caminho_fisico)
+    
+    database.session.delete(item)
+    database.session.commit()
+    return redirect(url_for('admin_cronograma', curso=curso_redirect))
+
 @app.route('/admin/turmas', methods=['GET'])
 @login_required_nivel(2)
 def admin_turmas():
@@ -577,6 +645,84 @@ def admin_alunos_catequese():
 def admin_crismandos():
     alunos = Catequisando.query.filter_by(curso="Crisma").all()
     return render_template('pages/admin_crismandos.html', alunos=alunos, mapear=mapear_status)
+
+def distribuir_aluno_em_turma(aluno):
+    """
+    Distribui um aluno automaticamente em uma turma compatível.
+    Regra: alunos da mesma instituição de ensino NÃO podem ficar na mesma turma.
+    Retorna a turma escolhida ou None se não houver vagas.
+    """
+    from models import Turma
+    
+    # Determina o tipo de turma pelo curso e idade
+    if aluno.curso == 'Eucaristia':
+        tipo_turma = 'Eucaristia'
+    else:
+        # Crisma: diferencia jovem (<=17) de adulto (>=18)
+        try:
+            idade = (datetime.now() - datetime.strptime(aluno.idade, '%Y-%m-%d')).days // 365
+        except Exception:
+            idade = 99
+        tipo_turma = 'Crisma Jovem' if idade <= 17 else 'Crisma Adulto'
+    
+    turmas = Turma.query.filter_by(tipo=tipo_turma).all()
+    if not turmas:
+        return None  # Não há turmas criadas para este tipo
+    
+    escola_aluno = (aluno.instituicao_ensino or '').strip().lower()
+    
+    # Primeiro: turmas com vaga e SEM ninguém da mesma escola
+    turmas_compativeis = []
+    for t in turmas:
+        if len(t.alunos) >= t.capacidade:
+            continue
+        if escola_aluno:
+            tem_mesma_escola = any(
+                (a.instituicao_ensino or '').strip().lower() == escola_aluno
+                for a in t.alunos
+            )
+            if tem_mesma_escola:
+                continue
+        turmas_compativeis.append(t)
+    
+    if turmas_compativeis:
+        # Escolhe a turma com mais vagas disponíveis para equilibrar
+        escolhida = max(turmas_compativeis, key=lambda t: t.capacidade - len(t.alunos))
+    else:
+        # Fallback: qualquer turma com vaga (para não deixar aluno sem turma)
+        turmas_com_vaga = [t for t in turmas if len(t.alunos) < t.capacidade]
+        if not turmas_com_vaga:
+            return None
+        escolhida = max(turmas_com_vaga, key=lambda t: t.capacidade - len(t.alunos))
+    
+    aluno.id_turma = escolhida.id
+    return escolhida
+
+@app.route('/admin/finalizar_ficha/<int:id>', methods=['POST'])
+@login_required_nivel(2)
+def finalizar_ficha(id):
+    aluno = Catequisando.query.get_or_404(id)
+    
+    acao = request.form.get('acao')
+    texto_retorno = request.form.get('texto_retorno')
+    
+    aluno.texto_retorno = texto_retorno
+    
+    if acao == 'aprovar':
+        aluno.status = 'aprovado'
+        # Distribui automaticamente em uma turma ao aprovar
+        distribuir_aluno_em_turma(aluno)
+    elif acao == 'pendencia':
+        aluno.status = 'pendencia'
+    elif acao == 'desaprovado':
+        aluno.status = 'desaprovado'
+        
+    database.session.commit()
+    
+    if aluno.curso == 'Eucaristia':
+        return redirect(url_for('admin_alunos_catequese'))
+    else:
+        return redirect(url_for('admin_crismandos'))
 
 @app.route('/visualizar_ficha/<int:id>')
 @login_required_nivel(2)
