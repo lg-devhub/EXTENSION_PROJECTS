@@ -31,7 +31,7 @@ def registrar():
             database.session.add(novo_usuario)
             database.session.commit()
             login_user(novo_usuario)
-            return redirect(url_for('home')) 
+            return redirect(url_for('auth.home')) 
             
         except Exception as e:
             database.session.rollback()

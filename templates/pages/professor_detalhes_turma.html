@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ turma.nome }} - Paróquia Sagrada Família</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_dashboard.css') }}">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+<body>
+
+<header class="header">
+    <div class="header-left">
+        <a href="{{ url_for('user.minhas_turmas') }}" class="voltar-btn">
+            <i class='bx bx-arrow-back'></i>
+        </a>
+        <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
+        <div class="title-box">
+            <h1>{{ turma.nome }}</h1>
+            <p>{{ turma.tipo }} — Professor: {{ current_user.nome }}</p>
+        </div>
+    </div>
+
+    <div class="header-right">
+        <div class="user-profile">
+            <div class="user-info">
+                <span class="role">Professor</span>
+                <span class="username">{{ current_user.nome }}</span>
+            </div>
+            <div class="avatar-wrapper">
+                <div class="avatar">{{ current_user.nome[0]|upper }}</div>
+                <div class="status-dot"></div>
+            </div>
+        </div>
+        <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="Sair">
+            <i class='bx bx-log-out'></i> Sair
+        </a>
+    </div>
+</header>
+
+<main class="main-content">
+    <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+        <div class="card" style="padding: 20px; text-align: center;">
+            <span style="color: var(--text-secondary); font-size: 13px; font-weight: 600; text-transform: uppercase;">Total de Alunos</span>
+            <div style="font-size: 32px; font-weight: 700; color: var(--blue); margin-top: 5px;">{{ turma.alunos|length }}</div>
+        </div>
+    </div>
+
+    <div class="card" style="padding: 0; overflow: hidden;">
+        <div style="padding: 20px 25px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="font-size: 18px;">Lista de Catequistas</h3>
+        </div>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; min-width: 600px;">
+                <thead>
+                    <tr style="background: #f8fafc; text-align: left;">
+                        <th style="padding: 15px 25px; font-size: 13px; color: var(--text-secondary); font-weight: 600;">ALUNO</th>
+                        <th style="padding: 15px 25px; font-size: 13px; color: var(--text-secondary); font-weight: 600;">IDADE</th>
+                        <th style="padding: 15px 25px; font-size: 13px; color: var(--text-secondary); font-weight: 600;">DATA INSCRIÇÃO</th>
+                        <th style="padding: 15px 25px; font-size: 13px; color: var(--text-secondary); font-weight: 600; text-align: right;">AÇÕES</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for aluno in turma.alunos %}
+                    <tr style="border-bottom: 1px solid var(--border-color); transition: 0.2s;">
+                        <td style="padding: 15px 25px;">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div style="width: 38px; height: 38px; border-radius: 50%; background: var(--bg-color); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--blue);">
+                                    {{ aluno.nome[0]|upper }}
+                                </div>
+                                <span style="font-weight: 600;">{{ aluno.nome }}</span>
+                            </div>
+                        </td>
+                        <td style="padding: 15px 25px; font-size: 14px;">{{ aluno.idade }}</td>
+                        <td style="padding: 15px 25px; font-size: 14px; color: var(--text-secondary);">{{ aluno.data_cadastro.strftime('%d/%m/%Y') }}</td>
+                        <td style="padding: 15px 25px; text-align: right;">
+                            <a href="{{ url_for('user.ficha_aluno_professor', id_aluno=aluno.id) }}" class="btn-primary" style="padding: 8px 15px; font-size: 12px; border-radius: 8px; text-decoration: none;">Ver Ficha</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

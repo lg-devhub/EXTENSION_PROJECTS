@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Ficha de {{ aluno.nome }} - Paróquia Sagrada Família</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_dashboard.css') }}">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+<body>
+
+<header class="header">
+    <div class="header-left">
+        <a href="{{ url_for('user.detalhes_turma_professor', id_turma=aluno.id_turma) }}" class="voltar-btn">
+            <i class='bx bx-arrow-back'></i>
+        </a>
+        <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
+        <div class="title-box">
+            <h1>Ficha do Catequista</h1>
+            <p>{{ aluno.nome }}</p>
+        </div>
+    </div>
+
+    <div class="header-right">
+        <div class="user-profile">
+            <div class="user-info">
+                <span class="role">Professor</span>
+                <span class="username">{{ current_user.nome }}</span>
+            </div>
+            <div class="avatar-wrapper">
+                <div class="avatar">{{ current_user.nome[0]|upper }}</div>
+                <div class="status-dot"></div>
+            </div>
+        </div>
+        <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="Sair">
+            <i class='bx bx-log-out'></i> Sair
+        </a>
+    </div>
+</header>
+
+<main class="main-content">
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 30px;">
+        <!-- Card Lateral: Resumo -->
+        <div class="card" style="padding: 30px; text-align: center; height: fit-content;">
+            <div style="width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), var(--indigo)); color: white; display: flex; align-items: center; justify-content: center; font-size: 42px; font-weight: 700; margin: 0 auto 20px;">
+                {{ aluno.nome[0]|upper }}
+            </div>
+            <h2 style="font-size: 22px; margin-bottom: 5px;">{{ aluno.nome }}</h2>
+            <span class="badge" style="background: var(--green-light); color: var(--green); padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700;">{{ aluno.curso }}</span>
+            
+            <div style="margin-top: 30px; text-align: left; display: flex; flex-direction: column; gap: 15px;">
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <i class='bx bx-calendar' style="font-size: 20px; color: var(--text-secondary);"></i>
+                    <div>
+                        <small style="display: block; color: var(--text-secondary); font-size: 11px; text-transform: uppercase;">Nascimento</small>
+                        <span style="font-size: 14px; font-weight: 600;">{{ aluno.idade }}</span>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <i class='bx bx-info-circle' style="font-size: 20px; color: var(--text-secondary);"></i>
+                    <div>
+                        <small style="display: block; color: var(--text-secondary); font-size: 11px; text-transform: uppercase;">Status</small>
+                        <span style="font-size: 14px; font-weight: 600; color: var(--green);">Inscrição Aceita</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conteúdo Principal: Dados -->
+        <div class="card" style="padding: 35px;">
+            <h3 style="font-size: 18px; margin-bottom: 25px; border-bottom: 2px solid var(--bg-color); padding-bottom: 10px;">Informações de Contato</h3>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px;">
+                <div>
+                    <label style="display: block; font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 5px;">Responsável</label>
+                    <div style="font-weight: 600; font-size: 15px;">{{ responsavel.nome_responsavel }}</div>
+                </div>
+                <div>
+                    <label style="display: block; font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 5px;">CPF do Responsável</label>
+                    <div style="font-weight: 600; font-size: 15px;">{{ responsavel.cpf_responsavel }}</div>
+                </div>
+                <div>
+                    <label style="display: block; font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 5px;">Telefone / WhatsApp</label>
+                    <div style="font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 8px;">
+                        {{ responsavel.telefone_responsavel }}
+                        <a href="https://wa.me/{{ responsavel.telefone_responsavel|replace(' ', '')|replace('-', '')|replace('(', '')|replace(')', '') }}" target="_blank" style="color: #25D366; font-size: 20px;"><i class='bx bxl-whatsapp'></i></a>
+                    </div>
+                </div>
+                <div>
+                    <label style="display: block; font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 5px;">E-mail</label>
+                    <div style="font-weight: 600; font-size: 15px;">{{ responsavel.email_responsavel }}</div>
+                </div>
+            </div>
+
+            <h3 style="font-size: 18px; margin-top: 40px; margin-bottom: 25px; border-bottom: 2px solid var(--bg-color); padding-bottom: 10px;">Comunicação</h3>
+            <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 20px;">Você pode abrir um canal de comunicação direta com o responsável deste aluno.</p>
+            <a href="{{ url_for('chat.abrir_chat', id_catequisando=aluno.id) }}" class="btn-primary" style="display: inline-flex; align-items: center; gap: 10px; text-decoration: none; padding: 12px 25px; border-radius: 10px;">
+                <i class='bx bx-message-square-detail'></i> Abrir Chat / Comunicação
+            </a>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

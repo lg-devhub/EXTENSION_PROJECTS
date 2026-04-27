@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Minhas Turmas - Paróquia Sagrada Família</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_dashboard.css') }}">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+<body>
+
+<header class="header">
+    <div class="header-left">
+        <a href="{{ url_for('user.dashboard_professor') }}" class="voltar-btn">
+            <i class='bx bx-arrow-back'></i>
+        </a>
+        <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
+        <div class="title-box">
+            <h1>Paróquia Sagrada Família</h1>
+            <p>Minhas Turmas</p>
+        </div>
+    </div>
+
+    <div class="header-right">
+        <div class="user-profile">
+            <div class="user-info">
+                <span class="role">Professor</span>
+                <span class="username">{{ current_user.nome }}</span>
+            </div>
+            <div class="avatar-wrapper">
+                <div class="avatar">{{ current_user.nome[0]|upper }}</div>
+                <div class="status-dot"></div>
+            </div>
+        </div>
+        <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="Sair">
+            <i class='bx bx-log-out'></i> Sair
+        </a>
+    </div>
+</header>
+
+<main class="main-content">
+    <div class="section-title">
+        <h2>Minhas Turmas Ativas</h2>
+        <p>Gerencie seus alunos e acompanhe o progresso das turmas.</p>
+    </div>
+
+    <div class="grid-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 20px;">
+        {% for turma in turmas %}
+        <div class="card" style="padding: 25px; display: flex; flex-direction: column; gap: 15px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                    <span class="badge" style="background: var(--blue-light); color: var(--blue); padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase;">{{ turma.tipo }}</span>
+                    <h3 style="margin-top: 10px; font-size: 18px;">{{ turma.nome }}</h3>
+                </div>
+                <div style="width: 45px; height: 45px; background: #f8fafc; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: var(--blue);">
+                    <i class='bx bx-group'></i>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                    <span style="color: var(--text-secondary);">Catequistas (Alunos):</span>
+                    <span style="font-weight: 600;">{{ turma.alunos|length }} / {{ turma.capacidade }}</span>
+                </div>
+            </div>
+
+            <a href="{{ url_for('user.detalhes_turma_professor', id_turma=turma.id) }}" class="btn-primary" style="margin-top: 10px; text-decoration: none; text-align: center; padding: 12px; border-radius: 10px; background: var(--blue); color: white; font-weight: 600; transition: 0.2s;">
+                Acessar Turma
+            </a>
+        </div>
+        {% else %}
+        <div class="card" style="grid-column: 1/-1; padding: 40px; text-align: center; color: var(--text-secondary);">
+            <i class='bx bx-info-circle' style="font-size: 48px; margin-bottom: 10px; display: block;"></i>
+            <p>Você ainda não está vinculado a nenhuma turma.</p>
+        </div>
+        {% endfor %}
+    </div>
+</main>
+
+</body>
+</html>

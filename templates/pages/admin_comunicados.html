@@ -36,11 +36,32 @@
 
     <header class="header">
         <div class="header-left">
-            <a href="{{ url_for('test_admin') }}" style="color: inherit; text-decoration: none; margin-right: 15px; font-size: 1.5em;"><i class='bx bx-arrow-back'></i></a>
+            <a href="{{ url_for('admin.dashboard') }}" class="voltar-btn">
+                <i class='bx bx-arrow-back'></i>
+            </a>
+            <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
             <div class="title-box">
-                <h1>Gerenciar Comunicados</h1>
-                <p>Avisos Importantes e Notícias Recentes</p>
+                <h1>Paróquia Sagrada Família</h1>
+                <p>Gerenciar Comunicados</p>
             </div>
+        </div>
+        
+        <div class="header-right">
+            <div class="user-profile">
+                <div class="user-info">
+                    <span class="role">Administrador</span>
+                    <span class="username">{{ current_user.nome }}</span>
+                </div>
+                <div class="avatar-wrapper">
+                    <div class="avatar">
+                        {{ current_user.nome[0]|upper }}
+                    </div>
+                    <div class="status-dot"></div>
+                </div>
+            </div>
+            <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="Sair">
+                <i class='bx bx-log-out'></i> Sair
+            </a>
         </div>
     </header>
 
@@ -48,7 +69,8 @@
         
         <div class="form-section">
             <h3>Criar Novo Comunicado</h3>
-            <form action="{{ url_for('admin_comunicados') }}" method="POST" style="margin-top: 15px;">
+            <!-- Formulário de cadastro -->
+            <form action="{{ url_for('admin.comunicados') }}" method="POST" style="margin-top: 15px;">
                 <div class="form-group" style="display: flex; gap: 20px;">
                     <div style="flex: 1;">
                         <label>Tipo</label>
@@ -84,7 +106,8 @@
                 </div>
                 <div class="comunicado-body">{{ a.conteudo }}</div>
                 <div class="comunicado-actions">
-                    <form action="{{ url_for('deletar_comunicado', id=a.id) }}" method="POST" onsubmit="return confirm('Tem certeza?');">
+                    <!-- Ação para deletar o comunicado -->
+                    <form action="{{ url_for('admin.deletar_comunicado', id=a.id) }}" method="POST" onsubmit="return confirm('Tem certeza?');">
                         <button type="submit" class="btn-delete"><i class='bx bx-trash'></i> Excluir</button>
                     </form>
                 </div>
@@ -103,7 +126,7 @@
                 </div>
                 <div class="comunicado-body">{{ n.conteudo }}</div>
                 <div class="comunicado-actions">
-                    <form action="{{ url_for('deletar_comunicado', id=n.id) }}" method="POST" onsubmit="return confirm('Tem certeza?');">
+                    <form action="{{ url_for('admin.deletar_comunicado', id=n.id) }}" method="POST" onsubmit="return confirm('Tem certeza?');">
                         <button type="submit" class="btn-delete"><i class='bx bx-trash'></i> Excluir</button>
                     </form>
                 </div>

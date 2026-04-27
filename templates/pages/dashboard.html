@@ -10,31 +10,31 @@
 
 <body>
 
-<!-- NAVBAR -->
-<header class="navbar">
-
-  <div class="nav-left">
-    <img src="https://cdn-icons-png.flaticon.com/512/3176/3176363.png">
-    <div class="nav-title">
-      <h1>Paróquia Sagrada Família</h1>
-      <span>Sistema de Catequese</span>
-    </div>
-  </div>
-
-  <div class="nav-right">
-    <div class="bell">🔔</div>
-
-    <div class="profile">
-      <div class="avatar">👤</div>
-      <span>{{current_user.nome}}</span>
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+        <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
+        <div class="title-box">
+            <h1>Paróquia Sagrada Família</h1>
+            <p>Catequese & Crisma</p>
+        </div>
     </div>
 
-    <div class="logout">🚪 <span><a href="{{ url_for('logout') }}">logout<div class="logout"></a></span></div>
-
-
-    
-  </div>
-
+    <div class="header-right">
+        <div class="user-profile">
+            <div class="user-info">
+                <span class="role">Responsável</span>
+                <span class="username">{{ current_user.nome }}</span>
+            </div>
+            <div class="avatar-wrapper">
+                <div class="avatar">{{ current_user.nome[0]|upper }}</div>
+                <div class="status-dot"></div>
+            </div>
+        </div>
+        <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="Sair">
+            <i class='bx bx-log-out'></i> Sair
+        </a>
+    </div>
 </header>
 
 <div class="wrapper">
@@ -44,9 +44,13 @@
     <!-- MENU -->
     <div class="menu">
       <h2>Menu Principal</h2>
-
-      <a href="{{ url_for('selecionar_Catequese') }}"><button class="btn blue">Cadastro de Aluno</button></a>
-      <a href="{{ url_for('verificar_situacao') }}"><button class="btn green">Verificar Situação</button></a>
+      
+      <!-- Navegação principal do usuário -->
+      <a href="{{ url_for('user.selecionar_Catequese') }}"><button class="btn blue">Cadastro de Aluno</button></a>
+      <a href="{{ url_for('user.verificar_situacao') }}"><button class="btn green">Verificar Situação</button></a>
+      {% if tem_chat_liberado %}
+      <a href="{{ url_for('chat.usuario_comunicacao') }}"><button class="btn blue" style="background: #0ea5e9;"><i class="fa-solid fa-comments"></i> Chat / Comunicação</button></a>
+      {% endif %}
       <a href="https://www.bibliaonline.com.br/" target="_blank" style="text-decoration: none;"><button class="btn purple">Bíblia Online</button></a>
     </div>
 
@@ -67,32 +71,6 @@
           <p>Convidamos todos os pais e responsáveis para a reunião informativa que acontecerá no dia 30/03/2026 às 14h no salão paroquial.</p>
           <small>Publicado em 18/03/2026</small>
         </div>
-
-        <div class="aviso green-aviso">
-          <h3>Material Necessário</h3>
-          <p>Lista de materiais: Bíblia infantil, caderno, lápis de cor e pasta. Os materiais podem ser adquiridos na secretaria da paróquia.</p>
-          <small>Publicado em 15/03/2026</small>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Notícias Recentes</h2>
-
-        <div class="news">
-
-          <div class="news-item">
-            <div class="news-top news-blue">🙏</div>
-            <strong>Celebração da Primeira Comunhão</strong>
-            <p>Programação especial para a celebração da Primeira Eucaristia dos catequizandos.</p>
-            <a href="#">Leia mais →</a>
-          </div>
-
-          <div class="news-item">
-            <div class="news-top news-purple">📖</div>
-            <strong>Novo Material Didático</strong>
-            <p>Confira o novo material didático desenvolvido especialmente para nossa catequese.</p>
-            <a href="#">Leia mais →</a>
-          </div>
 
         </div>
 

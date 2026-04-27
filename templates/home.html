@@ -34,7 +34,7 @@
 
       
 
-<form action="/" method="POST"> 
+<form action="{{ url_for('auth.home') }}" method="POST"> 
 
       <div class="input-group">
         <label>E-mail ou Usuário</label>
@@ -57,7 +57,7 @@
 
       <div class="divider"><span>Primeiro acesso?</span></div>
 
-      <a style="color: #000" href="{{ url_for('rota_registrar') }}"><button class="btn outline">Criar Nova Conta</button></a>
+      <a style="color: #000" href="{{ url_for('auth.rota_registrar') }}"><button class="btn outline">Criar Nova Conta</button></a>
 
 
       <div class="contact">

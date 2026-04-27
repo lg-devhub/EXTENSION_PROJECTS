@@ -17,23 +17,33 @@
 
 <body>
 
-<!-- NAVBAR -->
-<header class="navbar">
-  <div class="nav-left">
-    <img src="https://cdn-icons-png.flaticon.com/512/3176/3176363.png" alt="Logo">
-    <div class="nav-title">
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
+    <div class="title-box">
       <h1>Paróquia Sagrada Família</h1>
-      <span>Painel do Professor</span>
+      <p>Painel do Professor</p>
     </div>
   </div>
 
-  <div class="nav-right">
-    <div class="bell">🔔</div>
-    <div class="profile">
-      <div class="avatar">👤</div>
-      <span>{{current_user.nome}}</span>
+  <div class="header-right">
+    <div class="user-profile">
+      <div class="user-info">
+        <span class="role">Professor</span>
+        <span class="username">{{ current_user.nome }}</span>
+      </div>
+      <div class="avatar-wrapper">
+        <div class="avatar">
+          {{ current_user.nome[0]|upper }}
+        </div>
+        <div class="status-dot"></div>
+      </div>
     </div>
-    <div class="logout">🚪 <span><a href="{{ url_for('logout') }}">sair</a></span></div>
+    <!-- Botão de Sair -->
+    <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="Sair">
+      <i class='bx bx-log-out'></i> Sair
+    </a>
   </div>
 </header>
 
@@ -41,10 +51,11 @@
   <div class="grid">
     <!-- MENU -->
     <div class="menu">
-      <h2>Ferramentas</h2>
+      <h2>Menu Professor</h2>
       
-      <a href="#" style="text-decoration: none;"><button class="btn blue"><i class="fa-solid fa-users"></i> Minhas Turmas</button></a>
-      <a href="#" style="text-decoration: none;"><button class="btn green"><i class="fa-solid fa-comments"></i> Chat / Comunicação</button></a>
+      <!-- Navegação principal do professor -->
+      <a href="{{ url_for('user.minhas_turmas') }}" style="text-decoration: none;"><button class="btn blue"><i class="fa-solid fa-users"></i> Minhas Turmas</button></a>
+      <a href="{{ url_for('chat.professor_comunicacao') }}" style="text-decoration: none;"><button class="btn green"><i class="fa-solid fa-comments"></i> Chat / Comunicação</button></a>
       <a href="#" style="text-decoration: none;"><button class="btn purple"><i class="fa-regular fa-calendar-days"></i> Cronograma</button></a>
       <a href="https://www.bibliaonline.com.br/" target="_blank" style="text-decoration: none;"><button class="btn blue" style="background: #64748b;"><i class="fa-solid fa-book-bible"></i> Bíblia Online</button></a>
     </div>
@@ -55,11 +66,11 @@
         <h2>Visão Geral das Turmas</h2>
         <div class="stats-grid">
           <div class="stat-card">
-            <h3>Eucaristia (Alunos)</h3>
+            <h3>Eucaristia (Inscritos)</h3>
             <div class="value">{{ qtd_eucaristia }}</div>
           </div>
           <div class="stat-card">
-            <h3>Crisma (Alunos)</h3>
+            <h3>Crisma (Inscritos)</h3>
             <div class="value">{{ qtd_crismandos }}</div>
           </div>
         </div>

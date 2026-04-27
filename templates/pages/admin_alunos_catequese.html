@@ -16,16 +16,31 @@
 
     <header class="header">
         <div class="header-left">
-            <img src="https://cdn-icons-png.flaticon.com/512/3176/3176363.png" alt="Logo Paróquia">
+            <a href="{{ url_for('admin.dashboard') }}" class="voltar-btn">
+                <i class='bx bx-arrow-back'></i>
+            </a>
+            <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
             <div class="title-box">
-                <h1>Gerenciar Alunos — Eucaristia</h1>
-                <p style="color: var(--text-secondary); font-weight: 500;">Painel do Administrador</p>
+                <h1>Paróquia Sagrada Família</h1>
+                <p>Gerenciar Alunos — Eucaristia</p>
             </div>
         </div>
         
         <div class="header-right">
-            <a href="{{ url_for('test_admin') }}" class="voltar-btn">
-                <i class='bx bx-arrow-back'></i> Voltar
+            <div class="user-profile">
+                <div class="user-info">
+                    <span class="role">Administrador</span>
+                    <span class="username">{{ current_user.nome }}</span>
+                </div>
+                <div class="avatar-wrapper">
+                    <div class="avatar">
+                        {{ current_user.nome[0]|upper }}
+                    </div>
+                    <div class="status-dot"></div>
+                </div>
+            </div>
+            <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="Sair">
+                <i class='bx bx-log-out'></i> Sair
             </a>
         </div>
     </header>
@@ -65,16 +80,15 @@
                 
                 <div class="aluno-actions">
                     {% set badge_class = 'badge-warning' %}
-                    {% if aluno.status == 'aprovado' %}{% set badge_class = 'badge-success' %}{% endif %}
+                    {% if aluno.status == 'Aprovado' %}{% set badge_class = 'badge-success' %}{% endif %}
                     {% if aluno.status == 'desaprovado' %}{% set badge_class = 'badge-danger' %}{% endif %}
                     {% if aluno.status == 'pendencia' %}{% set badge_class = 'badge-info' %}{% endif %}
                     
                     <div class="status-badge {{ badge_class }} lbl-status">{{ aluno.status_label }}</div>
                     
                     <div class="action-buttons">
-                        <a href="{{ url_for('visualizar_ficha', id=aluno.id) }}" class="btn-blue" style="text-decoration: none;">
-                            <i class='bx bx-low-vision'></i> Ver Detalhes
-                        </a>
+                        <a href="{{ url_for('admin.visualizar_ficha', id=aluno.id) }}" class="btn-primary" style="padding: 8px 15px; font-size: 12px; border-radius: 8px; text-decoration: none;">Ver Ficha</a>
+                        <i class='bx bx-low-vision'></i> Ver Detalhes
                     </div>
                 </div>
             </div>

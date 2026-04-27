@@ -14,27 +14,28 @@
 
     <header class="header">
         <div class="header-left">
-            <img src="https://cdn-icons-png.flaticon.com/512/3176/3176363.png" alt="Logo Paróquia">
+            <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
             <div class="title-box">
                 <h1>Paróquia Sagrada Família</h1>
-                <p>Painel do Administrador</p>
+                <p>Dashboard Administrador</p>
             </div>
         </div>
         
         <div class="header-right">
-            <i class='bx bx-bell bell-icon'></i>
-            
             <div class="user-profile">
-                <div class="user-info">
+                <div class="user-info" style="text-align: right;">
                     <span class="role">Administrador</span>
-                    <span class="username">admin</span>
+                    <span class="username">{{ current_user.nome }}</span>
                 </div>
-                <div class="avatar">
-                    <i class='bx bx-user'></i>
+                <div class="avatar-wrapper">
+                    <div class="avatar">
+                        {{ current_user.nome[0]|upper }}
+                    </div>
+                    <div class="status-dot"></div>
                 </div>
             </div>
             
-            <a href="{{ url_for('logout') }}" class="logout-btn">
+            <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="Sair">
                 <i class='bx bx-log-out'></i> Sair
             </a>
         </div>
@@ -88,57 +89,45 @@
         <!-- Modules Grid -->
         <div class="modules-grid">
             <div class="module-card blue">
-                <div class="module-icon">
-                    <i class='bx bx-user'></i>
-                </div>
-                <h3>Inscritos Eucaristia</h3>
-                <p>Gerenciar cadastros, verificar documentos e alterar status dos alunos da Eucaristia</p>
-                <a href="{{ url_for('admin_alunos_catequese') }}" class="module-link">{{ qtd_eucaristia }} inscritos <i class='bx bx-right-arrow-alt'></i></a>
+                <div class="module-icon"><i class='bx bx-book-heart'></i></div>
+                <h4>Catequese</h4>
+                <p>Gerencie as inscrições e turmas da Eucaristia.</p>
+                <a href="{{ url_for('admin.alunos_catequese') }}" class="module-link">{{ qtd_eucaristia }} inscritos <i class='bx bx-right-arrow-alt'></i></a>
             </div>
 
             <div class="module-card purple">
-                <div class="module-icon">
-                    <i class='bx bx-user-pin' ></i>
-                </div>
-                <h3>Inscritos Crismandos</h3>
-                <p>Gerenciar cadastros, verificar documentos e alterar status dos candidatos a Crismandos</p>
-                <a href="{{ url_for('admin_crismandos') }}" class="module-link">{{ qtd_crismandos }} inscritos <i class='bx bx-right-arrow-alt'></i></a>
+                <div class="module-icon"><i class='bx bx-sun'></i></div>
+                <h4>Crisma</h4>
+                <p>Gerencie as inscrições e turmas de Crisma.</p>
+                <a href="{{ url_for('admin.crismandos') }}" class="module-link">{{ qtd_crismandos }} inscritos <i class='bx bx-right-arrow-alt'></i></a>
             </div>
 
             <div class="module-card orange">
-                <div class="module-icon">
-                    <i class='bx bx-megaphone'></i>
-                </div>
-                <h3>Avisos Importantes</h3>
-                <p>Criar, editar e gerenciar os avisos importantes do sistema</p>
-                <a href="{{ url_for('admin_comunicados', tab='aviso') }}" class="module-link">Acessar <i class='bx bx-right-arrow-alt'></i></a>
+                <div class="module-icon"><i class='bx bx-megaphone'></i></div>
+                <h4>Mural / Comunicados</h4>
+                <p>Publique notícias e avisos para todos os usuários.</p>
+                <a href="{{ url_for('admin.comunicados', tab='aviso') }}" class="module-link">Acessar <i class='bx bx-right-arrow-alt'></i></a>
             </div>
 
             <div class="module-card green">
-                <div class="module-icon">
-                    <i class='bx bx-calendar'></i>
-                </div>
-                <h3>Cronograma</h3>
-                <p>Publicar e gerenciar cronogramas de Eucaristia e Crisma</p>
-                <a href="{{ url_for('admin_cronograma') }}" class="module-link">Acessar <i class='bx bx-right-arrow-alt'></i></a>
+                <div class="module-icon"><i class='bx bx-calendar'></i></div>
+                <h4>Cronograma</h4>
+                <p>Organize as datas e eventos de cada curso.</p>
+                <a href="{{ url_for('admin.cronograma') }}" class="module-link">Acessar <i class='bx bx-right-arrow-alt'></i></a>
             </div>
 
             <div class="module-card indigo">
-                <div class="module-icon">
-                    <i class='bx bxs-graduation'></i>
-                </div>
-                <h3>Gerenciar Turmas</h3>
-                <p>Organizar alunos aprovados em turmas e gerenciar professores</p>
-                <a href="{{ url_for('admin_turmas') }}" class="module-link">Gerenciar <i class='bx bx-right-arrow-alt'></i></a>
+                <div class="module-icon"><i class='bx bx-group'></i></div>
+                <h4>Turmas</h4>
+                <p>Crie turmas e gerencie a alocação de inscritos.</p>
+                <a href="{{ url_for('admin.turmas') }}" class="module-link">Gerenciar <i class='bx bx-right-arrow-alt'></i></a>
             </div>
 
             <div class="module-card red">
-                <div class="module-icon">
-                    <i class='bx bx-cog'></i>
-                </div>
-                <h3>Configurações</h3>
-                <p>Alterar configurações do sistema e gerenciar acessos</p>
-                <a href="{{ url_for('admin_config') }}" class="module-link">Acessar <i class='bx bx-right-arrow-alt'></i></a>
+                <div class="module-icon"><i class='bx bx-cog'></i></div>
+                <h4>Configurações</h4>
+                <p>Configure vagas, prazos e membros da equipe.</p>
+                <a href="{{ url_for('admin.configuracoes') }}" class="module-link">Acessar <i class='bx bx-right-arrow-alt'></i></a>
             </div>
         </div>
 

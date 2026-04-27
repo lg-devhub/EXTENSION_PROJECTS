@@ -146,7 +146,7 @@ def crisma_Cadastro():
                     database.session.add(novo_doc)
 
             database.session.commit()
-            return redirect(url_for('verificar_situacao'))
+            return redirect(url_for('user.verificar_situacao'))
 
         except Exception as e:
             database.session.rollback()
