@@ -354,9 +354,18 @@ def reset_banco_secreto():
     admin_password = os.getenv('ADMIN_PASSWORD', 'admin')
     
     try:
-        # Apaga tudo
+        # Fecha todas as sessões ativas para evitar travamentos
+        database.session.remove()
+        
+        # Desabilita verificação de chaves estrangeiras temporariamente para o drop (específico para MySQL/Postgres)
+        engine = database.engine
+        if engine.name == 'mysql':
+            database.session.execute(database.text('SET FOREIGN_KEY_CHECKS = 0;'))
+        elif engine.name == 'postgresql':
+            database.session.execute(database.text('SET CONSTRAINTS ALL DEFERRED;'))
+
+        # Apaga tudo e recria
         database.drop_all()
-        # Cria tudo de novo
         database.create_all()
         
         # Recria o Admin
@@ -370,6 +379,24 @@ def reset_banco_secreto():
         database.session.add(admin)
         database.session.commit()
         
-        return "<h1>✅ Banco Resetado com Sucesso!</h1><p>Todas as tabelas foram limpas e o admin foi restaurado.</p><a href='/admin/dashboard'>Voltar ao Painel</a>"
+        # Reabilita chaves estrangeiras
+        if engine.name == 'mysql':
+            database.session.execute(database.text('SET FOREIGN_KEY_CHECKS = 1;'))
+
+        # Verifica quantos usuários existem agora (deve ser apenas 1)
+        total_usuarios = Usuario.query.count()
+        
+        return f"""
+        <div style="font-family: sans-serif; padding: 40px; text-align: center;">
+            <h1 style="color: #22c55e;">✅ Banco Resetado com Sucesso!</h1>
+            <p style="color: #64748b; font-size: 18px;">Todas as tabelas foram limpas e recriadas.</p>
+            <div style="background: #f8fafc; padding: 20px; border-radius: 12px; display: inline-block; margin: 20px 0; border: 1px solid #e2e8f0;">
+                <strong>Usuários no banco agora:</strong> {total_usuarios} (Apenas o Administrador)
+            </div>
+            <br>
+            <a href='/admin/dashboard' style="display: inline-block; padding: 12px 24px; background: #2563eb; color: white; text-decoration: none; border-radius: 8px; font-weight: 600;">Voltar ao Painel</a>
+        </div>
+        """
     except Exception as e:
+        database.session.rollback()
         return f"<h1>❌ Erro ao resetar:</h1><p>{str(e)}</p>"
