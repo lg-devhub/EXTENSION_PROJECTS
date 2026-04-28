@@ -26,7 +26,7 @@ uri = os.getenv("DATABASE_URL")
 if uri:
     if uri.startswith("postgres://"):
         uri = uri.replace("postgres://", "postgresql://", 1)
-    app.config['SQLALCHEMY_DATABSE_URI'] = uri
+    app.config['SQLALCHEMY_DATABASE_URI'] = uri
 else:
     app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:@localhost/database_igreja'
 
@@ -99,8 +99,13 @@ def setup_admin():
             database.session.rollback()
             print(f"Erro ao criar admin padrão: {e}")
 
+# Inicialização do Banco de Dados (Garante criação de tabelas no Render/Produção)
+with app.app_context():
+    try:
+        database.create_all()
+        setup_admin()
+    except Exception as e:
+        print(f"Erro na inicialização do banco: {e}")
+
 if __name__ == '__main__':
-    with app.app_context():
-        database.create_all() # Cria as tabelas se não existirem
-        setup_admin() # Garante usuário admin
     app.run(debug=True)
