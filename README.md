@@ -89,3 +89,5 @@ O sistema oferece diferentes níveis de acesso (Usuário Comum, professor e  Adm
 | `2` | Administrador | Gestão completa do sistema |
 | — | Professor | Visualização da própria turma |
 | — | Auxiliador | Suporte à turma vinculada |
+
+Obrigado!
