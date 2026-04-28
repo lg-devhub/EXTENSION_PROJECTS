@@ -1,5 +1,5 @@
 import os
-from flask import Flask, render_template
+from flask import Flask, render_template, redirect, url_for
 from flask_login import LoginManager
 from werkzeug.security import generate_password_hash
 
@@ -8,7 +8,7 @@ from database import database
 from models import Usuario
 
 # Configurações sensíveis e Blueprints
-from functions.config_secrets import ADMIN_EMAIL, ADMIN_PASSWORD
+from functions.config_secrets import ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_USERNAME
 from routes.auth import auth_bp
 from routes.admin import admin_bp
 from routes.user import user_bp
@@ -55,9 +55,14 @@ app.register_blueprint(chat_bp)
 def forbidden(e):
     return render_template('pages/error_403.html'), 403
 
+@app.errorhandler(401)
+def unauthorized(e):
+    return redirect(url_for('auth.home'))
+
 @app.errorhandler(404)
 def page_not_found(e):
     return render_template('pages/error_404.html'), 404
+
 
 # ==========================================
 # INICIALIZAÇÃO E SETUP DO ADMIN
@@ -65,11 +70,13 @@ def page_not_found(e):
 
 def setup_admin():  
     """Cria a conta administrativa principal se ela não existir no banco."""
-    admin_exists = Usuario.query.filter((Usuario.email == ADMIN_EMAIL) | (Usuario.codigo == "1111")).first()
+    admin_exists = Usuario.query.filter(
+            (Usuario.email == ADMIN_EMAIL) | (Usuario.codigo == "1111") | (Usuario.nome == ADMIN_USERNAME)
+        ).first()
     
     if not admin_exists:
         admin = Usuario(
-            nome="Administrador", 
+            nome=ADMIN_USERNAME, 
             email=ADMIN_EMAIL, 
             senha=generate_password_hash(ADMIN_PASSWORD), 
             codigo="1111",

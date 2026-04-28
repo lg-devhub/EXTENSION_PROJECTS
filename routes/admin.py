@@ -163,6 +163,26 @@ def api_delete_turma(id):
     database.session.commit()
     return jsonify({'success': True})
 
+@admin_bp.route('/admin/turmas/api/move_student', methods=['POST'])
+@login_required_nivel(2)
+def api_move_student():
+    data = request.json
+    aluno_id = data.get('aluno_id')
+    turma_id = data.get('turma_id')
+    
+    aluno = Catequisando.query.get_or_404(aluno_id)
+    
+    if turma_id:
+        turma = Turma.query.get_or_404(turma_id)
+        if len(turma.alunos) >= turma.capacidade:
+            return jsonify({'success': False, 'message': 'Turma lotada!'})
+        aluno.id_turma = turma.id
+    else:
+        aluno.id_turma = None
+        
+    database.session.commit()
+    return jsonify({'success': True})
+
 @admin_bp.route('/admin/turmas/api/auto_distribute', methods=['POST'])
 @login_required_nivel(2)
 def api_auto_distribute():

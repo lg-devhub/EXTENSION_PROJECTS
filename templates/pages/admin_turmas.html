@@ -352,14 +352,21 @@
     </div>
 
     <script>
+        const cursoAtual = "{{ curso }}";
+
         function showToast(msg, ok = true) {
             const t = document.getElementById('toast');
+            if (!t) return;
             t.innerHTML = `<i class='bx ${ok ? 'bx-check-circle' : 'bx-error-circle'}'></i> ${msg}`;
             t.classList.add('show');
             setTimeout(() => t.classList.remove('show'), 3000);
         }
 
         function toggleCard(id, event) {
+            // Evita fechar se clicar em inputs ou botões dentro do card
+            if (event.target.tagName === 'INPUT' || event.target.tagName === 'SELECT' || event.target.tagName === 'BUTTON' || event.target.closest('.turma-actions') || event.target.closest('.students-section')) {
+                return;
+            }
             const card = document.getElementById('card-' + id);
             card.classList.toggle('open');
         }
@@ -369,7 +376,11 @@
 
         function criarTurma() {
             const nome = document.getElementById('new-nome').value.trim();
-            // Enviar requisição para criar turma
+            if (!nome) {
+                alert('Por favor, insira um nome para a turma.');
+                return;
+            }
+
             fetch("{{ url_for('admin.api_create_turma') }}", {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
@@ -389,7 +400,6 @@
         }
 
         function salvarTurma(id) {
-            // Enviar requisição para atualizar turma
             fetch("{{ url_for('admin.api_update_turma', id=0) }}".replace('/0', '/' + id), {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
@@ -400,40 +410,43 @@
                 })
             }).then(r => r.json()).then(res => {
                 showToast(res.success ? 'Alterações salvas!' : 'Erro ao salvar.', res.success);
+            }).catch(err => {
+                showToast('Erro na conexão.', false);
+            });
         }
 
-        // ---- Excluir Turma ----
-        function excluirTurma(id) {
+        function deletarTurma(id) {
             if (confirm('Tem certeza? Os alunos inscritos perderão a turma.')) {
-                fetch('/admin/turmas/api/delete/' + id, { method: 'POST' })
+                fetch("{{ url_for('admin.api_delete_turma', id=0) }}".replace('/0', '/' + id), { 
+                    method: 'POST' 
+                })
                 .then(r => r.json()).then(res => {
                     if (res.success) {
                         showToast('Turma excluída!');
                         setTimeout(() => location.reload(), 800);
+                    } else {
+                        showToast('Erro ao excluir turma.', false);
                     }
                 });
             }
         }
 
-        // ---- Remover Aluno da Turma ----
         function removerAluno(aluno_id, turma_id) {
-            fetch('/admin/turmas/api/move_student', {
+            fetch("{{ url_for('admin.api_move_student') }}", {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ aluno_id: aluno_id, turma_id: null })
             }).then(r => r.json()).then(res => {
                 if (res.success) {
                     showToast('Aluno removido da turma.');
-                    setTimeout(() => location.reload(), 500); // Recarrega para atualizar a sidebar
+                    setTimeout(() => location.reload(), 500);
                 } else {
-                    showToast(res.message, false);
+                    showToast(res.message || 'Erro ao remover aluno.', false);
                 }
             });
         }
 
-        // ---- Alocar Aluno ----
         function alocarAluno(aluno_id) {
-            // Encontra a turma que está aberta no momento
             const turmaAberta = document.querySelector('.turma-card.open');
             if (!turmaAberta) {
                 showToast('Abra um card de turma primeiro para alocar o aluno.', false);
@@ -441,7 +454,7 @@
             }
             const turma_id = turmaAberta.id.replace('card-', '');
 
-            fetch('/admin/turmas/api/move_student', {
+            fetch("{{ url_for('admin.api_move_student') }}", {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ aluno_id: aluno_id, turma_id: turma_id })
@@ -450,15 +463,14 @@
                     showToast('Aluno alocado com sucesso!');
                     setTimeout(() => location.reload(), 500);
                 } else {
-                    showToast(res.message, false);
+                    showToast(res.message || 'Erro ao alocar aluno.', false);
                 }
             });
         }
 
-        // ---- Distribuição Automática ----
         function distribuirAutomatico() {
             if (confirm('Deseja distribuir todos os alunos sem turma automaticamente?')) {
-                fetch('/admin/turmas/api/auto_distribute', {
+                fetch("{{ url_for('admin.api_auto_distribute') }}", {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ curso: cursoAtual })
@@ -469,8 +481,8 @@
             }
         }
 
-        // Fechar modal no ESC
         document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModal(); });
     </script>
+
 </body>
 </html>

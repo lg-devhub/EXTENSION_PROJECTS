@@ -48,9 +48,7 @@
       <!-- Navegação principal do usuário -->
       <a href="{{ url_for('user.selecionar_Catequese') }}"><button class="btn blue">Cadastro de Aluno</button></a>
       <a href="{{ url_for('user.verificar_situacao') }}"><button class="btn green">Verificar Situação</button></a>
-      {% if tem_chat_liberado %}
-      <a href="{{ url_for('chat.usuario_comunicacao') }}"><button class="btn blue" style="background: #0ea5e9;"><i class="fa-solid fa-comments"></i> Chat / Comunicação</button></a>
-      {% endif %}
+      <a href="{{ url_for('chat.usuario_comunicacao') }}"><button class="btn blue" style="background: #0ea5e9;">💬 Chat / Comunicação</button></a>
       <a href="https://www.bibliaonline.com.br/" target="_blank" style="text-decoration: none;"><button class="btn purple">Bíblia Online</button></a>
     </div>
 
