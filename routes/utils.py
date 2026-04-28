@@ -34,27 +34,49 @@ def login_required_nivel(niveis_permitidos, lm=None):
     return decorator
 
 def calcular_status_inscricao(aluno):
-    """Calcula o status da inscrição baseado nos documentos enviados e aprovados."""
+    """
+    Calcula o status da inscrição baseado nos documentos e nas ações do admin.
+    
+    IMPORTANTE: Se o admin já aprovou/reprovou explicitamente a ficha,
+    essa decisão é respeitada e não é sobrescrita pelo cálculo de documentos.
+    """
+    # Se o admin já tomou uma decisão explícita, respeitar
+    if aluno.status == 'Aprovado':
+        return "Aprovado", []
+    if aluno.status == 'pendencia':
+        return "Pendente", [aluno.texto_retorno or "Coordenador solicitou correção"]
+    if aluno.status == 'desaprovado':
+        return "Divergência na documentação", [aluno.texto_retorno or "Cadastro recusado"]
+    
+    # Caso contrário, calcular baseado nos documentos enviados
     docs = Documento.query.filter_by(id_catequisando=aluno.id).all()
     docs_status = {d.tipo_documento: d.status for d in docs}
     obrigatorios = DOCS_OBRIGATORIOS.get(aluno.curso, [])
     
-    pendentes = []
+    faltando = []
+    em_analise = []
+    pendencias = []
     divergencias = []
     
     for doc_tipo in obrigatorios:
         status = docs_status.get(doc_tipo)
-        if not status or status == 'analise' or status == 'pendencia':
-            label = next((d.nome_documento for d in docs if d.tipo_documento == doc_tipo), doc_tipo)
-            pendentes.append(label)
+        label = next((d.nome_documento for d in docs if d.tipo_documento == doc_tipo), doc_tipo)
+        
+        if not status:
+            faltando.append(label)
+        elif status == 'analise':
+            em_analise.append(label)
+        elif status == 'pendencia':
+            pendencias.append(label)
         elif status == 'desaprovado':
-            label = next((d.nome_documento for d in docs if d.tipo_documento == doc_tipo), doc_tipo)
             divergencias.append(label)
-            
+    
     if divergencias:
         return "Divergência na documentação", divergencias
-    if pendentes:
-        return "Pendente", pendentes
+    if pendencias or faltando:
+        return "Pendente", pendencias + faltando
+    if em_analise:
+        return "Em Análise", em_analise
     
     return "Aprovado", []
 

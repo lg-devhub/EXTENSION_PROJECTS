@@ -222,19 +222,35 @@ def api_auto_distribute():
     database.session.commit()
     return jsonify({'success': True, 'message': f'{distribuidos} alunos alocados!'})
 
-# --- Listagem de Alunos por Curso ---
+# --- Listagem de Inscritos por Curso ---
 
 @admin_bp.route('/admin/alunos_catequese')
 @login_required_nivel(2)
 def alunos_catequese():
     alunos = Catequisando.query.filter_by(curso="Eucaristia").all()
-    return render_template('pages/admin_alunos_catequese.html', alunos=alunos, mapear=mapear_status)
+    for a in alunos:
+        # Calcula status real baseado nos documentos
+        status_texto, _ = calcular_status_inscricao(a)
+        a.status_label = status_texto
+        status_map = {'Aprovado': 'aprovado', 'Em Análise': 'analise', 'Pendente': 'pendencia', 'Divergência na documentação': 'pendencia'}
+        a.status = status_map.get(status_texto, 'analise')
+        # Busca nome do responsável
+        resp = Responsavel.query.filter_by(id_usuario=a.id_usuario).first()
+        a.responsavel = resp.nome_responsavel if resp else '—'
+    return render_template('pages/admin_alunos_catequese.html', alunos=alunos)
 
 @admin_bp.route('/admin/crismandos')
 @login_required_nivel(2)
 def crismandos():
     alunos = Catequisando.query.filter_by(curso="Crisma").all()
-    return render_template('pages/admin_crismandos.html', alunos=alunos, mapear=mapear_status)
+    for a in alunos:
+        status_texto, _ = calcular_status_inscricao(a)
+        a.status_label = status_texto
+        status_map = {'Aprovado': 'aprovado', 'Em Análise': 'analise', 'Pendente': 'pendencia', 'Divergência na documentação': 'pendencia'}
+        a.status = status_map.get(status_texto, 'analise')
+        resp = Responsavel.query.filter_by(id_usuario=a.id_usuario).first()
+        a.responsavel = resp.nome_responsavel if resp else '—'
+    return render_template('pages/admin_crismandos.html', alunos=alunos)
 
 @admin_bp.route('/visualizar_ficha/<int:id>')
 @login_required_nivel(2)
@@ -333,7 +349,9 @@ def adicionar_membro():
 @login_required_nivel(2)
 def reset_banco_secreto():
     """Rota de emergência para resetar o banco de dados no Render Gratuito."""
-    from functions.config_secrets import ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_USERNAME
+    admin_email = os.getenv('ADMIN_EMAIL', 'admin@gmail.com')
+    admin_username = os.getenv('ADMIN_USERNAME', 'admin')
+    admin_password = os.getenv('ADMIN_PASSWORD', 'admin')
     
     try:
         # Apaga tudo
@@ -343,9 +361,9 @@ def reset_banco_secreto():
         
         # Recria o Admin
         admin = Usuario(
-            nome=ADMIN_USERNAME, 
-            email=ADMIN_EMAIL, 
-            senha=generate_password_hash(ADMIN_PASSWORD), 
+            nome=admin_username, 
+            email=admin_email, 
+            senha=generate_password_hash(admin_password), 
             codigo="1111",
             nivel=2
         )

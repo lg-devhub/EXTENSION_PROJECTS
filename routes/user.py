@@ -3,7 +3,7 @@ from datetime import datetime
 from flask import Blueprint, render_template, abort, request, redirect, url_for
 from flask_login import login_required, current_user
 from database import database
-from models import Usuario, Catequisando, Responsavel, Endereco, Documento, Configuracao, Turma
+from models import Usuario, Catequisando, Responsavel, Endereco, Documento, Configuracao, Turma, Cronograma, Comunicado
 from routes.utils import login_required_nivel, calcular_status_inscricao
 from functions.eucaristia_Cadastro import eucaristia_Cadastro, arquivo_valido, formatar_nome_arquivo
 from functions.crisma_Cadastro import crisma_Cadastro
@@ -195,7 +195,15 @@ def dashboard_professor():
     """Dashboard para professores."""
     qtd_e = Catequisando.query.filter_by(curso="Eucaristia").count()
     qtd_c = Catequisando.query.filter_by(curso="Crisma").count()
-    return render_template('pages/dashboard_professor.html', qtd_eucaristia=qtd_e, qtd_crismandos=qtd_c)
+    comunicados = Comunicado.query.order_by(Comunicado.data_publicacao.desc()).limit(5).all()
+    return render_template('pages/dashboard_professor.html', qtd_eucaristia=qtd_e, qtd_crismandos=qtd_c, comunicados=comunicados)
+
+@user_bp.route('/professor/cronograma')
+@login_required_nivel(3)
+def cronograma_professor():
+    """Página dedicada ao cronograma do professor."""
+    cronogramas = Cronograma.query.order_by(Cronograma.data_publicacao.desc()).all()
+    return render_template('pages/cronograma_professor.html', cronogramas=cronogramas)
 
 @user_bp.route('/professor/turmas')
 @login_required_nivel(3)

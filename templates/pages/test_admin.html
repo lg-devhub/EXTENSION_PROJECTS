@@ -90,22 +90,22 @@
         <div class="modules-grid">
             <div class="module-card blue">
                 <div class="module-icon"><i class='bx bx-book-heart'></i></div>
-                <h4>Catequese</h4>
+                <h4>Gerenciar Eucaristia</h4>
                 <p>Gerencie as inscrições e turmas da Eucaristia.</p>
                 <a href="{{ url_for('admin.alunos_catequese') }}" class="module-link">{{ qtd_eucaristia }} inscritos <i class='bx bx-right-arrow-alt'></i></a>
             </div>
 
             <div class="module-card purple">
                 <div class="module-icon"><i class='bx bx-sun'></i></div>
-                <h4>Crisma</h4>
+                <h4>Gerenciar Crisma</h4>
                 <p>Gerencie as inscrições e turmas de Crisma.</p>
                 <a href="{{ url_for('admin.crismandos') }}" class="module-link">{{ qtd_crismandos }} inscritos <i class='bx bx-right-arrow-alt'></i></a>
             </div>
 
             <div class="module-card orange">
-                <div class="module-icon"><i class='bx bx-megaphone'></i></div>
+                <div class="module-icon"><i class='bx bxs-error' style="font-size: 28px;"></i></div>
                 <h4>Mural / Comunicados</h4>
-                <p>Publique notícias e avisos para todos os usuários.</p>
+                <p>Publique avisos importantes para todos os usuários.</p>
                 <a href="{{ url_for('admin.comunicados', tab='aviso') }}" class="module-link">Acessar <i class='bx bx-right-arrow-alt'></i></a>
             </div>
 

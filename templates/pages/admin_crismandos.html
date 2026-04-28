@@ -19,7 +19,7 @@
         <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
             <div class="title-box">
                 <h1>Paróquia Sagrada Família</h1>
-                <p>Gerenciar Alunos — Crisma</p>
+                <p>Gerenciar Inscritos — Crisma</p>
             </div>
         </div>
         
@@ -50,41 +50,50 @@
                 <input type="text" id="searchInput" placeholder="Buscar por nome..." onkeyup="filtrarAlunos()">
             </div>
             
-            <div class="select-box">
-                <i class='bx bx-error-circle' style="color: var(--text-secondary);"></i>
-                <select id="statusFilter" onchange="filtrarAlunos()">
-                    <option value="todos">Todos os Status</option>
-                    <option value="aprovado">Aprovado</option>
-                    <option value="analise">Em Análise</option>
-                    <option value="pendencia">Pendência</option>
-                </select>
+            <div class="custom-select" id="statusDropdown" onclick="toggleDropdown()">
+                <i class='bx bx-filter-alt filter-icon'></i>
+                <span class="selected-text">Todos os Status</span>
+                <i class='bx bx-chevron-down arrow-icon'></i>
+                <div class="dropdown-options">
+                    <div class="option active" data-value="todos" onclick="selectOption(this, event)">
+                        <i class='bx bx-check'></i> Todos os Status
+                    </div>
+                    <div class="option" data-value="aprovado" onclick="selectOption(this, event)">
+                        <i class='bx bx-check'></i> Aprovado
+                    </div>
+                    <div class="option" data-value="analise" onclick="selectOption(this, event)">
+                        <i class='bx bx-check'></i> Em An&#225;lise
+                    </div>
+                    <div class="option" data-value="pendencia" onclick="selectOption(this, event)">
+                        <i class='bx bx-check'></i> Pend&#234;ncia
+                    </div>
+                </div>
             </div>
         </div>
 
-        <!-- Lista de Alunos -->
+        <!-- Lista de Inscritos -->
         <div class="alunos-list" id="listaAlunos">
             {% for aluno in alunos %}
-            <div class="aluno-card" data-status="{{ aluno.status }}">
+            <div class="aluno-card card-{{ aluno.status }}" data-status="{{ aluno.status }}">
                 <div class="aluno-info">
                     <img src="https://ui-avatars.com/api/?name={{ aluno.nome|urlencode }}&background=EDF2F7&color=4A5568&bold=true" alt="Avatar" class="aluno-avatar">
                     <div class="aluno-details">
                         <h4 class="aluno-nome">{{ aluno.nome }}</h4>
-                        <p class="aluno-curso">{{ aluno.curso }} <span class="bullet">•</span> {{ aluno.data_cadastro }}</p>
-                        <p class="aluno-resp">Responsável: {{ aluno.responsavel }}</p>
+                        <p class="aluno-curso">{{ aluno.curso }} <span class="bullet">&bull;</span> {{ aluno.data_cadastro }}</p>
+                        <p class="aluno-resp">Respons&#225;vel: {{ aluno.responsavel }}</p>
                     </div>
                 </div>
                 
                 <div class="aluno-actions">
                     {% set badge_class = 'badge-warning' %}
-                    {% if aluno.status == 'Aprovado' %}{% set badge_class = 'badge-success' %}{% endif %}
-                    {% if aluno.status == 'desaprovado' %}{% set badge_class = 'badge-danger' %}{% endif %}
+                    {% if aluno.status == 'aprovado' %}{% set badge_class = 'badge-success' %}{% endif %}
                     {% if aluno.status == 'pendencia' %}{% set badge_class = 'badge-info' %}{% endif %}
                     
-                    <div class="status-badge {{ badge_class }} lbl-status">{{ aluno.status_label }}</div>
+                    <div class="status-badge {{ badge_class }}">{{ aluno.status_label }}</div>
                     
                     <div class="action-buttons">
-                            <a href="{{ url_for('admin.visualizar_ficha', id=aluno.id) }}" class="btn-primary" style="padding: 8px 15px; font-size: 12px; border-radius: 8px; text-decoration: none;">Ver Ficha</a>
-                            <i class='bx bx-low-vision'></i> Ver Detalhes
+                        <a href="{{ url_for('admin.visualizar_ficha', id=aluno.id) }}" class="btn-blue" style="text-decoration: none;">
+                            <i class='bx bx-search-alt'></i> Analisar Ficha
                         </a>
                     </div>
                 </div>
@@ -103,31 +112,48 @@
     </main>
 
     <script>
+        let currentStatus = 'todos';
+
+        function toggleDropdown() {
+            document.getElementById('statusDropdown').classList.toggle('open');
+        }
+
+        function selectOption(el, e) {
+            e.stopPropagation();
+            currentStatus = el.dataset.value;
+            document.querySelector('#statusDropdown .selected-text').textContent = el.textContent.trim();
+            document.querySelectorAll('#statusDropdown .option').forEach(o => o.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('statusDropdown').classList.remove('open');
+            filtrarAlunos();
+        }
+
+        document.addEventListener('click', function(e) {
+            const dd = document.getElementById('statusDropdown');
+            if (dd && !dd.contains(e.target)) {
+                dd.classList.remove('open');
+            }
+        });
+
         function filtrarAlunos() {
             let search = document.getElementById("searchInput").value.toLowerCase();
-            let status = document.getElementById("statusFilter").value;
             let cards = document.getElementsByClassName("aluno-card");
             let visiveis = 0;
 
-            for(let i = 0; i < cards.length; i++) {
+            for (let i = 0; i < cards.length; i++) {
                 let show = true;
                 let nome = cards[i].querySelector(".aluno-nome").innerText.toLowerCase();
                 let cardStatus = cards[i].getAttribute("data-status");
 
-                if (status !== "todos" && cardStatus !== status) {
+                if (currentStatus !== "todos" && cardStatus !== currentStatus) {
                     show = false;
                 }
-
                 if (search !== "" && !nome.includes(search)) {
                     show = false;
                 }
 
-                if (show) {
-                    cards[i].style.display = "flex";
-                    visiveis++;
-                } else {
-                    cards[i].style.display = "none";
-                }
+                cards[i].style.display = show ? "flex" : "none";
+                if (show) visiveis++;
             }
 
             document.getElementById("qtdExibindo").innerText = `Exibindo ${visiveis} crismando(s)`;

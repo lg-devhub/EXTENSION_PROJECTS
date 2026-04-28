@@ -14,17 +14,33 @@ env/
 # Flask/System
 instance/
 .webassets-cache
-.env
-secret_key.txt
 
-# Uploads e Credenciais (SENSÍVEL)
-static/uploads/*
-!static/uploads/.gitkeep
+# ==========================================
+# DADOS SENSÍVEIS — NUNCA COMMITAR
+# ==========================================
+.env
+.env.*
+secret_key.txt
+functions/config_secrets.py
+
+# Google Drive / Credenciais
+credentials/
 credentials.json
 token.json
 client_secrets.json
+*.json.bak
 
-# Local database (se houver sqlite)
+# Uploads locais
+static/uploads/*
+!static/uploads/.gitkeep
+uploads/*
+!uploads/.gitkeep
+
+# Cronograma uploads
+static/cronogramas/*
+!static/cronogramas/.gitkeep
+
+# Local database
 *.db
 *.sqlite
 

@@ -1,93 +1,67 @@
-# Catequese: Automatização em prática
+# Sistema de Catequese - Paróquia Sagrada Família 🙏
 
-Um sistema web completo para gestão de catequese paroquial, desenvolvido para digitalizar e centralizar o processo de inscrição, acompanhamento e administração de catequisandos — da Primeira Eucaristia ao Crisma.
+Bem-vindo ao Sistema de Administração e Inscrição de Catequese da Paróquia Sagrada Família! Este sistema foi projetado para facilitar a vida da secretaria paroquial, dos professores (catequistas) e dos pais/responsáveis.
 
----
+## 🚀 Como Executar o Projeto Localmente
 
-## Visão Geral
+1. **Pré-requisitos:**
+   - Python 3.9 ou superior instalado.
+   - Gerenciador de pacotes `pip`.
 
-O sistema oferece diferentes níveis de acesso (Usuário Comum, professor e  Administrador), permitindo que responsáveis realizem inscrições e acompanhem a situação dos catequisandos, enquanto administradores gerenciam turmas, documentos, comunicados e configurações do sistema — tudo em um único ambiente.
+2. **Instalação:**
+   - Abra o terminal na pasta do projeto e instale as dependências executando:
+     ```bash
+     pip install -r requirements.txt
+     ```
 
----
+3. **Configuração (.env):**
+   - Na raiz do projeto, crie um arquivo chamado `.env` (se não existir) baseado nas variáveis definidas no código para manter suas credenciais seguras. As configurações principais já estão carregadas via variáveis de ambiente.
 
-## Tecnologias Utilizadas
-
-| Tecnologia | Função |
-|------------|--------|
-| Python | Linguagem principal do backend |
-| Flask | Framework web e gerenciamento de rotas |
-| SQLAlchemy | ORM para mapeamento e manipulação do banco de dados |
-| MySQL | Banco de dados relacional |
-| Flask-Login | Gerenciamento de autenticação e sessões |
-| HTML5 / CSS3 | Estrutura e estilização das interfaces |
-| JavaScript | Transições de página e interações no frontend |
-
----
-
-## Estrutura de Páginas
-
-### Acesso Geral
-| Página | Descrição |
-|--------|-----------|
-| `home.html` | Tela de login do sistema |
-| `register.html` | Criação de nova conta de usuário |
-| `selecionar_Catequese.html` | Seleção entre Eucaristia e Crisma na inscrição |
-
-### Área do Usuário / Responsável
-| Página | Descrição |
-|--------|-----------|
-| `dashboard.html` | Painel principal do usuário |
-| `cadastro_Eucaristia.html` | Inscrição para a Primeira Eucaristia |
-| `cadastro_Crisma.html` | Inscrição para o Crisma |
-| `register_cate.html` | Registro do catequisando |
-| `registro.html` | Acompanhamento de registro |
-| `verificar_situacao.html` | Consulta da situação do cadastro |
-| `verFicha_Usuario.html` | Visualização da ficha do catequisando |
-
-### Área do Professor / Auxiliador
-| Página | Descrição |
-|--------|-----------|
-| `dashboard_professor.html` | Painel do professor com sua turma |
-| `dashboard_auxiliador.html` | Painel do auxiliador de turma |
-
-### Área Administrativa
-| Página | Descrição |
-|--------|-----------|
-| `test_admin.html` | Painel principal do administrador |
-| `admin_aluno_catequese.html` | Gestão de alunos de catequese |
-| `admin_crismandos.html` | Gestão de crismandos |
-| `admin_turmas.html` | Criação e gestão de turmas |
-| `admin_comunicados.html` | Publicação de avisos e notícias |
-| `admin_cronograma.html` | Gestão do cronograma de atividades |
-| `admin_config.html` | Configurações gerais do sistema |
-| `editar_aluno.html` | Edição de ficha do catequisando |
-| `ver_Ficha.html` | Visualização completa da ficha |
+4. **Iniciando o Servidor:**
+   - Execute o aplicativo principal:
+     ```bash
+     python app.py
+     ```
+   - O site estará disponível no seu navegador em: `http://127.0.0.1:5000`
 
 ---
 
-## Modelos de Dados
+## 👥 Como Usar o Sistema (Perfis de Acesso)
 
-| Modelo | Descrição |
-|--------|-----------|
-| `Usuario` | Autenticação com níveis de acesso (Comum / Admin) |
-| `Responsavel` | Dados do responsável pelo catequisando |
-| `Endereco` | Endereço vinculado ao responsável |
-| `Catequisando` | Inscrito com curso, status e turma associada |
-| `Documento` | Arquivos entregues com status de análise |
-| `Turma` | Turmas com professor, auxiliador e capacidade |
-| `Comunicado` | Avisos e notícias publicados pelo admin |
-| `Cronograma` | Conteúdo programático por curso |
-| `Configuracao` | Variáveis do sistema gerenciadas pelo admin |
+O sistema é dividido em três perfis principais:
+
+### 1. Administrador (Secretaria Paroquial)
+**O coração do sistema.** Tem acesso total a todas as funcionalidades.
+* **Acesso Padrão:** Login via `admin@gmail.com` / Senha: `admin` (configurável no `.env`).
+* **Gerenciar Inscrições:** Pode visualizar todos os inscritos (Eucaristia e Crisma). Pode **Analisar Fichas**, aprovar documentos enviados (RG, Batismo, Foto) e definir se a inscrição está `Aprovada`, `Em Análise` ou `Pendente`.
+* **Gerenciar Turmas:** Cria novas turmas, define capacidade máxima e aloca alunos aprovados.
+* **Mural e Cronograma:** Publica avisos importantes e atualiza o calendário da catequese (suporta upload de imagens e PDFs).
+* **Configurações:** Pode abrir ou fechar o período de matrículas.
+
+### 2. Professor (Catequista)
+**Gestão de sala de aula e comunicação.**
+* **Acesso:** Criado pelo Administrador, acessa com email/senha gerados e vinculados à sua turma.
+* **Minhas Turmas:** Visualiza a lista de todos os seus alunos alocados.
+* **Cronograma:** Acompanha os eventos criados pelo administrador diretamente no seu painel.
+* **Comunicação Direta:** Tem acesso a um chat/mensageria para trocar mensagens diretamente com os pais dos inscritos da sua turma.
+
+### 3. Responsável / Usuário (Pais)
+**Acompanhamento e matrícula.**
+* **Acesso:** O usuário cria sua própria conta na tela de registro inicial (recebe um código de acesso de 6 dígitos).
+* **Nova Inscrição:** Pode inscrever seus filhos preenchendo os dados e enviando os documentos obrigatórios em anexo.
+* **Verificar Situação:** Acompanha em tempo real o status da matrícula (se foi aprovada, se está em análise ou se tem pendência de documentos).
+* **Comunicação:** Usa o chat para falar com o catequista responsável pela turma do seu filho.
 
 ---
 
-## Níveis de Acesso
+## 📁 Estrutura do Projeto
 
-| Nível | Perfil | Permissões |
-|-------|--------|-----------|
-| `1` | Usuário Comum | Inscrição, acompanhamento e visualização de ficha |
-| `2` | Administrador | Gestão completa do sistema |
-| — | Professor | Visualização da própria turma |
-| — | Auxiliador | Suporte à turma vinculada |
+- `app.py`: Arquivo principal de execução do servidor Flask.
+- `database.py` e `models.py`: Configuração do SQLAlchemy e estrutura do Banco de Dados.
+- `routes/`: Contém as rotas e regras de negócio separadas por módulo (`admin`, `user`, `auth`, `chat`).
+- `templates/`: Todas as páginas HTML e a interface do usuário.
+- `static/`: Arquivos CSS, Javascripts, Imagens e uploads locais.
+- `functions/`: Lógicas isoladas (ex: integração com Google Drive).
+- `scripts/`: Scripts úteis para manutenção e reset do banco de dados (ex: `reset_db.py`).
 
-Obrigado!
+Desenvolvido para organizar e simplificar a gestão paroquial! 🕊️

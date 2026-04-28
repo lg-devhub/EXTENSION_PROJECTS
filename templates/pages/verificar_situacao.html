@@ -62,7 +62,6 @@
                 <label>Filtrar por Sacramento</label>
                 <select id="courseFilter" onchange="filtrar()">
                     <option value="Todos">Todos</option>
-                    <option value="Batismo">Batismo</option>
                     <option value="Eucaristia">Eucaristia</option>
                     <option value="Crisma">Crisma</option>
                 </select>
@@ -74,7 +73,6 @@
                     <option value="Aprovado">Aprovado</option>
                     <option value="Em Análise">Em Análise</option>
                     <option value="Pendente">Pendente</option>
-                    <option value="Divergência na documentação">Divergência nos Documentos</option>
                 </select>
             </div>
         </div>
@@ -107,17 +105,16 @@
         });
 
         const footer = document.querySelector('.footer-info');
-        if (footer) footer.textContent = `Exibindo ${count} aluno(s)`;
+        if (footer) footer.textContent = `Exibindo ${count} inscrito(s)`;
     }
     </script>
 
     <div class="card">
         <div class="legend-title">Legenda de Status:</div>
         <div class="legend-items">
-            <div class="legend-item"><div class="dot dot-green"></div> <span>Aprovado</span></div>
-            <div class="legend-item"><div class="dot dot-yellow"></div> <span>Em Análise</span></div>
-            <div class="legend-item"><div class="dot dot-blue"></div> <span>Pendente / Aguardando</span></div>
-            <div class="legend-item"><div class="dot dot-red"></div> <span>Divergência nos Documentos</span></div>
+            <div class="legend-item"><div class="dot dot-green"></div> <span>Aprovado — Inscrição confirmada pelo coordenador</span></div>
+            <div class="legend-item"><div class="dot dot-yellow"></div> <span>Em Análise — Documentos enviados, aguardando revisão</span></div>
+            <div class="legend-item"><div class="dot dot-blue"></div> <span>Pendente — Falta enviar documento ou o coordenador solicitou correção</span></div>
         </div>
     </div>
 
@@ -197,14 +194,12 @@
     {% endfor %}
 
     <div class="footer-info">
-        Exibindo {{ alunos|length }} aluno(s)
+        Exibindo {{ alunos|length }} inscrito(s)
     </div>
 
 </div>
 
-<div class="fab">
-    ?
-</div>
+
 
 </body>
 </html>

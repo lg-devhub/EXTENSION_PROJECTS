@@ -8,10 +8,10 @@ import traceback
 # ==========================================
 # CONFIGURAÇÕES DE AUTENTICAÇÃO OAUTH2
 # ==========================================
-# Estes dados permitem que o sistema use o espaço de armazenamento da conta Google.
-CLIENT_ID = "397693327250-lpv4git6joognet6kv7cm1f0alr1oltv.apps.googleusercontent.com"
-CLIENT_SECRET = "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"
-REFRESH_TOKEN = "1//04vgHMMvvvoDECgYIARAAGAQSNwF-L9Irggtf5dwa0Ao30s3xRzXGhd49omDRV3DxuQOhLJMPlULnmW97BUWQgMO6gJ3EN6gzZ8U"
+# Credenciais carregadas do arquivo .env (nunca hardcoded)
+CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
+CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")
+REFRESH_TOKEN = os.getenv("GOOGLE_REFRESH_TOKEN", "")
 
 def get_drive_service():
     """

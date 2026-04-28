@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Cronograma - Paróquia Sagrada Família</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+<style>
+  .crono-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 30px 20px;
+  }
+
+  .crono-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+
+  .crono-header h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0;
+  }
+
+  .crono-header .voltar-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #64748b;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+
+  .crono-header .voltar-link:hover {
+    color: #2563eb;
+  }
+
+  .crono-item {
+    background: #fff;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 20px;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid #3b82f6;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    transition: all 0.25s ease;
+  }
+
+  .crono-item:hover {
+    box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+    transform: translateY(-2px);
+  }
+
+  .crono-item.crisma {
+    border-left-color: #8b5cf6;
+  }
+
+  .crono-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .crono-item-header h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: #1e293b;
+  }
+
+  .curso-badge {
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  .curso-badge.eucaristia {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+
+  .curso-badge.crisma {
+    background: #ede9fe;
+    color: #6d28d9;
+  }
+
+  .crono-texto {
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+  }
+
+  .crono-arquivo img {
+    width: 100%;
+    max-height: 600px;
+    object-fit: contain;
+    border-radius: 10px;
+    margin-top: 10px;
+  }
+
+  .crono-arquivo iframe {
+    width: 100%;
+    height: 600px;
+    border: none;
+    border-radius: 10px;
+    margin-top: 10px;
+  }
+
+  .crono-download {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #2563eb;
+    font-weight: 500;
+    margin-top: 10px;
+    text-decoration: none;
+    padding: 8px 16px;
+    background: #eff6ff;
+    border-radius: 8px;
+    transition: background 0.2s;
+  }
+
+  .crono-download:hover {
+    background: #dbeafe;
+  }
+
+  .crono-date {
+    display: block;
+    margin-top: 14px;
+    color: #94a3b8;
+    font-size: 12px;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: #94a3b8;
+    padding: 60px 20px;
+  }
+
+  .empty-state i {
+    font-size: 48px;
+    margin-bottom: 16px;
+    display: block;
+  }
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
+    <div class="title-box">
+      <h1>Paróquia Sagrada Família</h1>
+      <p>Cronograma</p>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <div class="user-profile">
+      <div class="user-info">
+        <span class="role">Professor</span>
+        <span class="username">{{ current_user.nome }}</span>
+      </div>
+      <div class="avatar-wrapper">
+        <div class="avatar">
+          {{ current_user.nome[0]|upper }}
+        </div>
+        <div class="status-dot"></div>
+      </div>
+    </div>
+    <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="Sair">
+      <i class='bx bx-log-out'></i> Sair
+    </a>
+  </div>
+</header>
+
+<div class="crono-container">
+  <div class="crono-header">
+    <a href="{{ url_for('user.dashboard_professor') }}" class="voltar-link">
+      <i class='bx bx-arrow-back'></i> Voltar ao Painel
+    </a>
+    <h2><i class='bx bx-calendar' style="color: #8b5cf6;"></i> Cronograma</h2>
+  </div>
+
+  {% if cronogramas %}
+    {% for item in cronogramas %}
+    <div class="crono-item {{ 'crisma' if item.curso == 'Crisma' else '' }}">
+      <div class="crono-item-header">
+        <h3>{{ item.titulo }}</h3>
+        <span class="curso-badge {{ 'crisma' if item.curso == 'Crisma' else 'eucaristia' }}">{{ item.curso }}</span>
+      </div>
+
+      {% if item.tipo == 'texto' %}
+        <div class="crono-texto">{{ item.conteudo }}</div>
+      {% elif item.tipo == 'arquivo' %}
+        <div class="crono-arquivo">
+          {% set ext = item.caminho_arquivo.split('.')[-1]|lower %}
+          {% if ext in ['jpg', 'jpeg', 'png', 'gif', 'webp'] %}
+            <img src="{{ url_for('static', filename=item.caminho_arquivo) }}" alt="{{ item.titulo }}">
+          {% elif ext == 'pdf' %}
+            <iframe src="{{ url_for('static', filename=item.caminho_arquivo) }}#toolbar=0&navpanes=0"></iframe>
+          {% else %}
+            <a href="{{ url_for('static', filename=item.caminho_arquivo) }}" target="_blank" class="crono-download">
+              <i class='bx bx-download'></i> Baixar arquivo
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <small class="crono-date">
+        Publicado em {{ item.data_publicacao.strftime('%d/%m/%Y às %H:%M') if item.data_publicacao else '—' }}
+      </small>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">
+      <i class='bx bx-calendar-x'></i>
+      <p>Nenhum cronograma publicado ainda.</p>
+    </div>
+  {% endif %}
+</div>
+
+</body>
+</html>

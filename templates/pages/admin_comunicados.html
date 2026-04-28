@@ -68,87 +68,44 @@
     <main class="main-content">
         
         <div class="form-section">
-            <h3>Criar Novo Comunicado</h3>
-            <!-- Formulário de cadastro -->
+            <h3>Criar Novo Aviso</h3>
             <form action="{{ url_for('admin.comunicados') }}" method="POST" style="margin-top: 15px;">
-                <div class="form-group" style="display: flex; gap: 20px;">
-                    <div style="flex: 1;">
-                        <label>Tipo</label>
-                        <select name="tipo" required>
-                            <option value="aviso" {% if tab == 'aviso' %}selected{% endif %}>Aviso Importante</option>
-                            <option value="noticia" {% if tab == 'noticia' %}selected{% endif %}>Notícia Recente</option>
-                        </select>
-                    </div>
-                    <div style="flex: 3;">
-                        <label>Título</label>
-                        <input type="text" name="titulo" required placeholder="Digite o título">
-                    </div>
+                <input type="hidden" name="tipo" value="aviso">
+                <div class="form-group">
+                    <label>Título</label>
+                    <input type="text" name="titulo" required placeholder="Digite o título do aviso">
                 </div>
                 <div class="form-group">
                     <label>Conteúdo</label>
                     <textarea name="conteudo" required placeholder="Escreva a mensagem aqui..."></textarea>
                 </div>
-                <button type="submit" class="btn-submit">Publicar Comunicado</button>
+                <button type="submit" class="btn-submit">Publicar Aviso</button>
             </form>
         </div>
 
-        <div class="tabs">
-            <button class="tab-btn {% if tab == 'aviso' %}active{% endif %}" onclick="switchTab('aviso')">Avisos Importantes</button>
-            <button class="tab-btn {% if tab == 'noticia' %}active{% endif %}" onclick="switchTab('noticia')">Notícias Recentes</button>
-        </div>
+        <h3 style="margin-bottom: 16px; color: #1e293b;">Avisos Publicados</h3>
 
-        <div id="aviso" class="tab-content {% if tab == 'aviso' %}active{% endif %}">
-            {% for a in avisos %}
-            <div class="comunicado-card">
-                <div class="comunicado-header">
-                    <div class="comunicado-title">{{ a.titulo }}</div>
-                    <div class="comunicado-date">{{ a.data_publicacao.strftime('%d/%m/%Y %H:%M') }}</div>
-                </div>
-                <div class="comunicado-body">{{ a.conteudo }}</div>
-                <div class="comunicado-actions">
-                    <!-- Ação para deletar o comunicado -->
-                    <form action="{{ url_for('admin.deletar_comunicado', id=a.id) }}" method="POST" onsubmit="return confirm('Tem certeza?');">
-                        <button type="submit" class="btn-delete"><i class='bx bx-trash'></i> Excluir</button>
-                    </form>
-                </div>
+        {% for a in avisos %}
+        <div class="comunicado-card">
+            <div class="comunicado-header">
+                <div class="comunicado-title">{{ a.titulo }}</div>
+                <div class="comunicado-date">{{ a.data_publicacao.strftime('%d/%m/%Y %H:%M') }}</div>
             </div>
-            {% else %}
-            <p style="color: #64748b;">Nenhum aviso publicado.</p>
-            {% endfor %}
-        </div>
-
-        <div id="noticia" class="tab-content {% if tab == 'noticia' %}active{% endif %}">
-            {% for n in noticias %}
-            <div class="comunicado-card">
-                <div class="comunicado-header">
-                    <div class="comunicado-title">{{ n.titulo }}</div>
-                    <div class="comunicado-date">{{ n.data_publicacao.strftime('%d/%m/%Y %H:%M') }}</div>
-                </div>
-                <div class="comunicado-body">{{ n.conteudo }}</div>
-                <div class="comunicado-actions">
-                    <form action="{{ url_for('admin.deletar_comunicado', id=n.id) }}" method="POST" onsubmit="return confirm('Tem certeza?');">
-                        <button type="submit" class="btn-delete"><i class='bx bx-trash'></i> Excluir</button>
-                    </form>
-                </div>
+            <div class="comunicado-body">{{ a.conteudo }}</div>
+            <div class="comunicado-actions">
+                <form action="{{ url_for('admin.deletar_comunicado', id=a.id) }}" method="POST" onsubmit="return confirm('Tem certeza que deseja excluir este aviso?');">
+                    <button type="submit" class="btn-delete"><i class='bx bx-trash'></i> Excluir</button>
+                </form>
             </div>
-            {% else %}
-            <p style="color: #64748b;">Nenhuma notícia publicada.</p>
-            {% endfor %}
         </div>
+        {% else %}
+        <p style="color: #64748b; text-align: center; padding: 30px 0;">Nenhum aviso publicado.</p>
+        {% endfor %}
 
     </main>
 
     <script>
-        function switchTab(tabId) {
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-            
-            event.target.classList.add('active');
-            document.getElementById(tabId).classList.add('active');
-            
-            // Atualiza o select do form para bater com a aba
-            document.querySelector('select[name="tipo"]').value = tabId;
-        }
+        /* Página simplificada — sem abas */
     </script>
 </body>
 </html>

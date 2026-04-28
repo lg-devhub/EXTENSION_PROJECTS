@@ -1,14 +1,17 @@
 import os
+from dotenv import load_dotenv
 from flask import Flask, render_template, redirect, url_for
 from flask_login import LoginManager
 from werkzeug.security import generate_password_hash
+
+# Carrega variáveis de ambiente do arquivo .env
+load_dotenv()
 
 # Banco de dados e Modelos
 from database import database
 from models import Usuario
 
-# Configurações sensíveis e Blueprints
-from functions.config_secrets import ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_USERNAME
+# Blueprints
 from routes.auth import auth_bp
 from routes.admin import admin_bp
 from routes.user import user_bp
@@ -19,8 +22,7 @@ from routes.chat import chat_bp
 # ==========================================
 
 app = Flask(__name__)
-app.secret_key = 'igreja_code'
-
+app.secret_key = os.getenv('SECRET_KEY', 'fallback-dev-key')
 
 uri = os.getenv("DATABASE_URL")
 if uri:
@@ -79,15 +81,19 @@ def page_not_found(e):
 
 def setup_admin():  
     """Cria a conta administrativa principal se ela não existir no banco."""
+    admin_email = os.getenv('ADMIN_EMAIL', 'admin@gmail.com')
+    admin_username = os.getenv('ADMIN_USERNAME', 'admin')
+    admin_password = os.getenv('ADMIN_PASSWORD', 'admin')
+    
     admin_exists = Usuario.query.filter(
-            (Usuario.email == ADMIN_EMAIL) | (Usuario.codigo == "1111") | (Usuario.nome == ADMIN_USERNAME)
+            (Usuario.email == admin_email) | (Usuario.codigo == "1111") | (Usuario.nome == admin_username)
         ).first()
     
     if not admin_exists:
         admin = Usuario(
-            nome=ADMIN_USERNAME, 
-            email=ADMIN_EMAIL, 
-            senha=generate_password_hash(ADMIN_PASSWORD), 
+            nome=admin_username, 
+            email=admin_email, 
+            senha=generate_password_hash(admin_password), 
             codigo="1111",
             nivel=2
         )
