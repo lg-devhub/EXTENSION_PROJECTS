@@ -5,7 +5,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, jsonif
 from flask_login import current_user
 from werkzeug.security import generate_password_hash
 from database import database
-from models import Usuario, Catequisando, Responsavel, Endereco, Documento, Configuracao, Turma, Comunicado, Cronograma
+from models import Usuario, Catequisando, Responsavel, Endereco, Documento, Configuracao, Turma, Comunicado, Cronograma, Mensagem
 from routes.utils import login_required_nivel, calcular_status_inscricao, mapear_status
 from functions.google_drive import buscar_ou_criar_pasta, upload_arquivo
 from functions.eucaristia_Cadastro import formatar_nome_arquivo
@@ -328,3 +328,30 @@ def adicionar_membro():
     database.session.add(novo)
     database.session.commit()
     return jsonify({"success": True})
+
+@admin_bp.route('/admin/reset-banco-secreto')
+@login_required_nivel(2)
+def reset_banco_secreto():
+    """Rota de emergência para resetar o banco de dados no Render Gratuito."""
+    from functions.config_secrets import ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_USERNAME
+    
+    try:
+        # Apaga tudo
+        database.drop_all()
+        # Cria tudo de novo
+        database.create_all()
+        
+        # Recria o Admin
+        admin = Usuario(
+            nome=ADMIN_USERNAME, 
+            email=ADMIN_EMAIL, 
+            senha=generate_password_hash(ADMIN_PASSWORD), 
+            codigo="1111",
+            nivel=2
+        )
+        database.session.add(admin)
+        database.session.commit()
+        
+        return "<h1>✅ Banco Resetado com Sucesso!</h1><p>Todas as tabelas foram limpas e o admin foi restaurado.</p><a href='/admin/dashboard'>Voltar ao Painel</a>"
+    except Exception as e:
+        return f"<h1>❌ Erro ao resetar:</h1><p>{str(e)}</p>"
