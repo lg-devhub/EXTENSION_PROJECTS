@@ -7,20 +7,38 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/verificar_situacao.css') }}">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
 
 </head>
 <body>
 
-<header class="navbar">
-    <div class="nav-left">
-        <img src="https://cdn-icons-png.flaticon.com/512/3176/3176363.png" alt="Logo Paróquia">
-        <div class="nav-title">
+<header class="header">
+    <div class="header-left">
+        <a href="{{ url_for('user.principalPage') }}" class="voltar-btn">
+            <i class='bx bx-arrow-back'></i>
+        </a>
+        <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
+        <div class="title-box">
             <h1>Paróquia Sagrada Família</h1>
-            <span>Sistema de Catequese</span>
+            <p>Situação dos Cadastros</p>
         </div>
     </div>
-    <div class="nav-right">
-        <a href="{{ url_for('principalPage') }}" class="btn-voltar"><i class="fa-solid fa-arrow-left"></i> Voltar</a>
+    <div class="header-right">
+        <div class="user-profile">
+            <div class="user-info">
+                <span class="role">{{ 'Administrador' if current_user.nivel == 2 else 'Catequisando' }}</span>
+                <span class="username">{{ current_user.nome }}</span>
+            </div>
+            <div class="avatar-wrapper">
+                <div class="avatar">
+                    {{ current_user.nome[0]|upper }}
+                </div>
+                <div class="status-dot"></div>
+            </div>
+        </div>
+        <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="Sair">
+            <i class='bx bx-log-out'></i> Sair
+        </a>
     </div>
 </header>
 
@@ -37,40 +55,69 @@
                 <label>Buscar por nome</label>
                 <div class="input-container">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" placeholder="Digite o nome do aluno...">
+                    <input type="text" id="nameFilter" placeholder="Digite o nome do aluno..." onkeyup="filtrar()">
                 </div>
             </div>
             <div class="filter-group">
                 <label>Filtrar por Sacramento</label>
-                <select>
-                    <option>Todos</option>
-                    <option>Batismo</option>
-                    <option>Eucaristia</option>
-                    <option>Crisma</option>
+                <select id="courseFilter" onchange="filtrar()">
+                    <option value="Todos">Todos</option>
+                    <option value="Batismo">Batismo</option>
+                    <option value="Eucaristia">Eucaristia</option>
+                    <option value="Crisma">Crisma</option>
                 </select>
             </div>
             <div class="filter-group">
                 <label>Filtrar por Status</label>
-                <select>
-                    <option>Todos</option>
-                    <option>Aprovado/Confirmado</option>
-                    <option>Em Análise</option>
-                    <option>Documentos Inválidos</option>
-                    <option>Lista de Espera</option>
-                    <option>Sem Vagas</option>
+                <select id="statusFilter" onchange="filtrar()">
+                    <option value="Todos">Todos</option>
+                    <option value="Aprovado">Aprovado</option>
+                    <option value="Em Análise">Em Análise</option>
+                    <option value="Pendente">Pendente</option>
+                    <option value="Divergência na documentação">Divergência nos Documentos</option>
                 </select>
             </div>
         </div>
     </div>
 
+    <script>
+    function filtrar() {
+        const nameVal = document.getElementById('nameFilter').value.toLowerCase();
+        const courseVal = document.getElementById('courseFilter').value;
+        const statusVal = document.getElementById('statusFilter').value;
+        
+        const cards = document.querySelectorAll('.student-card');
+        let count = 0;
+
+        cards.forEach(card => {
+            const name = card.querySelector('.student-name').textContent.toLowerCase();
+            const course = card.querySelector('.student-course').textContent;
+            const status = card.querySelector('.status-badge').textContent.trim();
+
+            const matchName = name.includes(nameVal);
+            const matchCourse = courseVal === 'Todos' || course === courseVal;
+            const matchStatus = statusVal === 'Todos' || status.includes(statusVal);
+
+            if (matchName && matchCourse && matchStatus) {
+                card.style.display = 'flex';
+                count++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        const footer = document.querySelector('.footer-info');
+        if (footer) footer.textContent = `Exibindo ${count} aluno(s)`;
+    }
+    </script>
+
     <div class="card">
         <div class="legend-title">Legenda de Status:</div>
         <div class="legend-items">
-            <div class="legend-item"><div class="dot dot-green"></div>Aprovado/Confirmado</div>
-            <div class="legend-item"><div class="dot dot-yellow"></div>Em Análise</div>
-            <div class="legend-item"><div class="dot dot-red"></div>Documentos Inválidos</div>
-            <div class="legend-item"><div class="dot dot-blue"></div>Lista de Espera</div>
-            <div class="legend-item"><div class="dot dot-purple"></div>Sem Vagas</div>
+            <div class="legend-item"><div class="dot dot-green"></div> <span>Aprovado</span></div>
+            <div class="legend-item"><div class="dot dot-yellow"></div> <span>Em Análise</span></div>
+            <div class="legend-item"><div class="dot dot-blue"></div> <span>Pendente / Aguardando</span></div>
+            <div class="legend-item"><div class="dot dot-red"></div> <span>Divergência nos Documentos</span></div>
         </div>
     </div>
 
@@ -107,12 +154,12 @@
             </div>
             
             {% if current_user.nivel == 2 %}
-                <a href="{{ url_for('visualizar_ficha', id=aluno.id) }}" class="btn-primary">
-                    <i class="fa-regular fa-file-lines"></i> Ver Ficha (ADM)
+                <a href="{{ url_for('admin.visualizar_ficha', id=aluno.id) }}" class="btn-primary">
+                    <i class='bx bx-search-alt'></i> Ver Ficha
                 </a>
             {% else %}
-                <a href="{{ url_for('minha_ficha', id=aluno.id) }}" class="btn-primary">
-                    <i class="fa-regular fa-file-lines"></i> Ver Minha Ficha
+                <a href="{{ url_for('user.minha_ficha', id=aluno.id) }}" class="btn-primary">
+                    <i class='bx bx-search-alt'></i> Ver Ficha
                 </a>
             {% endif %}
         </div>
@@ -124,14 +171,17 @@
             <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px;">
                 {% for doc in aluno.documentos %}
                 <div style="display: flex; align-items: center; gap: 8px; font-size: 0.9em; padding: 5px 10px; background: #f8fafc; border-radius: 6px;">
-                    {% if doc.status == 'aprovado' %}
+                    {% set d_status = doc.status|lower %}
+                    {% if d_status == 'aprovado' %}
                         <i class="fa-solid fa-circle-check" style="color: #22c55e;"></i>
-                    {% elif doc.status == 'desaprovado' %}
+                    {% elif d_status == 'analise' %}
+                        <i class="fa-solid fa-circle-notch fa-spin" style="color: #eab308;"></i>
+                    {% elif d_status == 'desaprovado' %}
                         <i class="fa-solid fa-circle-xmark" style="color: #ef4444;"></i>
-                    {% elif doc.status == 'pendencia' %}
+                    {% elif d_status == 'pendencia' %}
                         <i class="fa-solid fa-circle-exclamation" style="color: #f59e0b;"></i>
                     {% else %}
-                        <i class="fa-solid fa-circle-notch fa-spin" style="color: #3b82f6;"></i>
+                        <i class="fa-solid fa-circle-notch" style="color: #3b82f6;"></i>
                     {% endif %}
                     <span style="color: #334155;">{{ doc.nome_documento }}</span>
                 </div>

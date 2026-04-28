@@ -5,20 +5,20 @@
   <title>Cadastro de Aluno</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_aluno.css') }}">
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
 </head>
 
 <body>
 
 <header>
   <div class="logo-area">
-    <div class="logo"></div>
+    <a href="{{ url_for('user.principalPage') }}" class="voltar"><i class='bx bx-left-arrow-alt'></i></a>
+    <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
     <div class="logo-text">
       <h1>Paróquia Sagrada Família</h1>
       <span>Sistema de Catequese</span>
     </div>
   </div>
-
-  <a href="/dashboard.html" class="voltar" style="text-decoration: none; color: #000">← Voltar</a>
 </header>
 
 <main>
@@ -33,7 +33,7 @@
     {% if eucaristia_lotado %}
     <a href="javascript:void(0)" onclick="showVagasEsgotadas('Eucaristia')">
     {% else %}
-    <a href="{{ url_for('cadastroEucaristia') }}">
+    <a href="{{ url_for('user.cadastroEucaristia') }}">
     {% endif %}
       <div class="card">
         <div class="card-image catequese">
@@ -59,7 +59,7 @@
     {% if crisma_lotado %}
     <a href="javascript:void(0)" onclick="showVagasEsgotadas('Crisma')">
     {% else %}
-    <a href="{{ url_for('cadastroCrisma') }}"> 
+    <a href="{{ url_for('user.cadastroCrisma') }}"> 
     {% endif %}
       <div class="card">
         <div class="card-image crisma">

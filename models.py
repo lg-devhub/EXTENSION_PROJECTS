@@ -6,10 +6,14 @@ from flask_login import UserMixin
 # MODELO DE USUÁRIO (Autenticação)
 # ==========================================
 class Usuario(database.Model, UserMixin):
+    """
+    Representa qualquer pessoa com acesso ao sistema.
+    Níveis: 1 (Responsável), 2 (Administrador), 3 (Professor).
+    """
     __tablename__ = 'usuarios' 
     id = database.Column(database.Integer, primary_key=True)
-    nivel = database.Column(database.Integer, nullable=False) # 1: Usuário Comum, 2: Admin
-    codigo = database.Column(database.String(200), unique=True, nullable=False) # Código de Acesso
+    nivel = database.Column(database.Integer, nullable=False) 
+    codigo = database.Column(database.String(200), unique=True, nullable=False) 
     nome = database.Column(database.String(100), nullable=False)
     senha = database.Column(database.String(255), nullable=False)
     email = database.Column(database.String(150), unique=True, nullable=False)
@@ -18,6 +22,7 @@ class Usuario(database.Model, UserMixin):
 # MODELO DE RESPONSÁVEL
 # ==========================================
 class Responsavel(database.Model):
+    """Dados detalhados do pai/mãe/tutor legal do aluno."""
     __tablename__ = 'responsavel'
     id = database.Column(database.Integer, primary_key=True)
     id_usuario = database.Column(database.Integer, database.ForeignKey('usuarios.id'), nullable=False)
@@ -32,6 +37,7 @@ class Responsavel(database.Model):
 # MODELO DE ENDEREÇO
 # ==========================================
 class Endereco(database.Model):
+    """Endereço vinculado a um responsável."""
     __tablename__ = 'endereco'
     id = database.Column(database.Integer, primary_key=True)
     id_responsavel = database.Column(database.Integer, database.ForeignKey('responsavel.id'), nullable=False)
@@ -47,21 +53,25 @@ class Endereco(database.Model):
 # MODELO DE CATEQUISANDO (Inscrito)
 # ==========================================
 class Catequisando(database.Model):
+    """
+    Representa a criança ou jovem inscrito na catequese.
+    Um usuário pode ter vários inscritos vinculados.
+    """
     __tablename__ = 'catequisandos'
     id = database.Column(database.Integer, primary_key=True)
     id_usuario = database.Column(database.Integer, database.ForeignKey('usuarios.id'), nullable=False)
     nome = database.Column(database.String(100), nullable=False)
     data_cadastro = database.Column(database.Date, nullable=False, default=datetime.utcnow)
-    idade = database.Column(database.String(150), nullable=False) # Armazena Data de Nascimento como String
-    curso = database.Column(database.String(150), nullable=False) # Eucaristia ou Crisma
+    idade = database.Column(database.String(150), nullable=False) # Data de nascimento formatada
+    curso = database.Column(database.String(150), nullable=False) # 'Eucaristia' ou 'Crisma'
     cpf = database.Column(database.String(20))
     rg = database.Column(database.String(20))
-    batizado = database.Column(database.String(10)) # Sim / Não
-    status = database.Column(database.String(50), default="analise") # Geral do cadastro
+    batizado = database.Column(database.String(10)) 
+    status = database.Column(database.String(50), default="analise") 
     instituicao_ensino = database.Column(database.String(150))
     serie_ano_grau = database.Column(database.String(50))
     id_turma = database.Column(database.Integer, database.ForeignKey('turmas.id'), nullable=True)
-    texto_retorno = database.Column(database.Text, nullable=True) # Feedback do Admin
+    texto_retorno = database.Column(database.Text, nullable=True) # Observações do Admin
     
     usuario_criador = database.relationship('Usuario', backref=database.backref('catequisandos', lazy=True))
     turma = database.relationship('Turma', backref=database.backref('alunos', lazy=True))
@@ -70,13 +80,14 @@ class Catequisando(database.Model):
 # MODELO DE DOCUMENTO
 # ==========================================
 class Documento(database.Model):
+    """Documentos enviados via upload. Podem ser links locais ou do Google Drive."""
     __tablename__ = 'documentos'
     id = database.Column(database.Integer, primary_key=True)
     id_catequisando = database.Column(database.Integer, database.ForeignKey('catequisandos.id'), nullable=False)
-    nome_documento = database.Column(database.String(200)) # Ex: Certidão de Batismo
-    tipo_documento = database.Column(database.String(200)) # Slug: batismo, doc_id, etc.
-    caminho_arquivo = database.Column(database.String(200)) # URL do Drive ou path local temporário
-    status = database.Column(database.String(50), default="analise") # analise, aprovado, desaprovado, pendencia
+    nome_documento = database.Column(database.String(200)) 
+    tipo_documento = database.Column(database.String(200)) 
+    caminho_arquivo = database.Column(database.String(200)) 
+    status = database.Column(database.String(50), default="analise") 
     data_entrega = database.Column(database.Date, default=datetime.utcnow)
 
     catequisando = database.relationship('Catequisando', backref=database.backref('documentos', lazy=True))
@@ -85,24 +96,24 @@ class Documento(database.Model):
 # MODELO DE TURMA
 # ==========================================
 class Turma(database.Model):
+    """Divisão de alunos por curso e professor."""
     __tablename__ = 'turmas'
     id = database.Column(database.Integer, primary_key=True)
     nome = database.Column(database.String(100), nullable=False)
-    tipo = database.Column(database.String(50), nullable=False) # 'Eucaristia', 'Crisma Jovem', 'Crisma Adulto'
+    tipo = database.Column(database.String(50), nullable=False) # 'Eucaristia', 'Crisma Jovem', etc
     capacidade = database.Column(database.Integer, default=15)
     id_professor = database.Column(database.Integer, database.ForeignKey('usuarios.id'), nullable=True)
-    id_auxiliador = database.Column(database.Integer, database.ForeignKey('usuarios.id'), nullable=True)
     
     professor = database.relationship('Usuario', foreign_keys=[id_professor], backref='turmas_como_professor')
-    auxiliador = database.relationship('Usuario', foreign_keys=[id_auxiliador], backref='turmas_como_auxiliador')
 
 # ==========================================
-# MODELO DE COMUNICADO (Notícias e Avisos)
+# MODELO DE COMUNICADO (Mural)
 # ==========================================
 class Comunicado(database.Model):
+    """Mural de avisos e notícias visível no dashboard."""
     __tablename__ = 'comunicados'
     id = database.Column(database.Integer, primary_key=True)
-    tipo = database.Column(database.String(50), nullable=False) # 'Aviso' ou 'Notícia'
+    tipo = database.Column(database.String(50), nullable=False) # 'aviso' ou 'noticia'
     titulo = database.Column(database.String(200), nullable=False)
     conteudo = database.Column(database.Text, nullable=False)
     data_publicacao = database.Column(database.DateTime, default=datetime.utcnow)
@@ -111,20 +122,40 @@ class Comunicado(database.Model):
 # MODELO DE CRONOGRAMA
 # ==========================================
 class Cronograma(database.Model):
+    """Agenda de atividades para cada curso."""
     __tablename__ = 'cronogramas'
     id = database.Column(database.Integer, primary_key=True)
-    curso = database.Column(database.String(50), nullable=False)  # 'Eucaristia' ou 'Crisma'
+    curso = database.Column(database.String(50), nullable=False) 
     titulo = database.Column(database.String(200), nullable=False)
-    tipo = database.Column(database.String(20), nullable=False)  # 'texto' ou 'arquivo'
-    conteudo = database.Column(database.Text, nullable=True)     # Usado quando tipo='texto'
-    caminho_arquivo = database.Column(database.String(300), nullable=True)  # Usado quando tipo='arquivo'
+    tipo = database.Column(database.String(20), nullable=False) # 'texto' ou 'arquivo'
+    conteudo = database.Column(database.Text, nullable=True)     
+    caminho_arquivo = database.Column(database.String(300), nullable=True) 
     data_publicacao = database.Column(database.DateTime, default=datetime.utcnow)
 
 # ==========================================
-# MODELO DE CONFIGURAÇÃO (Variáveis do Sistema)
+# MODELO DE CONFIGURAÇÃO
 # ==========================================
 class Configuracao(database.Model):
+    """Variáveis dinâmicas como limites de vagas e prazos."""
     __tablename__ = 'configuracoes'
     id = database.Column(database.Integer, primary_key=True)
-    chave = database.Column(database.String(50), unique=True, nullable=False) # Ex: vagas_eucaristia
+    chave = database.Column(database.String(50), unique=True, nullable=False) 
     valor = database.Column(database.String(255), nullable=False)
+
+# ==========================================
+# MODELO DE MENSAGEM (Chat)
+# ==========================================
+class Mensagem(database.Model):
+    """Troca de mensagens diretas entre Responsáveis e Professores."""
+    __tablename__ = 'mensagens'
+    id = database.Column(database.Integer, primary_key=True)
+    id_catequisando = database.Column(database.Integer, database.ForeignKey('catequisandos.id'), nullable=False)
+    id_remetente = database.Column(database.Integer, database.ForeignKey('usuarios.id'), nullable=False)
+    id_destinatario = database.Column(database.Integer, database.ForeignKey('usuarios.id'), nullable=False)
+    texto = database.Column(database.Text, nullable=False)
+    data_envio = database.Column(database.DateTime, default=datetime.utcnow)
+    lida = database.Column(database.Boolean, default=False)
+
+    catequisando = database.relationship('Catequisando', backref=database.backref('mensagens', lazy=True))
+    remetente = database.relationship('Usuario', foreign_keys=[id_remetente])
+    destinatario = database.relationship('Usuario', foreign_keys=[id_destinatario])

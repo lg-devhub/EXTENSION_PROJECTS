@@ -49,10 +49,14 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 15px 40px;
-    background-color: var(--white);
+    padding: 12px 40px;
+    background-color: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(15px);
     border-bottom: 1px solid var(--border-color);
-    box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
 }
 
 .header-left {
@@ -62,84 +66,153 @@ body {
 }
 
 .header-left img {
-    width: 40px;
-    height: 40px;
+    width: 45px;
+    height: 45px;
     object-fit: contain;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+}
+
+.title-box {
+    display: flex;
+    flex-direction: column;
 }
 
 .title-box h1 {
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 800;
     color: var(--text-primary);
+    letter-spacing: -0.01em;
 }
 
 .title-box p {
     font-size: 12px;
-    color: var(--red);
-    font-weight: 600;
+    color: var(--text-secondary);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
 }
 
 .header-right {
     display: flex;
     align-items: center;
-    gap: 25px;
-}
-
-.bell-icon {
-    font-size: 22px;
-    color: var(--text-secondary);
-    cursor: pointer;
+    gap: 20px;
 }
 
 .user-profile {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
+    padding: 6px 12px;
+    background: var(--bg-color);
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    transition: all 0.2s;
+}
+
+.user-profile:hover {
+    background: #fff;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    transform: translateY(-1px);
 }
 
 .user-info {
     text-align: right;
+    line-height: 1.3;
 }
 
 .user-info .role {
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 600;
-    color: var(--text-primary);
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
     display: block;
 }
 
 .user-info .username {
-    font-size: 12px;
-    color: var(--red);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
     display: block;
 }
 
+.avatar-wrapper {
+    position: relative;
+}
+
 .avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background-color: var(--red-light);
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--blue), var(--indigo));
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--red);
-    font-weight: bold;
+    color: white;
+    font-weight: 700;
+    font-size: 18px;
+    box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+}
+
+.status-dot {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 12px;
+    height: 12px;
+    background: var(--green);
+    border: 2px solid white;
+    border-radius: 50%;
 }
 
 .logout-btn {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--red-light);
     color: var(--red);
+    border-radius: 10px;
     text-decoration: none;
-    font-weight: 600;
+    transition: all 0.2s;
+    font-weight: 700;
     font-size: 14px;
-    padding-left: 15px;
-    border-left: 1px solid var(--border-color);
+    border: 1px solid rgba(239, 68, 68, 0.1);
+}
+
+.logout-btn:hover {
+    background: var(--red);
+    color: white;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+    transform: translateY(-1px);
 }
 
 .logout-btn i {
     font-size: 18px;
+}
+
+.voltar-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: var(--white);
+    color: var(--text-primary);
+    border-radius: 12px;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: 1px solid var(--border-color);
+    margin-right: 15px;
+    font-size: 20px;
+}
+
+.voltar-btn:hover {
+    background: var(--blue);
+    color: white;
+    border-color: var(--blue);
+    transform: translateX(-3px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
 }
 
 /* Main Content */

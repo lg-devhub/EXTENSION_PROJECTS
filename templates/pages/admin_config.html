@@ -67,16 +67,31 @@
 <body>
     <header class="header">
         <div class="header-left">
-            <img src="https://cdn-icons-png.flaticon.com/512/3176/3176363.png" alt="Logo Paróquia">
+            <a href="{{ url_for('admin.dashboard') }}" class="voltar-btn">
+                <i class='bx bx-arrow-back'></i>
+            </a>
+            <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
             <div class="title-box">
-                <h1>Configurações do Sistema</h1>
-                <p style="color: var(--text-secondary); font-weight: 500;">Painel do Administrador</p>
+                <h1>Paróquia Sagrada Família</h1>
+                <p>Configurações do Sistema</p>
             </div>
         </div>
         
         <div class="header-right">
-            <a href="{{ url_for('test_admin') }}" class="voltar-btn">
-                <i class='bx bx-arrow-back'></i> Voltar
+            <div class="user-profile">
+                <div class="user-info">
+                    <span class="role">Administrador</span>
+                    <span class="username">{{ current_user.nome }}</span>
+                </div>
+                <div class="avatar-wrapper">
+                    <div class="avatar">
+                        {{ current_user.nome[0]|upper }}
+                    </div>
+                    <div class="status-dot"></div>
+                </div>
+            </div>
+            <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="Sair">
+                <i class='bx bx-log-out'></i> Sair
             </a>
         </div>
     </header>
@@ -84,7 +99,7 @@
     <main class="main-content">
         <div class="header-section">
             <h2 style="font-size: 20px; font-weight: 700; color: var(--text-primary);">Acessos e Ferramentas</h2>
-            <p style="color: var(--text-secondary); font-size: 14px; margin-top: 5px;">Configure os professores da instituição, adicione novos auxiliadores ou acesse os arquivos em nuvem.</p>
+            <p style="color: var(--text-secondary); font-size: 14px; margin-top: 5px;">Configure os professores da instituição ou acesse os arquivos em nuvem.</p>
         </div>
 
         <div class="config-container">
@@ -93,14 +108,6 @@
                 <div>
                     <div class="config-title">Adicionar Professores</div>
                     <div class="config-desc">Cadastrar professores para as turmas</div>
-                </div>
-            </a>
-
-            <a href="javascript:void(0)" class="config-btn" onclick="toggleAddMembro(4)">
-                <i class='bx bx-group'></i>
-                <div>
-                    <div class="config-title">Adicionar Auxiliadores</div>
-                    <div class="config-desc">Convidar assistentes para o sistema</div>
                 </div>
             </a>
 
@@ -210,8 +217,6 @@
                     { opacity: 1, transform: 'translateY(0)' }
                 ], { duration: 300, fill: 'forwards' });
             } else {
-                // Se o painel já está aberto, mas para um nível diferente, não fecha, apenas atualiza o título
-                // Se for o mesmo nível, fecha.
                 if (panel.dataset.currentNivel == nivel) {
                     panel.style.display = 'none';
                 }
@@ -230,7 +235,8 @@
                 return;
             }
 
-            fetch('/admin/adicionar_membro', {
+            // Chamada atualizada para a nova rota
+            fetch("{{ url_for('admin.adicionar_membro') }}", {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ nome, email, senha, nivel })

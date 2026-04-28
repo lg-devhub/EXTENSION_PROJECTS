@@ -34,7 +34,13 @@
 
       
 
-<form action="/" method="POST"> 
+{% if erro %}
+<div style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:0.92rem;">
+  ⚠️ {{ erro }}
+</div>
+{% endif %}
+
+<form action="{{ url_for('auth.home') }}" method="POST">
 
       <div class="input-group">
         <label>E-mail ou Usuário</label>
@@ -57,7 +63,7 @@
 
       <div class="divider"><span>Primeiro acesso?</span></div>
 
-      <a style="color: #000" href="{{ url_for('rota_registrar') }}"><button class="btn outline">Criar Nova Conta</button></a>
+      <a style="color: #000" href="{{ url_for('auth.rota_registrar') }}"><button class="btn outline">Criar Nova Conta</button></a>
 
 
       <div class="contact">

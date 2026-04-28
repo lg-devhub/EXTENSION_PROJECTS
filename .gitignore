@@ -1,70 +1,36 @@
-﻿# ============================================================
-# EXTENSÃO PARÓQUIA — .gitignore
-# ============================================================
-
-# ── Python ──────────────────────────────────────────────────
+# Python
 __pycache__/
 *.py[cod]
-*.pyo
-*.pyd
-*.so
-*.egg
-*.egg-info/
-dist/
-build/
-.eggs/
-
-# ── Ambientes Virtuais ──────────────────────────────────────
+*$py.class
+.venv
 venv/
+ENV/
 env/
-.venv/
-.env/
 
-# ── Variáveis de Ambiente (segredos) ────────────────────────
-.env
-.env.*
-!.env.example
-
-# ── Credenciais e Tokens (NUNCA versionar) ──────────────────
-credentials/
-token.json
-*_token.json
-*service_account*.json
-*credentials*.json
-client_secret*.json
-google_credentials.json
-
-# ── Configuração com Segredos ───────────────────────────────
-functions/config_secrets.py
-
-# ── Banco de Dados Local ─────────────────────────────────────
-*.sqlite
-*.sqlite3
-*.db
-instance/
-
-# ── Uploads de Usuários ─────────────────────────────────────
-uploads/
-static/uploads/
-
-# ── Scripts de Migração (contêm lógica sensível) ────────────
-alter_db*.py
-add_*.py
-fix_db.py
-check_docs.py
-
-# ── IDEs e Editores ─────────────────────────────────────────
+# IDEs
 .vscode/
 .idea/
-*.sublime-project
-*.sublime-workspace
-*.code-workspace
 
-# ── Sistema Operacional ─────────────────────────────────────
+# Flask/System
+instance/
+.webassets-cache
+.env
+secret_key.txt
+
+# Uploads e Credenciais (SENSÍVEL)
+static/uploads/*
+!static/uploads/.gitkeep
+credentials.json
+token.json
+client_secrets.json
+
+# Local database (se houver sqlite)
+*.db
+*.sqlite
+
+# OS
 .DS_Store
 Thumbs.db
-desktop.ini
 
-# ── Logs ────────────────────────────────────────────────────
-*.log
-logs/
+# Pasta de scripts de manutenção
+scripts/__pycache__/

@@ -30,7 +30,13 @@
       <h2>Criar Conta</h2>
       <p class="desc">Preencha os dados abaixo para se cadastrar no sistema de catequese</p>
 
-      <form action="/registrar" method="POST"> 
+      {% if erro %}
+      <div style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:0.92rem;">
+        ⚠️ {{ erro }}
+      </div>
+      {% endif %}
+
+      <form action="/registrar" method="POST">
         <div class="input-group">
           <label>Nome Completo</label>
           <input type="text" name="nome" id="nome" placeholder="Digite seu nome completo" required>
@@ -58,7 +64,7 @@
 
       <div class="divider"><span>Já tem uma conta?</span></div>
 
-      <a style="color: #000" href="{{ url_for('home') }}"><button class="btn outline" type="button">Fazer Login</button></a>
+      <a style="color: #000" href="{{ url_for('auth.home') }}"><button class="btn outline" type="button">Fazer Login</button></a>
 
       <div class="contact">
         <div>📧 contato@paroquiasagradafamilia.com.br</div>

@@ -1,0 +1,225 @@
+import os
+from datetime import datetime
+from flask import Blueprint, render_template, abort, request, redirect, url_for
+from flask_login import login_required, current_user
+from database import database
+from models import Usuario, Catequisando, Responsavel, Endereco, Documento, Configuracao, Turma
+from routes.utils import login_required_nivel, calcular_status_inscricao
+from functions.eucaristia_Cadastro import eucaristia_Cadastro, arquivo_valido, formatar_nome_arquivo
+from functions.crisma_Cadastro import crisma_Cadastro
+
+user_bp = Blueprint('user', __name__)
+
+@user_bp.route('/dashboard.html')
+@login_required_nivel([1, 3]) # Usuários e Professores
+def principalPage():
+    """Dashboard principal. Redireciona professores para seu painel específico."""
+    if current_user.nivel == 3:
+        return redirect(url_for('user.dashboard_professor'))
+        
+    # Verifica se o usuário tem algum inscrito aprovado para liberar o chat
+    tem_aprovado = Catequisando.query.filter_by(id_usuario=current_user.id, status='Aprovado').first() is not None
+    return render_template('pages/dashboard.html', tem_chat_liberado=tem_aprovado)
+
+@user_bp.route('/selecionar_Catequese')
+@login_required_nivel(1)
+def selecionar_Catequese():
+    """Tela de seleção de curso (Eucaristia ou Crisma) com validação de vagas."""
+    def check_lotado(chave, curso):
+        conf = Configuracao.query.filter_by(chave=chave).first()
+        if conf and conf.valor.isdigit() and int(conf.valor) > 0:
+            qtd = Catequisando.query.filter_by(curso=curso).count()
+            return qtd >= int(conf.valor)
+        return False
+
+    e_lotado = check_lotado('vagas_eucaristia', 'Eucaristia')
+    
+    # Lógica de lotação da Crisma dividida por idade
+    crismandos = Catequisando.query.filter_by(curso="Crisma").all()
+    conf_j = Configuracao.query.filter_by(chave='vagas_crisma_jovens').first()
+    limite_j = int(conf_j.valor) if conf_j and conf_j.valor.isdigit() else 0
+    conf_a = Configuracao.query.filter_by(chave='vagas_crisma_adultos').first()
+    limite_a = int(conf_a.valor) if conf_a and conf_a.valor.isdigit() else 0
+    
+    qtd_j = sum(1 for c in crismandos if c.idade and (datetime.now() - datetime.strptime(c.idade, '%Y-%m-%d')).days // 365 <= 17)
+    qtd_a = sum(1 for c in crismandos if c.idade and (datetime.now() - datetime.strptime(c.idade, '%Y-%m-%d')).days // 365 >= 18)
+    
+    c_lotado = (qtd_j >= limite_j and limite_j > 0) and (qtd_a >= limite_a and limite_a > 0)
+
+    return render_template('pages/selecionar_Catequese.html', eucaristia_lotado=e_lotado, crisma_lotado=c_lotado)
+
+# --- Rotas de Cadastro de Inscritos ---
+
+@user_bp.route('/cadastro_Eucaristia')
+@login_required_nivel(1)
+def cadastroEucaristia():
+    return render_template('pages/cadastro_Eucaristia.html')
+
+@user_bp.route('/cadastrar_Eucaristia', methods=['GET', 'POST'])
+@login_required_nivel(1)
+def rota_Eucaristia():
+    return eucaristia_Cadastro()
+
+@user_bp.route('/cadastro_Crisma')
+@login_required_nivel(1)
+def cadastroCrisma():
+    return render_template('pages/cadastro_Crisma.html')
+
+@user_bp.route('/cadastrar_Crisma', methods=['GET', 'POST']) 
+@login_required_nivel(1)
+def rota_Crisma():
+    return crisma_Cadastro()
+
+@user_bp.route('/verificar_situacao')
+@login_required_nivel(1)
+def verificar_situacao():
+    """Lista todos os cadastros feitos pelo usuário e sua situação atual."""
+    alunos = Catequisando.query.filter_by(id_usuario=current_user.id).all()
+    for a in alunos:
+        status_texto, _ = calcular_status_inscricao(a)
+        a.status = status_texto
+    database.session.commit()
+    return render_template('pages/verificar_situacao.html', alunos=alunos)
+
+@user_bp.route('/minha_ficha/<int:id>')
+@login_required_nivel(1)
+def minha_ficha(id):
+    """Exibe a ficha completa de um inscrito para o usuário dono."""
+    aluno = Catequisando.query.get_or_404(id)
+    if aluno.id_usuario != current_user.id:
+        abort(403)
+    
+    status_inscricao, pendencias = calcular_status_inscricao(aluno)
+    resp = Responsavel.query.filter_by(id_usuario=aluno.id_usuario).first()
+    end = Endereco.query.filter_by(id_responsavel=resp.id).first() if resp else None
+    docs = Documento.query.filter_by(id_catequisando=aluno.id).all()
+    
+    return render_template('pages/ver_Ficha_Usuario.html', 
+                         aluno=aluno, responsavel=resp, endereco=end, 
+                         documentos=docs, status_inscricao=status_inscricao, 
+                         pendencias=pendencias)
+
+@user_bp.route('/editar_aluno/<int:id>', methods=['GET', 'POST'])
+@login_required_nivel(1)
+def editar_aluno(id):
+    """Permite ao usuário editar dados e enviar documentos pendentes de um inscrito."""
+    aluno = Catequisando.query.get_or_404(id)
+    if current_user.nivel == 1 and aluno.id_usuario != current_user.id:
+        abort(403)
+        
+    resp = Responsavel.query.filter_by(id_usuario=aluno.id_usuario).first()
+    end = Endereco.query.filter_by(id_responsavel=resp.id).first() if resp else None
+    docs = Documento.query.filter_by(id_catequisando=aluno.id).all()
+    
+    if request.method == 'POST':
+        try:
+            # Atualização de dados cadastrais
+            aluno.nome = request.form.get('nome')
+            aluno.idade = request.form.get('data_nascimento')
+            aluno.cpf = request.form.get('cpf')
+            aluno.rg = request.form.get('rg')
+            aluno.batizado = request.form.get('batizado')
+            aluno.instituicao_ensino = request.form.get('instituicao_ensino')
+            aluno.serie_ano_grau = request.form.get('serie_ano_grau')
+            
+            if resp:
+                resp.nome_responsavel = request.form.get('nome_responsavel')
+                resp.cpf_responsavel = request.form.get('cpf_responsavel')
+                resp.telefone_responsavel = request.form.get('telefone_responsavel')
+                resp.email_responsavel = request.form.get('email_responsavel')
+                
+            if end:
+                end.endereco = request.form.get('endereco')
+                end.bairro = request.form.get('bairro')
+                end.cidade = request.form.get('cidade')
+                end.estado = request.form.get('estado')
+                end.cep = request.form.get('cep')
+                
+            # Processamento de Novos Documentos
+            upload_folder = os.path.join('static', 'uploads', str(aluno.id))
+            os.makedirs(upload_folder, exist_ok=True)
+                
+            documentos_campos = {
+                'Eucaristia': {
+                    'batismo': 'Cópia da Certidão de Batismo',
+                    'doc_id': 'Cópia da Certidão de Nascimento ou RG',
+                    'foto': '1 Foto 3x4 Recente',
+                    'comprovante': 'Cópia do Comprovante de Endereço'
+                },
+                'Crisma': {
+                    'foto': 'Foto do Aluno',
+                    'certidao_nascimento': 'Certidão de Nascimento/RG',
+                    'comprovante': 'Comprovante de Endereço',
+                    'eucaristia': 'Lembrança da 1ª Eucaristia',
+                    'batismo_cert': 'Certidão de Batismo'
+                }
+            }.get(aluno.curso, {})
+                
+            for campo, label in documentos_campos.items():
+                file = request.files.get(campo)
+                if file and file.filename != '' and arquivo_valido(file.filename):
+                    ext = file.filename.split('.')[-1].lower()
+                    nome_final = f"{campo}_{formatar_nome_arquivo(aluno.nome)}.{ext}"
+                    caminho_local = os.path.join(upload_folder, nome_final)
+                    file.save(caminho_local)
+                    caminho_db = f"uploads/{aluno.id}/{nome_final}"
+                    
+                    doc_existente = next((d for d in docs if d.tipo_documento == campo), None)
+                    if doc_existente:
+                        doc_existente.caminho_arquivo = caminho_db
+                        doc_existente.status = 'analise'
+                    else:
+                        novo_doc = Documento(id_catequisando=aluno.id, nome_documento=label, 
+                                           tipo_documento=campo, caminho_arquivo=caminho_db, status='analise')
+                        database.session.add(novo_doc)
+                        
+            database.session.commit()
+            status_texto, _ = calcular_status_inscricao(aluno)
+            aluno.status = status_texto
+            database.session.commit()
+            
+            return redirect(url_for('user.minha_ficha', id=aluno.id))
+            
+        except Exception as e:
+            database.session.rollback()
+            return render_template('pages/editar_aluno.html', aluno=aluno, responsavel=resp, endereco=end, 
+                                 documentos=docs, error_message=f"Erro ao salvar: {e}")
+
+    return render_template('pages/editar_aluno.html', aluno=aluno, responsavel=resp, endereco=end, documentos=docs)
+
+# --- Painel do Professor ---
+
+@user_bp.route('/professor/dashboard')
+@login_required_nivel(3)
+def dashboard_professor():
+    """Dashboard para professores."""
+    qtd_e = Catequisando.query.filter_by(curso="Eucaristia").count()
+    qtd_c = Catequisando.query.filter_by(curso="Crisma").count()
+    return render_template('pages/dashboard_professor.html', qtd_eucaristia=qtd_e, qtd_crismandos=qtd_c)
+
+@user_bp.route('/professor/turmas')
+@login_required_nivel(3)
+def minhas_turmas():
+    """Lista as turmas atribuídas ao professor logado."""
+    turmas = current_user.turmas_como_professor
+    return render_template('pages/professor_turmas.html', turmas=turmas)
+
+@user_bp.route('/professor/turma/<int:id_turma>')
+@login_required_nivel(3)
+def detalhes_turma_professor(id_turma):
+    """Exibe detalhes de uma turma específica para o professor."""
+    turma = Turma.query.get_or_404(id_turma)
+    if turma.id_professor != current_user.id:
+        abort(403)
+    return render_template('pages/professor_detalhes_turma.html', turma=turma)
+
+@user_bp.route('/professor/aluno/<int:id_aluno>')
+@login_required_nivel(3)
+def ficha_aluno_professor(id_aluno):
+    """Exibe a ficha de um aluno para o professor responsável."""
+    aluno = Catequisando.query.get_or_404(id_aluno)
+    if not aluno.turma or aluno.turma.id_professor != current_user.id:
+        abort(403)
+    
+    responsavel = Responsavel.query.filter_by(id_usuario=aluno.id_usuario).first()
+    return render_template('pages/professor_ficha_aluno.html', aluno=aluno, responsavel=responsavel)

@@ -2,7 +2,7 @@ from flask import render_template, request, redirect, url_for
 from database import database
 from werkzeug.security import generate_password_hash
 from models import Usuario
-from flask_login import login_user
+
 import random
 
 def registrar():
@@ -17,7 +17,7 @@ def registrar():
         confirmar_senha = request.form.get('confirmar_senha')
 
         if senha != confirmar_senha:
-            return "As senhas não coincidem"
+            return render_template('pages/registro.html', erro='As senhas não coincidem.')
 
         novo_usuario = Usuario(
             nome=nome, 
@@ -30,11 +30,10 @@ def registrar():
         try:
             database.session.add(novo_usuario)
             database.session.commit()
-            login_user(novo_usuario)
-            return redirect(url_for('home')) 
+            return redirect(url_for('auth.home'))
             
         except Exception as e:
             database.session.rollback()
-            return "Erro ao processar o cadastro. O e-mail já pode estar em uso."
+            return render_template('pages/registro.html', erro='Erro ao processar o cadastro. O e-mail já pode estar em uso.')
 
     return render_template('pages/registro.html')
