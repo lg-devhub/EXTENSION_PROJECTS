@@ -20,27 +20,43 @@ PASTA_CRISMA_ID = "1Bwxf2w-Ohb8o8kB6cklSj1wMTILLehGm"
 @login_required_nivel(2)
 def dashboard():
     """Painel principal do administrador com resumo de estatísticas."""
-    recentes = Catequisando.query.order_by(Catequisando.id.desc()).limit(5).all()
-    qtd_e = Catequisando.query.filter_by(curso="Eucaristia").count()
-    qtd_c = Catequisando.query.filter_by(curso="Crisma").count()
+    try:
+        recentes = Catequisando.query.order_by(Catequisando.id.desc()).limit(5).all()
+        qtd_e = Catequisando.query.filter_by(curso="Eucaristia").count()
+        qtd_c = Catequisando.query.filter_by(curso="Crisma").count()
 
-    todos_alunos = Catequisando.query.all()
-    qtd_aprovados = 0
-    qtd_analise = 0
-    qtd_pendencias = 0
-    
-    for a in todos_alunos:
-        status_texto, _ = calcular_status_inscricao(a)
-        if status_texto == 'Aprovado':
-            qtd_aprovados += 1
-        elif status_texto == 'Em Análise':
-            qtd_analise += 1
-        else:
-            qtd_pendencias += 1
+        todos_alunos = Catequisando.query.all()
+        qtd_aprovados = 0
+        qtd_analise = 0
+        qtd_pendencias = 0
+        
+        for a in todos_alunos:
+            status_texto, _ = calcular_status_inscricao(a)
+            if status_texto == 'Aprovado':
+                qtd_aprovados += 1
+            elif status_texto == 'Em Análise':
+                qtd_analise += 1
+            else:
+                qtd_pendencias += 1
 
-    return render_template('pages/test_admin.html', recentes=recentes, qtd_eucaristia=qtd_e, 
-                           qtd_crismandos=qtd_c, qtd_aprovados=qtd_aprovados, 
-                           qtd_analise=qtd_analise, qtd_pendencias=qtd_pendencias)
+        return render_template('pages/test_admin.html', recentes=recentes, qtd_eucaristia=qtd_e, 
+                               qtd_crismandos=qtd_c, qtd_aprovados=qtd_aprovados, 
+                               qtd_analise=qtd_analise, qtd_pendencias=qtd_pendencias)
+    except Exception as e:
+        import traceback
+        return f"""
+        <div style="font-family: sans-serif; padding: 40px; background: #fff1f2; color: #9f1239; border: 1px solid #fda4af; border-radius: 12px; margin: 20px;">
+            <h1 style="margin-top: 0;">❌ Erro Interno no Servidor (Depuração)</h1>
+            <p>Ocorreu um erro ao carregar o dashboard administrativo no Render.</p>
+            <div style="background: #ffffff; padding: 15px; border-radius: 8px; border: 1px solid #fecdd3; overflow-x: auto;">
+                <code style="font-weight: bold; color: #e11d48;">{str(e)}</code>
+            </div>
+            <h3 style="margin-bottom: 10px; margin-top: 25px;">Rastro do Erro (Traceback):</h3>
+            <pre style="background: #1e293b; color: #f8fafc; padding: 15px; border-radius: 8px; overflow-x: auto; font-size: 13px;">{traceback.format_exc()}</pre>
+            <br>
+            <a href="/admin/reset-banco-secreto" style="display: inline-block; background: #e11d48; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 600;">Resetar Banco (Tentar Corrigir Schema)</a>
+        </div>
+        """
 
 @admin_bp.route('/admin/comunicados', methods=['GET', 'POST'])
 @login_required_nivel(2)
