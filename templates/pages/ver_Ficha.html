@@ -1,380 +1,119 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ficha do Aluno - {{ aluno.nome }}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_Catequese.css') }}">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-    <style>
-        .icon-box { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; background: var(--primary-light); color: var(--primary); border-radius: 8px; font-size: 1.2em; }
-        .ficha-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; }
-        .status-pill { padding: 6px 12px; border-radius: 20px; font-size: 0.8em; font-weight: 700; text-transform: uppercase; }
-        
-        .status-actions { display: flex; gap: 10px; margin-top: 25px; background: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid var(--border); }
-        .btn-action { border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 0.9em; font-weight: 600; transition: all 0.2s; display: flex; align-items: center; gap: 8px; }
-        .btn-approve { background: var(--success); color: white; }
-        .btn-approve:hover { filter: brightness(0.9); transform: translateY(-1px); }
-        .btn-pending { background: var(--warning); color: white; }
-        .btn-pending:hover { filter: brightness(0.9); transform: translateY(-1px); }
-        
-        @media print { .header, .voltar, .buttons-print, .status-actions, .opinion-section { display: none; } .container { width: 100%; margin: 0; } .card { border: none; box-shadow: none; padding: 0; } }
-    </style>
-    <script src="{{ url_for('static', filename='js/transitions.js') }}" defer></script>
-</head>
-<body>
+{% extends "base_admin.html" %}
 
-<header class="header">
-    <div class="logo-area">
-        <a href="javascript:history.back()" class="voltar"><i class='bx bx-left-arrow-alt'></i></a>
-        <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
-        <div class="header-text">
-            <h1>Paróquia Sagrada Família</h1>
-            <span>Ficha Detalhada do Aluno</span>
+{% block title %}Ficha do Aluno - {{ aluno.nome }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ficha-container { background: white; border-radius: 20px; border: 1px solid #e2e8f0; overflow: hidden; }
+    .ficha-header { padding: 30px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+    .ficha-body { padding: 35px; }
+    
+    .info-section { margin-bottom: 40px; }
+    .info-section h3 { font-size: 14px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .info-section h3 i { font-size: 20px; color: #2563eb; }
+    
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+    .info-item label { display: block; font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 5px; }
+    .info-item span { display: block; font-size: 15px; color: #0f172a; font-weight: 600; }
+    
+    .doc-card { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 15px; display: flex; align-items: center; gap: 15px; margin-bottom: 10px; }
+    .doc-icon { width: 45px; height: 45px; background: #eff6ff; color: #2563eb; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+    
+    .status-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-status { padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: 700; border: 1px solid #e2e8f0; cursor: pointer; transition: 0.2s; background: white; }
+    .btn-status.approve:hover { background: #dcfce7; color: #166534; border-color: #166534; }
+    .btn-status.reject:hover { background: #fee2e2; color: #991b1b; border-color: #991b1b; }
+    
+    @media print { .sidebar, .top-header, .status-panel, .no-print { display: none !important; } .main-content { margin: 0 !important; padding: 0 !important; } .ficha-container { border: none; } }
+</style>
+{% endblock %}
+
+{% block welcome_header %}
+<h1>Análise de Cadastro</h1>
+<p>Revisão detalhada dos dados e documentos de <strong>{{ aluno.nome }}</strong>.</p>
+{% endblock %}
+
+{% block content %}
+<div class="ficha-container">
+    <div class="ficha-header">
+        <div>
+            <span class="badge info" style="margin-bottom: 5px;">ID #{{ aluno.id }} • {{ aluno.curso }}</span>
+            <h2 style="font-size: 24px; color: #0f172a;">{{ aluno.nome }}</h2>
         </div>
+        {% set b_class = 'info' %}
+        {% if aluno.status == 'Aprovado' %}{% set b_class = 'success' %}{% endif %}
+        <span class="badge {{ b_class }}" style="font-size: 14px; padding: 8px 16px;">{{ aluno.status }}</span>
     </div>
-</header>
 
-<div class="container">
-    <div class="card">
-        <div class="ficha-header">
-            <div>
-                <div class="title">Ficha de Inscrição</div>
-                <div class="subtitle">ID #{{ aluno.id }} • {{ aluno.curso }}</div>
-            </div>
-            {% set pill_class = 'geral-pendente' %}
-            {% if aluno.status == 'Aprovado' %}{% set pill_class = 'geral-aprovado' %}{% endif %}
-            {% if aluno.status == 'Divergência na documentação' %}{% set pill_class = 'geral-divergencia' %}{% endif %}
-            <div class="status-pill {{ pill_class }}">{{ aluno.status }}</div>
-        </div>
-
-        <!-- Seção de Alertas de Pendência (Visível se houver ação necessária do usuário) -->
-        {% set pendencias_usuario = [] %}
-        {% set tipos_enviados = [] %}
-        
-        {% for d in documentos %}
-            {% set _ = tipos_enviados.append(d.tipo_documento|lower) %}
-            {% if d.status == 'pendencia' or d.status == 'desaprovado' %}
-                {% set _ = pendencias_usuario.append(d.nome_documento ~ ' (Rejeitado/Ação Necessária)') %}
-            {% endif %}
-        {% endfor %}
-
-        {# Verificação de documentos faltantes baseada no curso #}
-        {% if aluno.curso == 'Eucaristia' %}
-            {% if 'batismo' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Certidão de Batismo (Não enviado)') %}{% endif %}
-            {% if 'doc_id' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Documento de Identidade (Não enviado)') %}{% endif %}
-            {% if 'foto' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Foto 3x4 (Não enviado)') %}{% endif %}
-            {% if 'comprovante' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Comprovante de Endereço (Não enviado)') %}{% endif %}
-        {% else %}
-            {# Crisma #}
-            {% if 'foto' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Foto 3x4 (Não enviado)') %}{% endif %}
-            {% if 'certidao_nascimento' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Certidão de Nascimento (Não enviado)') %}{% endif %}
-            {% if 'comprovante' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Comprovante de Endereço (Não enviado)') %}{% endif %}
-            {% if 'eucaristia' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Lembrança da Eucaristia (Não enviado)') %}{% endif %}
-            {% if 'batismo_cert' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Certidão de Batismo (Não enviado)') %}{% endif %}
-        {% endif %}
-
-        {% if pendencias_usuario %}
-        <div class="alert-ficha-pendencia" style="margin-bottom: 25px; background: #fff1f2; border: 1.5px solid #fecaca; border-radius: 12px; padding: 15px; display: flex; gap: 15px; align-items: flex-start;">
-            <div style="background: #ef4444; color: white; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                <i class='bx bx-error' style="font-size: 1.4em;"></i>
-            </div>
-            <div>
-                <h4 style="margin: 0; color: #991b1b; font-size: 1em;">Itens Pendentes / Faltando</h4>
-                <p style="margin: 5px 0 0; color: #b91c1c; font-size: 0.85em; line-height: 1.4;">Este cadastro possui itens que o usuário precisa regularizar:</p>
-                <ul style="margin: 8px 0 0; padding-left: 18px; color: #b91c1c; font-size: 0.85em;">
-                    {% for p in pendencias_usuario %}
-                    <li>{{ p }}</li>
-                    {% endfor %}
-                </ul>
-            </div>
-        </div>
-        {% endif %}
-
-        <div class="section">
-            <h3><div class="icon-box"><i class='bx bx-user'></i></div> Dados do Aluno</h3>
-            <div class="form-group">
-                <div class="info-label">Nome Completo</div>
-                <div class="info-value">{{ aluno.nome }}</div>
-            </div>
-            <div class="row">
-                <div class="form-group">
-                    <div class="info-label">Idade / Curso</div>
-                    <div class="info-value">{{ aluno.idade }} - {{ aluno.curso }}</div>
-                </div>
-                <div class="form-group">
-                    <div class="info-label">CPF</div>
-                    <div class="info-value">{{ aluno.cpf or 'Não informado' }}</div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="form-group">
-                    <div class="info-label">RG</div>
-                    <div class="info-value">{{ aluno.rg or 'Não informado' }}</div>
-                </div>
-                <div class="form-group">
-                    <div class="info-label">Batizado</div>
-                    <div class="info-value">{{ aluno.batizado }}</div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="form-group">
-                    <div class="info-label">Instituição de Ensino</div>
-                    <div class="info-value">{{ aluno.instituicao_ensino or 'Não informado' }}</div>
-                </div>
-                <div class="form-group">
-                    <div class="info-label">Série/ano/grau</div>
-                    <div class="info-value">{{ aluno.serie_ano_grau or 'Não informado' }}</div>
-                </div>
+    <div class="ficha-body">
+        <!-- Dados do Aluno -->
+        <div class="info-section">
+            <h3><i class='bx bx-user'></i> Dados do Aluno</h3>
+            <div class="info-grid">
+                <div class="info-item"><label>CPF</label><span>{{ aluno.cpf or '—' }}</span></div>
+                <div class="info-item"><label>Data Nascimento</label><span>{{ aluno.idade }}</span></div>
+                <div class="info-item"><label>Batizado?</label><span>{{ aluno.batizado }}</span></div>
+                <div class="info-item"><label>Escola</label><span>{{ aluno.instituicao_ensino or '—' }}</span></div>
             </div>
         </div>
 
-        <div class="section">
-            <h3><div class="icon-box"><i class='bx bx-home-alt'></i></div> Dados do Responsável</h3>
+        <!-- Responsável -->
+        <div class="info-section">
+            <h3><i class='bx bx-group'></i> Responsável</h3>
             {% if responsavel %}
-            <div class="form-group">
-                <div class="info-label">Nome do Responsável</div>
-                <div class="info-value">{{ responsavel.nome_responsavel }}</div>
+            <div class="info-grid">
+                <div class="info-item" style="grid-column: 1 / 3;"><label>Nome Completo</label><span>{{ responsavel.nome_responsavel }}</span></div>
+                <div class="info-item"><label>Telefone</label><span>{{ responsavel.telefone_responsavel }}</span></div>
+                <div class="info-item"><label>E-mail</label><span>{{ responsavel.email_responsavel }}</span></div>
             </div>
-            <div class="row">
-                <div class="form-group">
-                    <div class="info-label">CPF do Responsável</div>
-                    <div class="info-value">{{ responsavel.cpf_responsavel }}</div>
-                </div>
-                <div class="form-group">
-                    <div class="info-label">Telefone</div>
-                    <div class="info-value">{{ responsavel.telefone_responsavel }}</div>
-                </div>
-            </div>
-            <div class="form-group">
-                <div class="info-label">E-mail</div>
-                <div class="info-value">{{ responsavel.email_responsavel }}</div>
-            </div>
-            {% else %}
-            <div class="info-value">Dados do responsável não encontrados.</div>
             {% endif %}
         </div>
 
-        <div class="section">
-            <h3><div class="icon-box"><i class='bx bx-map-pin'></i></div> Endereço</h3>
-            {% if endereco %}
-            <div class="form-group">
-                <div class="info-label">Logradouro</div>
-                <div class="info-value">{{ endereco.endereco }}</div>
-            </div>
-            <div class="row">
-                <div class="form-group">
-                    <div class="info-label">Bairro</div>
-                    <div class="info-value">{{ endereco.bairro }}</div>
-                </div>
-                <div class="form-group">
-                    <div class="info-label">Cidade/Estado</div>
-                    <div class="info-value">{{ endereco.cidade }} / {{ endereco.estado }}</div>
-                </div>
-                <div class="form-group">
-                    <div class="info-label">CEP</div>
-                    <div class="info-value">{{ endereco.cep }}</div>
-                </div>
-            </div>
-            {% else %}
-            <div class="info-value">Endereço não cadastrado.</div>
-            {% endif %}
-        </div>
-
-        <div class="section">
-            <h3><div class="icon-box"><i class='bx bx-file'></i></div> Documentação Necessária</h3>
-            <div class="documents-grid">
-                {% if documentos %}
-                    {% for doc in documentos %}
-                    <div class="doc-item" id="doc-{{ doc.id }}">
-                        {% if doc.caminho_arquivo.startswith('http') %}
-                            <a href="{{ doc.caminho_arquivo }}" target="_blank">
-                                <div class="doc-preview" style="display: flex; align-items: center; justify-content: center; background: #eee; font-size: 2em;">☁️</div>
-                            </a>
-                        {% elif doc.caminho_arquivo.endswith('.pdf') %}
-                            <a href="{{ url_for('static', filename=doc.caminho_arquivo) }}" target="_blank">
-                                <div class="doc-preview" style="display: flex; align-items: center; justify-content: center; background: #fee2e2; font-size: 2em;">📄</div>
-                            </a>
-                        {% else %}
-                            <img src="{{ url_for('static', filename=doc.caminho_arquivo) }}" class="doc-preview" onclick="window.open(this.src)">
-                        {% endif %}
-
-                        <div class="doc-info">
-                            <span class="doc-name">{{ doc.nome_documento }}</span>
-                            <span class="doc-status-badge status-{{ doc.status }}" id="badge-{{ doc.id }}">
-                                {% if doc.status == 'analise' %}Em Análise
-                                {% elif doc.status == 'aprovado' %}Aprovado (Drive)
-                                {% elif doc.status == 'desaprovado' %}Recusado
-                                {% elif doc.status == 'pendencia' %}Pendente
-                                {% endif %}
-                            </span>
-                            
-                            {% if current_user.nivel == 2 %}
-                            <div class="status-actions">
-                                <button class="btn-status btn-approve" onclick="updateDocStatus({{ doc.id }}, 'aprovado')">Aprovar</button>
-                                <button class="btn-status btn-reject" onclick="updateDocStatus({{ doc.id }}, 'desaprovado')">Recusar</button>
-                                <button class="btn-status btn-pending" onclick="updateDocStatus({{ doc.id }}, 'pendencia')">Pendente</button>
-                                <button class="btn-status btn-reset" onclick="updateDocStatus({{ doc.id }}, 'analise')">Reiniciar</button>
-                            </div>
-                            {% endif %}
+        <!-- Documentos -->
+        <div class="info-section">
+            <h3><i class='bx bx-file'></i> Documentos Enviados</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                {% for doc in documentos %}
+                <div class="doc-card">
+                    <div class="doc-icon"><i class='bx bx-file-blank'></i></div>
+                    <div style="flex: 1;">
+                        <div style="font-size: 13px; font-weight: 700; color: #0f172a;">{{ doc.nome_documento }}</div>
+                        <div style="font-size: 11px; color: #64748b;">Status: {{ doc.status }}</div>
+                        <div class="status-actions no-print">
+                            <button class="btn-status approve" onclick="updateDocStatus({{ doc.id }}, 'aprovado')">Aprovar</button>
+                            <button class="btn-status reject" onclick="updateDocStatus({{ doc.id }}, 'desaprovado')">Recusar</button>
+                            <a href="{{ url_for('static', filename=doc.caminho_arquivo) if not doc.caminho_arquivo.startswith('http') else doc.caminho_arquivo }}" target="_blank" class="btn-status" style="text-decoration: none;">Ver</a>
                         </div>
                     </div>
-                    {% endfor %}
-                {% else %}
-                    <div class="info-value" style="color: #999; border: none;">Nenhum documento enviado.</div>
-                {% endif %}
+                </div>
+                {% endfor %}
             </div>
         </div>
 
-        <div class="section">
-            <h3><i class="icon">💬</i> Parecer / Retorno ao Inscrito</h3>
-            <form id="formFinalizar" action="{{ url_for('admin.finalizar_ficha', id=aluno.id) }}" method="POST">
-                <div class="form-group">
-                    <div class="info-label">Mensagem para o inscrito (Diga se está tudo ok ou o que falta)</div>
-                    <textarea name="texto_retorno" id="texto_retorno" rows="4" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc; font-family: inherit; margin-top: 5px; margin-bottom: 15px;" placeholder="Ex: Inscrição confirmada!">{{ aluno.texto_retorno or '' }}</textarea>
+        <!-- Parecer -->
+        <div class="info-section status-panel">
+            <h3><i class='bx bx-message-dots'></i> Parecer Final</h3>
+            <form action="{{ url_for('admin.finalizar_ficha', id=aluno.id) }}" method="POST">
+                <textarea name="texto_retorno" rows="4" class="form-input" style="margin-bottom: 20px;" placeholder="Mensagem para o responsável...">{{ aluno.texto_retorno or '' }}</textarea>
+                <div style="display: flex; gap: 15px;">
+                    <button type="submit" name="acao" value="aprovar" class="btn-logout" style="flex: 1; background: #16a34a; color: white; border: none;">Aprovar Cadastro</button>
+                    <button type="submit" name="acao" value="pendencia" class="btn-logout" style="flex: 1; background: #f59e0b; color: white; border: none;">Notificar Pendência</button>
+                    <button type="button" class="btn-logout" style="flex: 1;" onclick="window.print()">Imprimir</button>
                 </div>
-                
-                <div class="buttons buttons-print" style="margin-top: 0; padding-top: 0;">
-                    <button type="button" onclick="validarEConfirmar()" class="btn btn-submit" style="background: #22c55e; border-color: #16a34a; flex: 1;">✅ Cadastro OK</button>
-                    <button type="submit" name="acao" value="pendencia" class="btn btn-cancel" style="background: #f59e0b; color: white; border-color: #d97706; flex: 1;">⚠️ Notificar Pendência</button>
-                </div>
-                <input type="hidden" name="acao" id="acao_hidden" value="">
             </form>
         </div>
-
-        <div class="buttons buttons-print" style="margin-top: 20px;">
-            <button type="button" class="btn btn-cancel" onclick="window.print()">Imprimir Ficha</button>
-            <a href="/editar_aluno/{{ aluno.id }}" class="btn btn-submit" style="text-decoration: none; text-align: center; background: #64748b; border-color: #475569;">Editar Dados Manuais</a>
-        </div>
     </div>
 </div>
+{% endblock %}
 
-<!-- Modal de Confirmação de Aprovação -->
-<div id="modalConfirmacao" class="modal-overlay" style="display: none;">
-    <div class="modal-content-premium">
-        <div class="modal-header-premium">
-            <i class='bx bx-check-shield' style="font-size: 2.5em; color: #22c55e;"></i>
-            <h2>Confirmar Aprovação</h2>
-        </div>
-        <div class="modal-body-premium">
-            <p>Você tem certeza que deseja aprovar o cadastro de <strong>{{ aluno.nome }}</strong>?</p>
-            
-            <div id="alertaPendencias" class="alerta-box" style="display: none;">
-                <div class="alerta-header">
-                    <i class='bx bx-error-circle'></i>
-                    <span>Itens Pendentes Detectados</span>
-                </div>
-                <ul id="listaPendencias"></ul>
-            </div>
-            
-            <p style="font-size: 0.85em; color: #64748b; margin-top: 15px;">Ao confirmar, o status do aluno será alterado para <strong>Aprovado</strong> e ele será alocado em uma turma.</p>
-        </div>
-        <div class="modal-footer-premium">
-            <button class="btn-modal-cancel" onclick="fecharModal()">Cancelar</button>
-            <button class="btn-modal-confirm" onclick="submeterAprovacao()">Sim, Aprovar Cadastro</button>
-        </div>
-    </div>
-</div>
-
-<style>
-    /* Estilos Modal Premium */
-    .modal-overlay {
-        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-        background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px);
-        display: flex; align-items: center; justify-content: center; z-index: 9999;
-    }
-    .modal-content-premium {
-        background: white; width: 90%; max-width: 500px; border-radius: 20px;
-        box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
-        overflow: hidden; animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    @keyframes modalPop {
-        from { transform: scale(0.9); opacity: 0; }
-        to { transform: scale(1); opacity: 1; }
-    }
-    .modal-header-premium { padding: 30px 30px 10px; text-align: center; }
-    .modal-header-premium h2 { margin: 10px 0 0; color: #0f172a; font-size: 1.5em; }
-    .modal-body-premium { padding: 20px 30px; color: #334155; line-height: 1.5; }
-    .alerta-box {
-        background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 12px;
-        padding: 15px; margin-top: 15px;
-    }
-    .alerta-header { display: flex; align-items: center; gap: 8px; color: #92400e; font-weight: 700; font-size: 0.9em; margin-bottom: 8px; }
-    .alerta-box ul { margin: 0; padding-left: 20px; color: #92400e; font-size: 0.85em; }
-    .modal-footer-premium { padding: 20px 30px 30px; display: flex; gap: 12px; }
-    .btn-modal-cancel { flex: 1; padding: 12px; border: 1.5px solid #e2e8f0; background: white; border-radius: 10px; color: #64748b; font-weight: 600; cursor: pointer; transition: all 0.2s; }
-    .btn-modal-cancel:hover { background: #f8fafc; color: #0f172a; }
-    .btn-modal-confirm { flex: 1.5; padding: 12px; border: none; background: #22c55e; border-radius: 10px; color: white; font-weight: 700; cursor: pointer; transition: all 0.2s; }
-    .btn-modal-confirm:hover { background: #16a34a; transform: translateY(-1px); }
-</style>
-
+{% block extra_js %}
 <script>
 function updateDocStatus(docId, newStatus) {
-    // Atualiza status do documento via fetch
     fetch("{{ url_for('admin.atualizar_documento_status', id=0) }}".replace('/0', '/' + docId), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            const badge = document.getElementById(`badge-${docId}`);
-            badge.className = `doc-status-badge status-${newStatus}`;
-            const labels = { 'analise': 'Em Análise', 'aprovado': 'Aprovado (Drive)', 'desaprovado': 'Recusado', 'pendencia': 'Pendente' };
-            badge.innerText = labels[newStatus];
-            if (newStatus === 'aprovado') location.reload();
-        } else { alert('Erro ao atualizar status: ' + data.message); }
-    });
-}
-
-function validarEConfirmar() {
-    const documentos = [];
-    const badges = document.querySelectorAll('.doc-status-badge');
-    const pendencias = [];
-
-    // Tipos de documentos que o curso exige (simplificado)
-    const docsEnviados = Array.from(document.querySelectorAll('.doc-item')).map(d => {
-        const name = d.querySelector('.doc-name').innerText;
-        const status = d.querySelector('.doc-status-badge').className;
-        return { name, status };
-    });
-
-    docsEnviados.forEach(doc => {
-        if (!doc.status.includes('status-aprovado')) {
-            pendencias.push(`${doc.name} (${doc.status.includes('status-desaprovado') ? 'Recusado' : 'Pendente'})`);
-        }
-    });
-
-    // Verifica se faltam documentos básicos (ex: Certidão) - Baseado no curso
-    const curso = "{{ aluno.curso }}";
-    const nomeDocs = docsEnviados.map(d => d.name.toLowerCase());
-    
-    if (!nomeDocs.some(n => n.includes('certidão'))) pendencias.push('Certidão de Nascimento (Não enviado)');
-    if (curso === 'Crisma' && !nomeDocs.some(n => n.includes('batismo'))) pendencias.push('Lembrança do Batismo (Não enviado)');
-
-    const alerta = document.getElementById('alertaPendencias');
-    const lista = document.getElementById('listaPendencias');
-    
-    if (pendencias.length > 0) {
-        lista.innerHTML = pendencias.map(p => `<li>${p}</li>`).join('');
-        alerta.style.display = 'block';
-    } else {
-        alerta.style.display = 'none';
-    }
-
-    document.getElementById('modalConfirmacao').style.display = 'flex';
-}
-
-function fecharModal() {
-    document.getElementById('modalConfirmacao').style.display = 'none';
-}
-
-function submeterAprovacao() {
-    document.getElementById('acao_hidden').value = 'aprovar';
-    document.getElementById('formFinalizar').submit();
+    }).then(r => r.json()).then(data => data.success ? location.reload() : alert('Erro'));
 }
 </script>
-
-</body>
-</html>
+{% endblock %}

@@ -17,9 +17,21 @@ def principalPage():
     if current_user.nivel == 3:
         return redirect(url_for('user.dashboard_professor'))
         
-    # Verifica se o usuário tem algum inscrito aprovado para liberar o chat
-    tem_aprovado = Catequisando.query.filter_by(id_usuario=current_user.id, status='Aprovado').first() is not None
-    return render_template('pages/dashboard.html', tem_chat_liberado=tem_aprovado)
+    alunos = Catequisando.query.filter_by(id_usuario=current_user.id).all()
+    tem_aprovado = any(a.status == 'Aprovado' or calcular_status_inscricao(a)[0] == 'Aprovado' for a in alunos)
+    
+    total_inscricoes = len(alunos)
+    total_aprovadas = sum(1 for a in alunos if a.status == 'Aprovado' or calcular_status_inscricao(a)[0] == 'Aprovado')
+    
+    avisos = Comunicado.query.order_by(Comunicado.data_publicacao.desc()).limit(3).all()
+    compromissos = Cronograma.query.order_by(Cronograma.data_publicacao.desc()).limit(3).all()
+    
+    return render_template('pages/dashboard.html', 
+                           tem_chat_liberado=tem_aprovado,
+                           total_inscricoes=total_inscricoes,
+                           total_aprovadas=total_aprovadas,
+                           avisos=avisos,
+                           compromissos=compromissos)
 
 @user_bp.route('/selecionar_Catequese')
 @login_required_nivel(1)
@@ -196,7 +208,12 @@ def dashboard_professor():
     qtd_e = Catequisando.query.filter_by(curso="Eucaristia").count()
     qtd_c = Catequisando.query.filter_by(curso="Crisma").count()
     comunicados = Comunicado.query.order_by(Comunicado.data_publicacao.desc()).limit(5).all()
-    return render_template('pages/dashboard_professor.html', qtd_eucaristia=qtd_e, qtd_crismandos=qtd_c, comunicados=comunicados)
+    compromissos = Cronograma.query.order_by(Cronograma.data_publicacao.desc()).limit(5).all()
+    return render_template('pages/dashboard_professor.html', 
+                           qtd_eucaristia=qtd_e, 
+                           qtd_crismandos=qtd_c, 
+                           comunicados=comunicados,
+                           compromissos=compromissos)
 
 @user_bp.route('/professor/cronograma')
 @login_required_nivel(3)

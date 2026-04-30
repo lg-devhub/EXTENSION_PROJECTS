@@ -1,103 +1,73 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <title>Comunicação - Paróquia Sagrada Família</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_dashboard.css') }}">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-</head>
-<body>
+{% extends "base_professor.html" %}
 
-<header class="header">
-    <div class="header-left">
-        <a href="{{ url_for('user.dashboard_professor') }}" class="voltar-btn">
-            <i class='bx bx-arrow-back'></i>
-        </a>
-        <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
-        <div class="title-box">
-            <h1>Paróquia Sagrada Família</h1>
-            <p>Chat / Comunicação</p>
-        </div>
-    </div>
+{% block title %}Comunicação - Paróquia Sagrada Família{% endblock %}
 
-    <div class="header-right">
-        <div class="user-profile">
-            <div class="user-info">
-                <span class="role">Professor</span>
-                <span class="username">{{ current_user.nome }}</span>
+{% block extra_css %}
+<style>
+    /* Ajustes para o novo layout */
+    .section-title h2 { font-size: 24px !important; color: #0f172a !important; margin-bottom: 4px !important; }
+    .card { border-radius: 16px; border: 1px solid #f1f5f9; box-shadow: 0 4px 15px rgba(0,0,0,0.02); background: #fff; margin-bottom: 20px; }
+</style>
+{% endblock %}
+
+{% block welcome_header %}
+<h1>Chat / Comunicação</h1>
+<p>Inicie ou continue uma conversa com os responsáveis pelos seus alunos.</p>
+{% endblock %}
+
+{% block content %}
+<div class="section-title">
+    <p>Gerencie as conversas com os responsáveis de forma organizada.</p>
+</div>
+
+<div style="margin-top: 30px; display: flex; flex-direction: column; gap: 20px;">
+    {% for user_group in alunos|groupby('id_usuario') %}
+    {% set usuario = user_group.list[0].usuario_criador %}
+    <div class="card" style="padding: 0; overflow: hidden; border: 1.5px solid #f1f5f9;">
+        <!-- Cabeçalho do Usuário (Responsável) -->
+        <div style="padding: 20px; background: #f8fafc; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleUserStudents({{ user_group.grouper }})">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <div style="width: 45px; height: 45px; border-radius: 10px; background: #3b82f6; color: white; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700;">
+                    {{ usuario.nome[0]|upper }}
+                </div>
+                <div>
+                    <h3 style="font-size: 16px; margin: 0; color: #0f172a; font-weight: 700;">Usuário: {{ usuario.nome }}</h3>
+                    <p style="font-size: 12px; color: #64748b; margin: 2px 0 0 0;">{{ user_group.list|length }} inscrito(s)/catequista(s) relacionado(s)</p>
+                </div>
             </div>
-            <div class="avatar-wrapper">
-                <div class="avatar">{{ current_user.nome[0]|upper }}</div>
-                <div class="status-dot"></div>
-            </div>
+            <i class='bx bx-chevron-down' id="icon-user-{{ user_group.grouper }}" style="font-size: 24px; color: #3b82f6; transition: 0.3s;"></i>
         </div>
-        <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="Sair">
-            <i class='bx bx-log-out'></i> Sair
-        </a>
-    </div>
-</header>
 
-<main class="main-content">
-    <div class="section-title">
-        <h2>Chats Ativos</h2>
-        <p>Inicie ou continue uma conversa com os responsáveis pelos seus alunos.</p>
-    </div>
-
-    <div style="margin-top: 30px; display: flex; flex-direction: column; gap: 20px;">
-        {% for user_group in alunos|groupby('id_usuario') %}
-        {% set usuario = user_group.list[0].usuario_criador %}
-        <div class="card" style="padding: 0; overflow: hidden; border: 1.5px solid var(--slate-200);">
-            <!-- Cabeçalho do Usuário (Responsável) -->
-            <div style="padding: 20px; background: #f8fafc; border-bottom: 1px solid var(--slate-200); display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleUserStudents({{ user_group.grouper }})">
-                <div style="display: flex; align-items: center; gap: 15px;">
-                    <div style="width: 45px; height: 45px; border-radius: 10px; background: var(--blue); color: white; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700;">
-                        {{ usuario.nome[0]|upper }}
+        <!-- Lista de Catequistas deste Usuário -->
+        <div id="user-students-{{ user_group.grouper }}" style="display: none; padding: 10px 20px 20px 20px; animation: slideDown 0.3s ease-out;">
+            {% for aluno in user_group.list %}
+            <div style="padding: 15px 0; border-bottom: {% if not loop.last %}1px solid #f1f5f9{% else %}none{% endif %}; display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div style="width: 32px; height: 32px; border-radius: 50%; background: #eff6ff; color: #3b82f6; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700;">
+                        {{ aluno.nome[0]|upper }}
                     </div>
                     <div>
-                        <h3 style="font-size: 16px; margin: 0; color: var(--slate-900);">Usuário: {{ usuario.nome }}</h3>
-                        <p style="font-size: 12px; color: var(--text-secondary); margin: 2px 0 0 0;">{{ user_group.list|length }} inscrito(s)/catequista(s) relacionado(s)</p>
+                        <span style="display: block; font-weight: 600; font-size: 14px; color: #334155;">Inscrito: {{ aluno.nome }}</span>
+                        <small style="color: #64748b; font-size: 11px;">Turma: {{ aluno.turma.nome }}</small>
                     </div>
                 </div>
-                <i class='bx bx-chevron-down' id="icon-user-{{ user_group.grouper }}" style="font-size: 24px; color: var(--blue); transition: 0.3s;"></i>
+                <a href="{{ url_for('chat.abrir_chat', id_catequisando=aluno.id) }}" class="btn-primary" style="background: #3b82f6; color: white; padding: 7px 15px; border-radius: 8px; text-decoration: none; font-size: 12px; display: flex; align-items: center; gap: 5px; font-weight: 600;">
+                    <i class='bx bx-message-square-detail'></i> Abrir Chat
+                </a>
             </div>
-
-            <!-- Lista de Catequistas deste Usuário -->
-            <div id="user-students-{{ user_group.grouper }}" style="display: none; padding: 10px 20px 20px 20px; animation: slideDown 0.3s ease-out;">
-                {% for aluno in user_group.list %}
-                <div style="padding: 15px 0; border-bottom: {% if not loop.last %}1px solid var(--slate-100){% else %}none{% endif %}; display: flex; justify-content: space-between; align-items: center;">
-                    <div style="display: flex; align-items: center; gap: 12px;">
-                        <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--blue-light); color: var(--blue); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700;">
-                            {{ aluno.nome[0]|upper }}
-                        </div>
-                        <div>
-                            <span style="display: block; font-weight: 600; font-size: 14px;">Inscrito/Catequista: {{ aluno.nome }}</span>
-                            <small style="color: var(--text-secondary); font-size: 11px;">Turma: {{ aluno.turma.nome }}</small>
-                        </div>
-                    </div>
-                    <a href="{{ url_for('chat.abrir_chat', id_catequisando=aluno.id) }}" class="btn-primary" style="padding: 7px 15px; border-radius: 8px; text-decoration: none; font-size: 12px; display: flex; align-items: center; gap: 5px;">
-                        <i class='bx bx-message-square-detail'></i> Abrir Chat
-                    </a>
-                </div>
-                {% endfor %}
-            </div>
+            {% endfor %}
         </div>
-        {% else %}
-        <div class="card" style="padding: 40px; text-align: center; color: var(--text-secondary);">
-            <i class='bx bx-message-square-x' style="font-size: 3em; margin-bottom: 10px; display: block;"></i>
-            <p>Nenhum aluno aprovado vinculado às suas turmas ainda.</p>
-        </div>
-        {% endfor %}
     </div>
-</main>
+    {% else %}
+    <div class="card" style="padding: 40px; text-align: center; color: #64748b;">
+        <i class='bx bx-message-square-x' style="font-size: 3em; margin-bottom: 10px; display: block;"></i>
+        <p>Nenhum aluno aprovado vinculado às suas turmas ainda.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
 
-<style>
-    @keyframes slideDown {
-        from { opacity: 0; transform: translateY(-10px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-</style>
-
+{% block extra_js %}
 <script>
     function toggleUserStudents(userId) {
         const area = document.getElementById('user-students-' + userId);
@@ -111,6 +81,4 @@
         }
     }
 </script>
-
-</body>
-</html>
+{% endblock %}

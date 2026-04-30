@@ -1,99 +1,96 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-<meta charset="UTF-8">
-<title>Painel do Professor - Paróquia Sagrada Família</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<style>
-  .btn i { margin-right: 8px; }
-  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
-  .stat-card { background: #f8fafc; padding: 20px; border-radius: 10px; text-align: center; border: 1px solid #e2e8f0; }
-  .stat-card h3 { color: #64748b; font-size: 0.9em; margin-bottom: 10px; text-transform: uppercase; }
-  .stat-card .value { font-size: 2em; font-weight: bold; color: #2563eb; }
-</style>
-</head>
+{% extends "base_professor.html" %}
 
-<body>
+{% block title %}Painel do Professor - Paróquia Sagrada Família{% endblock %}
 
-<!-- HEADER -->
-<header class="header">
-  <div class="header-left">
-    <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
-    <div class="title-box">
-      <h1>Paróquia Sagrada Família</h1>
-      <p>Painel do Professor</p>
-    </div>
-  </div>
+{% block welcome_header %}
+<h1>Olá, {{ current_user.nome.split()[0] }}!</h1>
+<p>Seja bem-vindo ao portal do professor. Acompanhe suas turmas e avisos.</p>
+{% endblock %}
 
-  <div class="header-right">
-    <div class="user-profile">
-      <div class="user-info">
-        <span class="role">Professor</span>
-        <span class="username">{{ current_user.nome }}</span>
-      </div>
-      <div class="avatar-wrapper">
-        <div class="avatar">
-          {{ current_user.nome[0]|upper }}
+{% block content %}
+<!-- Stats Row -->
+<div class="stats-row">
+    <div class="stat-card blue-border">
+        <div class="stat-content">
+            <span class="stat-title">EUCARISTIA</span>
+            <span class="stat-value">{{ qtd_eucaristia }}</span>
+            <span class="stat-desc">Alunos inscritos na paróquia</span>
         </div>
-        <div class="status-dot"></div>
-      </div>
-    </div>
-    <!-- Botão de Sair -->
-    <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="Sair">
-      <i class='bx bx-log-out'></i> Sair
-    </a>
-  </div>
-</header>
-
-<div class="wrapper">
-  <div class="grid">
-    <!-- MENU -->
-    <div class="menu">
-      <h2>Menu Professor</h2>
-      
-      <!-- Navegação principal do professor -->
-      <a href="{{ url_for('user.minhas_turmas') }}" style="text-decoration: none;"><button class="btn blue"><i class="fa-solid fa-users"></i> Minhas Turmas</button></a>
-      <a href="{{ url_for('chat.professor_comunicacao') }}" style="text-decoration: none;"><button class="btn green"><i class="fa-solid fa-comments"></i> Chat / Comunicação</button></a>
-      <a href="{{ url_for('user.cronograma_professor') }}" style="text-decoration: none;"><button class="btn purple"><i class="fa-regular fa-calendar-days"></i> Cronograma</button></a>
-      <a href="https://www.bibliaonline.com.br/" target="_blank" style="text-decoration: none;"><button class="btn blue" style="background: #64748b;"><i class="fa-solid fa-book-bible"></i> Bíblia Online</button></a>
+        <div class="stat-icon"><i class='bx bxs-group'></i></div>
     </div>
 
-    <!-- CONTEÚDO -->
-    <div class="content">
-      <div class="card">
-        <h2>Visão Geral das Turmas</h2>
-        <div class="stats-grid">
-          <div class="stat-card">
-            <h3>Eucaristia (Inscritos)</h3>
-            <div class="value">{{ qtd_eucaristia }}</div>
-          </div>
-          <div class="stat-card">
-            <h3>Crisma (Inscritos)</h3>
-            <div class="value">{{ qtd_crismandos }}</div>
-          </div>
+    <div class="stat-card green-border">
+        <div class="stat-content">
+            <span class="stat-title">CRISMA</span>
+            <span class="stat-value">{{ qtd_crismandos }}</span>
+            <span class="stat-desc">Alunos inscritos na paróquia</span>
         </div>
-      </div>
-
-      <div class="card">
-        <h2>Avisos</h2>
-
-        {% if comunicados %}
-          {% for aviso in comunicados %}
-          <div class="aviso {{ 'blue-aviso' if aviso.tipo == 'aviso' else 'purple-aviso' }}" style="margin-bottom: 14px;">
-            <h3>{{ aviso.titulo }}</h3>
-            <p>{{ aviso.conteudo }}</p>
-            <small>Publicado em {{ aviso.data_publicacao.strftime('%d/%m/%Y às %H:%M') if aviso.data_publicacao else '—' }}</small>
-          </div>
-          {% endfor %}
-        {% else %}
-          <p style="text-align: center; color: #94a3b8; padding: 30px 0;">Nenhum aviso publicado ainda.</p>
-        {% endif %}
-      </div>
+        <div class="stat-icon"><i class='bx bxs-sun'></i></div>
     </div>
-  </div>
 </div>
 
-</body>
-</html>
+<!-- Content Grid -->
+<div class="content-grid">
+    
+    <!-- Mural de Avisos -->
+    <div class="panel">
+        <div class="panel-header">
+            <div class="panel-icon blue"><i class='bx bxs-bell'></i></div>
+            <h2>Mural de Avisos</h2>
+        </div>
+        <p style="font-size: 13px; color: #64748b; margin-bottom: 20px; margin-top: -10px;">Avisos gerais e comunicados da paróquia.</p>
+
+        <div class="panel-list">
+            {% for aviso in comunicados %}
+            <div class="list-item">
+                <div class="item-info">
+                    <div class="item-icon {{ 'yellow' if aviso.tipo == 'aviso' else 'purple' }}">
+                        <i class="bx {{ 'bx-megaphone' if aviso.tipo == 'aviso' else 'bx-calendar-event' }}"></i>
+                    </div>
+                    <div class="item-text">
+                        <h3>{{ aviso.titulo }}</h3>
+                        <p>{{ aviso.conteudo[:80] ~ '...' if aviso.conteudo|length > 80 else aviso.conteudo }}</p>
+                    </div>
+                </div>
+                <div class="item-meta">
+                    <span class="item-date">{{ aviso.data_publicacao.strftime('%d/%m/%Y • %H:%M') if aviso.data_publicacao else '' }}</span>
+                    <span class="badge {{ 'warning' if aviso.tipo == 'aviso' else 'info' }}">{{ 'Importante' if aviso.tipo == 'aviso' else 'Evento' }}</span>
+                </div>
+            </div>
+            {% else %}
+            <p style="text-align: center; color: #94a3b8; font-size: 13px; padding: 20px;">Nenhum aviso publicado.</p>
+            {% endfor %}
+        </div>
+        
+    </div>
+
+    <!-- Compromissos -->
+    <div class="panel">
+        <div class="panel-header">
+            <div class="panel-icon purple"><i class='bx bx-calendar'></i></div>
+            <h2>Próximos compromissos</h2>
+        </div>
+
+        <div class="agenda-list">
+            {% for comp in compromissos %}
+            <div class="agenda-item">
+                <div class="agenda-date">
+                    <span class="day">{{ comp.data_publicacao.strftime('%d') if comp.data_publicacao else '--' }}</span>
+                    <span class="month">{{ comp.data_publicacao.strftime('%b') if comp.data_publicacao else '--' }}</span>
+                    <div class="agenda-dot purple"></div>
+                </div>
+                <div class="agenda-content">
+                    <h3>{{ comp.titulo }}</h3>
+                    <p>{{ comp.curso }}</p>
+                </div>
+            </div>
+            {% else %}
+            <p style="text-align: center; color: #94a3b8; font-size: 13px; padding: 20px;">Nenhum compromisso marcado.</p>
+            {% endfor %}
+        </div>
+
+        <a href="{{ url_for('user.cronograma_professor') }}" class="see-all">Ver cronograma completo ></a>
+    </div>
+
+</div>
+{% endblock %}

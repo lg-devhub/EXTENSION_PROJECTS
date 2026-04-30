@@ -1,55 +1,24 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Verificar Situação - Paróquia Sagrada Família</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+{% extends "base_user.html" %}
+
+{% block title %}Verificar Situação - Paróquia Sagrada Família{% endblock %}
+
+{% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/verificar_situacao.css') }}">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+<style>
+    /* Ajustes específicos */
+    .header-section { margin-bottom: 20px; }
+</style>
+{% endblock %}
 
-</head>
-<body>
+{% block welcome_header %}
+<h1>Situação dos Cadastros</h1>
+<p>Consulte o status dos cadastros realizados por você.</p>
+{% endblock %}
 
-<header class="header">
-    <div class="header-left">
-        <a href="{{ url_for('user.principalPage') }}" class="voltar-btn">
-            <i class='bx bx-arrow-back'></i>
-        </a>
-        <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
-        <div class="title-box">
-            <h1>Paróquia Sagrada Família</h1>
-            <p>Situação dos Cadastros</p>
-        </div>
-    </div>
-    <div class="header-right">
-        <div class="user-profile">
-            <div class="user-info">
-                <span class="role">{{ 'Administrador' if current_user.nivel == 2 else 'Catequisando' }}</span>
-                <span class="username">{{ current_user.nome }}</span>
-            </div>
-            <div class="avatar-wrapper">
-                <div class="avatar">
-                    {{ current_user.nome[0]|upper }}
-                </div>
-                <div class="status-dot"></div>
-            </div>
-        </div>
-        <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="Sair">
-            <i class='bx bx-log-out'></i> Sair
-        </a>
-    </div>
-</header>
-
+{% block content %}
 <div class="container">
-    
-    <div class="header-section">
-        <h2>Verificar Situação</h2>
-        <p>Consulte o status dos cadastros realizados</p>
-    </div>
-
-    <div class="card">
+    <div class="card" style="margin-bottom: 24px;">
         <div class="filters-grid">
             <div class="filter-group">
                 <label>Buscar por nome</label>
@@ -78,38 +47,7 @@
         </div>
     </div>
 
-    <script>
-    function filtrar() {
-        const nameVal = document.getElementById('nameFilter').value.toLowerCase();
-        const courseVal = document.getElementById('courseFilter').value;
-        const statusVal = document.getElementById('statusFilter').value;
-        
-        const cards = document.querySelectorAll('.student-card');
-        let count = 0;
-
-        cards.forEach(card => {
-            const name = card.querySelector('.student-name').textContent.toLowerCase();
-            const course = card.querySelector('.student-course').textContent;
-            const status = card.querySelector('.status-badge').textContent.trim();
-
-            const matchName = name.includes(nameVal);
-            const matchCourse = courseVal === 'Todos' || course === courseVal;
-            const matchStatus = statusVal === 'Todos' || status.includes(statusVal);
-
-            if (matchName && matchCourse && matchStatus) {
-                card.style.display = 'flex';
-                count++;
-            } else {
-                card.style.display = 'none';
-            }
-        });
-
-        const footer = document.querySelector('.footer-info');
-        if (footer) footer.textContent = `Exibindo ${count} inscrito(s)`;
-    }
-    </script>
-
-    <div class="card">
+    <div class="card" style="margin-bottom: 24px;">
         <div class="legend-title">Legenda de Status:</div>
         <div class="legend-items">
             <div class="legend-item"><div class="dot dot-green"></div> <span>Aprovado — Inscrição confirmada pelo coordenador</span></div>
@@ -118,88 +56,112 @@
         </div>
     </div>
 
-    {% for aluno in alunos %}
-    <div class="card student-card">
-        <div class="student-info">
-            <div class="student-avatar">
-                <img src="https://ui-avatars.com/api/?name={{ aluno.nome|urlencode }}&background=eef2f7&color=2563eb" alt="{{ aluno.nome }}">
+    <div id="students-container">
+        {% for aluno in alunos %}
+        <div class="card student-card" style="margin-bottom: 16px;">
+            <div class="student-info">
+                <div class="student-avatar">
+                    <img src="https://ui-avatars.com/api/?name={{ aluno.nome|urlencode }}&background=eef2f7&color=2563eb" alt="{{ aluno.nome }}">
+                </div>
+                <div class="student-details">
+                    <div class="student-name">{{ aluno.nome }}</div>
+                    <div class="student-course">{{ aluno.curso }}</div>
+                    <div class="student-date"><i class="fa-regular fa-calendar"></i> Cadastrado em: {{ aluno.data_cadastro.strftime('%d/%m/%Y') if aluno.data_cadastro else 'N/A' }}</div>
+                </div>
             </div>
-            <div class="student-details">
-                <div class="student-name">{{ aluno.nome }}</div>
-                <div class="student-course">{{ aluno.curso }}</div>
-                <div class="student-date"><i class="fa-regular fa-calendar"></i> Cadastrado em: {{ aluno.data_cadastro.strftime('%d/%m/%Y') if aluno.data_cadastro else 'N/A' }}</div>
-            </div>
-        </div>
-        <div class="student-actions">
-            {% set badge_class = 'yellow' %}
-            {% set dot_color = 'dot-yellow' %}
-            {% set badge_name = aluno.status %}
-            
-            {% if aluno.status == 'Aprovado' %}
-                {% set badge_class = 'green' %}
-                {% set dot_color = 'dot-green' %}
-            {% elif aluno.status == 'Pendente' %}
-                {% set badge_class = 'blue' %}
-                {% set dot_color = 'dot-blue' %}
-            {% elif aluno.status == 'Divergência na documentação' %}
-                {% set badge_class = 'red' %}
-                {% set dot_color = 'dot-red' %}
-            {% endif %}
-            
-            <div class="status-badge {{ badge_class }}">
-                <div class="dot {{ dot_color }}"></div> {{ badge_name }}
-            </div>
-            
-            {% if current_user.nivel == 2 %}
-                <a href="{{ url_for('admin.visualizar_ficha', id=aluno.id) }}" class="btn-primary">
-                    <i class='bx bx-search-alt'></i> Ver Ficha
-                </a>
-            {% else %}
+            <div class="student-actions">
+                {% set badge_class = 'yellow' %}
+                {% set dot_color = 'dot-yellow' %}
+                {% set badge_name = aluno.status %}
+                
+                {% if aluno.status == 'Aprovado' %}
+                    {% set badge_class = 'green' %}
+                    {% set dot_color = 'dot-green' %}
+                {% elif aluno.status == 'Pendente' %}
+                    {% set badge_class = 'blue' %}
+                    {% set dot_color = 'dot-blue' %}
+                {% elif aluno.status == 'Divergência na documentação' %}
+                    {% set badge_class = 'red' %}
+                    {% set dot_color = 'dot-red' %}
+                {% endif %}
+                
+                <div class="status-badge {{ badge_class }}">
+                    <div class="dot {{ dot_color }}"></div> {{ badge_name }}
+                </div>
+                
                 <a href="{{ url_for('user.minha_ficha', id=aluno.id) }}" class="btn-primary">
                     <i class='bx bx-search-alt'></i> Ver Ficha
                 </a>
+            </div>
+            
+            <!-- Detalhes dos Documentos -->
+            {% if aluno.documentos %}
+            <div class="documents-status-list" style="width: 100%; margin-top: 20px; border-top: 1px solid #eee; padding-top: 15px;">
+                <div style="font-size: 0.85em; font-weight: 600; color: #64748b; margin-bottom: 10px; text-transform: uppercase;">Situação dos Documentos:</div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px;">
+                    {% for doc in aluno.documentos %}
+                    <div style="display: flex; align-items: center; gap: 8px; font-size: 0.9em; padding: 5px 10px; background: #f8fafc; border-radius: 6px;">
+                        {% set d_status = doc.status|lower %}
+                        {% if d_status == 'aprovado' %}
+                            <i class="fa-solid fa-circle-check" style="color: #22c55e;"></i>
+                        {% elif d_status == 'analise' %}
+                            <i class="fa-solid fa-circle-notch fa-spin" style="color: #eab308;"></i>
+                        {% elif d_status == 'desaprovado' %}
+                            <i class="fa-solid fa-circle-xmark" style="color: #ef4444;"></i>
+                        {% elif d_status == 'pendencia' %}
+                            <i class="fa-solid fa-circle-exclamation" style="color: #f59e0b;"></i>
+                        {% else %}
+                            <i class="fa-solid fa-circle-notch" style="color: #3b82f6;"></i>
+                        {% endif %}
+                        <span style="color: #334155;">{{ doc.nome_documento }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
             {% endif %}
         </div>
-        
-        <!-- Detalhes dos Documentos -->
-        {% if aluno.documentos %}
-        <div class="documents-status-list" style="width: 100%; margin-top: 20px; border-top: 1px solid #eee; padding-top: 15px;">
-            <div style="font-size: 0.85em; font-weight: 600; color: #64748b; margin-bottom: 10px; text-transform: uppercase;">Situação dos Documentos:</div>
-            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px;">
-                {% for doc in aluno.documentos %}
-                <div style="display: flex; align-items: center; gap: 8px; font-size: 0.9em; padding: 5px 10px; background: #f8fafc; border-radius: 6px;">
-                    {% set d_status = doc.status|lower %}
-                    {% if d_status == 'aprovado' %}
-                        <i class="fa-solid fa-circle-check" style="color: #22c55e;"></i>
-                    {% elif d_status == 'analise' %}
-                        <i class="fa-solid fa-circle-notch fa-spin" style="color: #eab308;"></i>
-                    {% elif d_status == 'desaprovado' %}
-                        <i class="fa-solid fa-circle-xmark" style="color: #ef4444;"></i>
-                    {% elif d_status == 'pendencia' %}
-                        <i class="fa-solid fa-circle-exclamation" style="color: #f59e0b;"></i>
-                    {% else %}
-                        <i class="fa-solid fa-circle-notch" style="color: #3b82f6;"></i>
-                    {% endif %}
-                    <span style="color: #334155;">{{ doc.nome_documento }}</span>
-                </div>
-                {% endfor %}
-            </div>
+        {% else %}
+        <div class="card" style="text-align: center; color: #6b7280; padding: 30px;">
+            <p>Nenhum aluno cadastrado ou encontrado.</p>
         </div>
-        {% endif %}
+        {% endfor %}
     </div>
-    {% else %}
-    <div class="card" style="text-align: center; color: #6b7280; padding: 30px;">
-        <p>Nenhum aluno cadastrado ou encontrado.</p>
-    </div>
-    {% endfor %}
 
-    <div class="footer-info">
+    <div class="footer-info" style="margin-top: 20px; color: #64748b; font-size: 14px;">
         Exibindo {{ alunos|length }} inscrito(s)
     </div>
-
 </div>
+{% endblock %}
 
+{% block extra_js %}
+<script>
+function filtrar() {
+    const nameVal = document.getElementById('nameFilter').value.toLowerCase();
+    const courseVal = document.getElementById('courseFilter').value;
+    const statusVal = document.getElementById('statusFilter').value;
+    
+    const cards = document.querySelectorAll('.student-card');
+    let count = 0;
 
+    cards.forEach(card => {
+        const name = card.querySelector('.student-name').textContent.toLowerCase();
+        const course = card.querySelector('.student-course').textContent;
+        const status = card.querySelector('.status-badge').textContent.trim();
 
-</body>
-</html>
+        const matchName = name.includes(nameVal);
+        const matchCourse = courseVal === 'Todos' || course === courseVal;
+        const matchStatus = statusVal === 'Todos' || status.includes(statusVal);
+
+        if (matchName && matchCourse && matchStatus) {
+            card.style.display = 'block';
+            count++;
+        } else {
+            card.style.display = 'none';
+        }
+    });
+
+    const footer = document.querySelector('.footer-info');
+    if (footer) footer.textContent = `Exibindo ${count} inscrito(s)`;
+}
+</script>
+{% endblock %}

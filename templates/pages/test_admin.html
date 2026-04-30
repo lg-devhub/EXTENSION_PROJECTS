@@ -1,161 +1,117 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel do Administrador - Paróquia Sagrada Família</title>
-    <!-- CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_dashboard.css') }}">
-    <!-- Boxicons para Ícones -->
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-    <script src="{{ url_for('static', filename='js/transitions.js') }}" defer></script>
-</head>
-<body>
+{% extends "base_admin.html" %}
 
-    <header class="header">
-        <div class="header-left">
-            <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
-            <div class="title-box">
-                <h1>Paróquia Sagrada Família</h1>
-                <p>Dashboard Administrador</p>
-            </div>
+{% block title %}Painel do Administrador - Paróquia Sagrada Família{% endblock %}
+
+{% block welcome_header %}
+<h1>Dashboard Administrador</h1>
+<p>Visão geral das inscrições e gerenciamento do sistema.</p>
+{% endblock %}
+
+{% block content %}
+<!-- Stats Row -->
+<div class="stats-row">
+    <div class="stat-card blue-border">
+        <div class="stat-content">
+            <span class="stat-title">TOTAL INSCRITOS</span>
+            <span class="stat-value">{{ qtd_eucaristia + qtd_crismandos }}</span>
+            <span class="stat-desc">{{ qtd_eucaristia }} Eucaristia • {{ qtd_crismandos }} Crisma</span>
+        </div>
+        <div class="stat-icon"><i class='bx bx-group'></i></div>
+    </div>
+
+    <div class="stat-card green-border">
+        <div class="stat-content">
+            <span class="stat-title">APROVADOS</span>
+            <span class="stat-value">{{ qtd_aprovados }}</span>
+            <span class="stat-desc">Inscrições confirmadas</span>
+        </div>
+        <div class="stat-icon"><i class='bx bx-user-check'></i></div>
+    </div>
+
+    <div class="stat-card orange-border" style="border-left: 4px solid #f59e0b;">
+        <div class="stat-content">
+            <span class="stat-title" style="color: #f59e0b;">EM ANÁLISE</span>
+            <span class="stat-value">{{ qtd_analise }}</span>
+            <span class="stat-desc">Aguardando revisão</span>
+        </div>
+        <div class="stat-icon" style="background-color: #fffbeb; color: #f59e0b;"><i class='bx bx-user-voice'></i></div>
+    </div>
+
+    <div class="stat-card red-border" style="border-left: 4px solid #ef4444;">
+        <div class="stat-content">
+            <span class="stat-title" style="color: #ef4444;">PENDÊNCIAS</span>
+            <span class="stat-value">{{ qtd_pendencias }}</span>
+            <span class="stat-desc">Ação necessária</span>
+        </div>
+        <div class="stat-icon" style="background-color: #fef2f2; color: #ef4444;"><i class='bx bx-user-x'></i></div>
+    </div>
+</div>
+
+<!-- Content Grid -->
+<div class="content-grid">
+    
+    <!-- Módulos de Acesso Rápido -->
+    <div class="panel" style="grid-column: 1 / -1;">
+        <div class="panel-header">
+            <div class="panel-icon blue"><i class='bx bxs-grid-alt'></i></div>
+            <h2>Módulos de Gerenciamento</h2>
         </div>
         
-        <div class="header-right">
-            <div class="user-profile">
-                <div class="user-info" style="text-align: right;">
-                    <span class="role">Administrador</span>
-                    <span class="username">{{ current_user.nome }}</span>
-                </div>
-                <div class="avatar-wrapper">
-                    <div class="avatar">
-                        {{ current_user.nome[0]|upper }}
-                    </div>
-                    <div class="status-dot"></div>
-                </div>
-            </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 10px;">
+            <a href="{{ url_for('admin.alunos_catequese') }}" style="text-decoration: none; background: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; transition: 0.3s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.borderColor='#2563eb'" onmouseout="this.style.transform='translateY(0)'; this.style.borderColor='#e2e8f0'">
+                <i class='bx bx-book-heart' style="font-size: 24px; color: #2563eb; margin-bottom: 10px; display: block;"></i>
+                <h4 style="color: #0f172a; margin-bottom: 5px;">Eucaristia</h4>
+                <p style="font-size: 12px; color: #64748b;">Gerenciar inscritos e turmas.</p>
+            </a>
             
-            <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="Sair">
-                <i class='bx bx-log-out'></i> Sair
+            <a href="{{ url_for('admin.crismandos') }}" style="text-decoration: none; background: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; transition: 0.3s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.borderColor='#8b5cf6'" onmouseout="this.style.transform='translateY(0)'; this.style.borderColor='#e2e8f0'">
+                <i class='bx bx-sun' style="font-size: 24px; color: #8b5cf6; margin-bottom: 10px; display: block;"></i>
+                <h4 style="color: #0f172a; margin-bottom: 5px;">Crisma</h4>
+                <p style="font-size: 12px; color: #64748b;">Gerenciar inscritos e turmas.</p>
+            </a>
+
+            <a href="{{ url_for('admin.turmas') }}" style="text-decoration: none; background: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; transition: 0.3s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.borderColor='#10b981'" onmouseout="this.style.transform='translateY(0)'; this.style.borderColor='#e2e8f0'">
+                <i class='bx bxs-group' style="font-size: 24px; color: #10b981; margin-bottom: 10px; display: block;"></i>
+                <h4 style="color: #0f172a; margin-bottom: 5px;">Turmas</h4>
+                <p style="font-size: 12px; color: #64748b;">Alocação e horários.</p>
+            </a>
+
+            <a href="{{ url_for('admin.comunicados') }}" style="text-decoration: none; background: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; transition: 0.3s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.borderColor='#f59e0b'" onmouseout="this.style.transform='translateY(0)'; this.style.borderColor='#e2e8f0'">
+                <i class='bx bxs-megaphone' style="font-size: 24px; color: #f59e0b; margin-bottom: 10px; display: block;"></i>
+                <h4 style="color: #0f172a; margin-bottom: 5px;">Comunicados</h4>
+                <p style="font-size: 12px; color: #64748b;">Avisos no mural.</p>
             </a>
         </div>
-    </header>
+    </div>
 
-    <main class="main-content">
-        <!-- Stats Grid -->
-        <div class="stats-grid">
-            <div class="stat-card blue">
-                <div class="stat-info">
-                    <span class="stat-label">Total Inscritos</span>
-                    <h2 class="stat-value">{{ qtd_eucaristia + qtd_crismandos }}</h2>
-                    <span class="stat-desc">{{ qtd_eucaristia }} Eucaristia • {{ qtd_crismandos }} Crismandos</span>
-                </div>
-                <div class="stat-icon">
-                    <i class='bx bx-group'></i>
-                </div>
-            </div>
-
-            <div class="stat-card green">
-                <div class="stat-info">
-                    <span class="stat-label">Aprovados</span>
-                    <h2 class="stat-value">0</h2>
-                </div>
-                <div class="stat-icon">
-                    <i class='bx bx-user-check'></i>
-                </div>
-            </div>
-
-            <div class="stat-card yellow">
-                <div class="stat-info">
-                    <span class="stat-label">Em Análise</span>
-                    <h2 class="stat-value">1</h2>
-                </div>
-                <div class="stat-icon">
-                    <i class='bx bx-user-voice'></i>
-                </div>
-            </div>
-
-            <div class="stat-card red">
-                <div class="stat-info">
-                    <span class="stat-label">Pendências</span>
-                    <h2 class="stat-value">0</h2>
-                </div>
-                <div class="stat-icon">
-                    <i class='bx bx-user-x'></i>
-                </div>
-            </div>
+    <!-- Cadastros Recentes -->
+    <div class="panel" style="grid-column: 1 / -1;">
+        <div class="panel-header">
+            <div class="panel-icon purple"><i class='bx bx-history'></i></div>
+            <h2>Cadastros Recentes</h2>
         </div>
-
-        <!-- Modules Grid -->
-        <div class="modules-grid">
-            <div class="module-card blue">
-                <div class="module-icon"><i class='bx bx-book-heart'></i></div>
-                <h4>Gerenciar Eucaristia</h4>
-                <p>Gerencie as inscrições e turmas da Eucaristia.</p>
-                <a href="{{ url_for('admin.alunos_catequese') }}" class="module-link">{{ qtd_eucaristia }} inscritos <i class='bx bx-right-arrow-alt'></i></a>
-            </div>
-
-            <div class="module-card purple">
-                <div class="module-icon"><i class='bx bx-sun'></i></div>
-                <h4>Gerenciar Crisma</h4>
-                <p>Gerencie as inscrições e turmas de Crisma.</p>
-                <a href="{{ url_for('admin.crismandos') }}" class="module-link">{{ qtd_crismandos }} inscritos <i class='bx bx-right-arrow-alt'></i></a>
-            </div>
-
-            <div class="module-card orange">
-                <div class="module-icon"><i class='bx bxs-error' style="font-size: 28px;"></i></div>
-                <h4>Mural / Comunicados</h4>
-                <p>Publique avisos importantes para todos os usuários.</p>
-                <a href="{{ url_for('admin.comunicados', tab='aviso') }}" class="module-link">Acessar <i class='bx bx-right-arrow-alt'></i></a>
-            </div>
-
-            <div class="module-card green">
-                <div class="module-icon"><i class='bx bx-calendar'></i></div>
-                <h4>Cronograma</h4>
-                <p>Organize as datas e eventos de cada curso.</p>
-                <a href="{{ url_for('admin.cronograma') }}" class="module-link">Acessar <i class='bx bx-right-arrow-alt'></i></a>
-            </div>
-
-            <div class="module-card indigo">
-                <div class="module-icon"><i class='bx bx-group'></i></div>
-                <h4>Turmas</h4>
-                <p>Crie turmas e gerencie a alocação de inscritos.</p>
-                <a href="{{ url_for('admin.turmas') }}" class="module-link">Gerenciar <i class='bx bx-right-arrow-alt'></i></a>
-            </div>
-
-            <div class="module-card red">
-                <div class="module-icon"><i class='bx bx-cog'></i></div>
-                <h4>Configurações</h4>
-                <p>Configure vagas, prazos e membros da equipe.</p>
-                <a href="{{ url_for('admin.configuracoes') }}" class="module-link">Acessar <i class='bx bx-right-arrow-alt'></i></a>
-            </div>
-        </div>
-
-        <!-- Recent Registrations -->
-        <div class="recent-section">
-            <h3>Cadastros Recentes</h3>
-            
+        
+        <div class="panel-list">
             {% for aluno in recentes %}
             <div class="list-item">
-                <div class="list-item-left">
-                    <div class="list-item-img">
-                        <!-- Gerador de Avatar por iniciais -->
-                        <img src="https://ui-avatars.com/api/?name={{ aluno.nome|urlencode }}&background=EDF2F7&color=4A5568&bold=true" alt="Foto perfil" style="width: 100%; border-radius: 50%;">
+                <div class="item-info">
+                    <div class="item-icon blue">
+                        <img src="https://ui-avatars.com/api/?name={{ aluno.nome|urlencode }}&background=eff6ff&color=2563eb&bold=true" style="width: 100%; border-radius: 50%;">
                     </div>
-                    <div class="list-item-info">
-                        <h4>{{ aluno.nome }}</h4>
-                        <p>{{ 'Crismandos' if aluno.curso == 'Crisma' else aluno.curso }} — Em Análise</p>
+                    <div class="item-text">
+                        <h3>{{ aluno.nome }}</h3>
+                        <p>{{ aluno.curso }} — Enviado em {{ aluno.data_cadastro.strftime('%d/%m/%Y') if aluno.data_cadastro else 'N/A' }}</p>
                     </div>
                 </div>
-                <div class="list-item-right">
-                    {{ aluno.data_cadastro.strftime('%d/%m/%Y') if aluno.data_cadastro else 'N/A' }}
+                <div class="item-meta">
+                    <a href="{{ url_for('admin.visualizar_ficha', id=aluno.id) }}" class="badge info" style="text-decoration: none;">Ver Ficha</a>
                 </div>
             </div>
             {% else %}
-            <p style="color: var(--text-secondary); text-align: center; padding: 20px;">Nenhum cadastro recente encontrado.</p>
+            <p style="text-align: center; color: #94a3b8; font-size: 13px; padding: 20px;">Nenhum cadastro recente.</p>
             {% endfor %}
         </div>
-    </main>
+    </div>
 
-</body>
-</html>
+</div>
+{% endblock %}

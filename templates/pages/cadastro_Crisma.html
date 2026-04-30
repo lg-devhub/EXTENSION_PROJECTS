@@ -1,32 +1,24 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cadastro Crisma - Paróquia Sagrada Família</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_Catequese.css') }}">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-</head>
-<body>
+{% extends "base_user.html" %}
 
-<header class="header">
-    <div class="logo-area">
-        <a href="{{ url_for('user.principalPage') }}" class="voltar"><i class='bx bx-left-arrow-alt'></i></a>
-        <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
-        <div class="header-text">
-            <h1>Paróquia Sagrada Família</h1>
-            <span>Sistema de Catequese</span>
-        </div>
-    </div>
-</header>
+{% block title %}Cadastro Crisma - Paróquia Sagrada Família{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_Catequese.css') }}">
+<style>
+    /* Ajustes específicos */
+    .header-section { margin-bottom: 20px; }
+</style>
+{% endblock %}
+
+{% block welcome_header %}
+<h1>Cadastro - Crisma</h1>
+<p>Preencha os dados do aluno para a Crisma.</p>
+{% endblock %}
+
+{% block content %}
 <div class="container">
     <div class="card">
         <form class="form" id="form-crisma" action="{{ url_for('user.rota_Crisma') }}" method="POST" enctype="multipart/form-data">
-
-            <div class="title">Cadastro - Crisma</div>
-            <div class="subtitle">Preencha os dados do aluno para a Crisma</div>
-
             {% if aviso_parcial %}
             <div style="background-color: #fffbeb; border: 1px solid #f59e0b; color: #b45309; padding: 20px; border-radius: 12px; margin-bottom: 25px; text-align: center;">
                 <div style="font-size: 30px; margin-bottom: 10px;">⚠️</div>
@@ -84,12 +76,6 @@
                     <div class="form-group">
                         <label>Instituição de Ensino *</label>
                         <input id="instituicao_ensino" name="instituicao_ensino" type="text" placeholder="Nome da escola" required>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label>Série/ano/grau *</label>
-                        <input id="serie_ano_grau" name="serie_ano_grau" type="text" placeholder="Ex: 5º Ano do Ens. Fundamental" required>
                     </div>
                 </div>
             </div>
@@ -193,11 +179,6 @@
                     </div>
                 </div>
 
-                <div class="form-group">
-                    <label>Observações</label>
-                    <textarea id="observacoes" name="observacoes" placeholder="Informações adicionais (alergias, etc.)"></textarea>
-                </div>
-
                 <div class="form-group" style="margin-top: 20px; display: flex; align-items: center; gap: 10px; background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0;">
                     <input type="checkbox" id="aceite_termos" name="aceite_termos" required style="width: 20px; height: 20px; cursor: pointer;">
                     <label for="aceite_termos" style="margin: 0; font-size: 0.95em; cursor: pointer; color: #334155;">
@@ -210,16 +191,17 @@
             </div>
 
             <div class="buttons">
-                <button type="submit" class="btn btn-submit">Finalizar Cadastro</button>
+                <button type="submit" class="btn btn-submit" style="width: 100%;">Finalizar Cadastro</button>
             </div>
             {% endif %}
         </form>
     </div>
 </div>
+{% endblock %}
 
+{% block extra_js %}
 <script src="{{ url_for('static', filename='js/form_utils.js') }}"></script>
 <script>
-// Validação de idade específica para Crisma
 function validarIdadeCrisma() {
     const dataNasc = document.getElementById('data_nascimento').value;
     const erroElement = document.getElementById('idade-erro');
@@ -244,31 +226,10 @@ function validarIdadeCrisma() {
     } else if (idade >= 18) {
         secaoResp.style.display = 'none';
         camposResp.forEach(c => c.required = false);
-        // Preenche campos para evitar erro no backend
-        document.getElementById('nome_responsavel').value = document.getElementById('nome').value || 'Próprio Aluno';
-        document.getElementById('cpf_responsavel').value = document.getElementById('cpf').value || 'N/A';
-        document.getElementById('telefone_responsavel').value = document.getElementById('telefone_aluno').value || 'N/A';
-        document.getElementById('email_responsavel').value = 'adulto@paroquia.com';
     } else {
         secaoResp.style.display = 'block';
         camposResp.forEach(c => c.required = true);
     }
 }
-
-// Sincronizar nome quando aluno for maior de 18
-document.getElementById('nome')?.addEventListener('input', () => {
-    const nasc = new Date(document.getElementById('data_nascimento').value);
-    const hoje = new Date();
-    let idade = hoje.getFullYear() - nasc.getFullYear();
-    if (idade >= 18) document.getElementById('nome_responsavel').value = document.getElementById('nome').value;
-});
-
-// Botão voltar redireciona para o dashboard
-window.onpopstate = function() {
-    window.location.replace("{{ url_for('user.principalPage') }}");
-};
-history.pushState({}, '');
 </script>
-
-</body>
-</html>
+{% endblock %}

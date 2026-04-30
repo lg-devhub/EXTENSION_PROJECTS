@@ -1,114 +1,85 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <title>Comunicação - Paróquia Sagrada Família</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_dashboard.css') }}">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-</head>
-<body>
+{% extends "base_user.html" %}
 
-<header class="header">
-    <div class="header-left">
-        <a href="{{ url_for('user.principalPage') }}" class="voltar-btn">
-            <i class='bx bx-arrow-back'></i>
-        </a>
-        <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
-        <div class="title-box">
-            <h1>Paróquia Sagrada Família</h1>
-            <p>Chat / Comunicação</p>
-        </div>
-    </div>
+{% block title %}Comunicação - Paróquia Sagrada Família{% endblock %}
 
-    <div class="header-right">
-        <div class="user-profile">
-            <div class="user-info">
-                <span class="role">Inscrito / Fiel</span>
-                <span class="username">{{ current_user.nome }}</span>
+{% block extra_css %}
+<style>
+    /* Ajustes para o novo layout */
+    .section-title h2 { font-size: 24px !important; color: #0f172a !important; margin-bottom: 4px !important; }
+    .student-chat-card { border-radius: 16px; border: 1px solid #f1f5f9; box-shadow: 0 4px 15px rgba(0,0,0,0.02); background: #fff; transition: transform 0.2s; }
+    .student-chat-card:hover { transform: translateY(-2px); }
+</style>
+{% endblock %}
+
+{% block welcome_header %}
+<h1>Chat / Comunicação</h1>
+<p>Fale com o professor responsável por cada inscrito.</p>
+{% endblock %}
+
+{% block content %}
+<div class="section-title">
+    <p>Abaixo estão os inscritos vinculados à sua conta. A opção de chat é liberada após a aceitação da inscrição.</p>
+</div>
+
+<div style="margin-top: 30px; display: flex; flex-direction: column; gap: 15px;">
+    {% for aluno in inscritos %}
+    <div class="student-chat-card" style="padding: 0; overflow: hidden; {% if aluno.status != 'Aprovado' %}opacity: 0.7; background: #f8fafc;{% endif %}" id="card-{{ aluno.id }}">
+        <div style="padding: 20px; display: flex; justify-content: space-between; align-items: center; cursor: {% if aluno.status == 'Aprovado' %}pointer{% else %}default{% endif %};" 
+             {% if aluno.status == 'Aprovado' %}onclick="toggleProfessor({{ aluno.id }})"{% endif %}>
+            
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <div style="width: 50px; height: 50px; border-radius: 50%; background: {% if aluno.status == 'Aprovado' %}#eff6ff{% else %}#e2e8f0{% endif %}; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: {% if aluno.status == 'Aprovado' %}#3b82f6{% else %}#94a3b8{% endif %};">
+                    {{ aluno.nome[0]|upper }}
+                </div>
+                <div>
+                    <h3 style="font-size: 16px; margin-bottom: 4px; {% if aluno.status != 'Aprovado' %}color: #64748b;{% endif %}">{{ aluno.nome }}</h3>
+                    <span style="font-size: 12px; color: #64748b;">Idade: {{ aluno.idade }} — Curso: {{ aluno.curso }}</span>
+                </div>
             </div>
-            <div class="avatar-wrapper">
-                <div class="avatar">{{ current_user.nome[0]|upper }}</div>
-                <div class="status-dot"></div>
+
+            <div style="text-align: right;">
+                {% if aluno.status == 'Aprovado' %}
+                    <i class='bx bx-chevron-down' id="icon-{{ aluno.id }}" style="font-size: 24px; color: #3b82f6; transition: 0.3s;"></i>
+                {% else %}
+                    <span style="color: #ef4444; font-size: 13px; font-weight: 600;">
+                        {% if aluno.status == 'analise' %}
+                            Inscrição em análise
+                        {% elif aluno.status == 'desaprovado' %}
+                            Inscrição negada
+                        {% else %}
+                            Aguardando validação
+                        {% endif %}
+                    </span>
+                {% endif %}
             </div>
         </div>
-        <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="Sair">
-            <i class='bx bx-log-out'></i> Sair
-        </a>
-    </div>
-</header>
 
-<main class="main-content">
-    <div class="section-title">
-        <h2>Meus Inscritos</h2>
-        <p>Abaixo estão os inscritos vinculados à sua conta. A opção de chat é liberada após a aceitação da inscrição.</p>
-    </div>
-
-    <div style="margin-top: 30px; display: flex; flex-direction: column; gap: 15px;">
-        {% for aluno in inscritos %}
-        <div class="card student-chat-card" style="padding: 0; overflow: hidden; {% if aluno.status != 'Aprovado' %}opacity: 0.7; background: #f8fafc;{% endif %}" id="card-{{ aluno.id }}">
-            <div style="padding: 20px; display: flex; justify-content: space-between; align-items: center; cursor: {% if aluno.status == 'Aprovado' %}pointer{% else %}default{% endif %};" 
-                 {% if aluno.status == 'Aprovado' %}onclick="toggleProfessor({{ aluno.id }})"{% endif %}>
-                
-                <div style="display: flex; align-items: center; gap: 20px;">
-                    <div style="width: 50px; height: 50px; border-radius: 50%; background: {% if aluno.status == 'Aprovado' %}var(--blue-light){% else %}#e2e8f0{% endif %}; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: {% if aluno.status == 'Aprovado' %}var(--blue){% else %}#94a3b8{% endif %};">
-                        {{ aluno.nome[0]|upper }}
+        {% if aluno.status == 'Aprovado' %}
+        <div id="prof-area-{{ aluno.id }}" style="display: none; padding: 0 20px 20px 20px; border-top: 1px solid #f1f5f9; background: #fdfdfd; animation: slideDown 0.3s ease-out;">
+            <div style="padding-top: 15px; display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 32px; height: 32px; background: #3b82f6; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                        <i class='bx bx-user-voice'></i>
                     </div>
                     <div>
-                        <h3 style="font-size: 16px; margin-bottom: 4px; {% if aluno.status != 'Aprovado' %}color: #64748b;{% endif %}">{{ aluno.nome }}</h3>
-                        <span style="font-size: 12px; color: var(--text-secondary);">Idade: {{ aluno.idade }} — Curso: {{ aluno.curso }}</span>
+                        <small style="display: block; font-size: 10px; color: #64748b; text-transform: uppercase;">Professor Responsável</small>
+                        <span style="font-weight: 600; font-size: 14px;">{{ aluno.turma.professor.nome if aluno.turma and aluno.turma.professor else 'Aguardando atribuição' }}</span>
                     </div>
                 </div>
-
-                <div style="text-align: right;">
-                    {% if aluno.status == 'Aprovado' %}
-                        <i class='bx bx-chevron-down' id="icon-{{ aluno.id }}" style="font-size: 24px; color: var(--blue); transition: 0.3s;"></i>
-                    {% else %}
-                        <span style="color: #ef4444; font-size: 13px; font-weight: 600;">
-                            {% if aluno.status == 'analise' %}
-                                Inscrição em análise
-                            {% elif aluno.status == 'desaprovado' %}
-                                Inscrição negada
-                            {% else %}
-                                Aguardando validação
-                            {% endif %}
-                        </span>
-                    {% endif %}
-                </div>
+                {% if aluno.turma and aluno.turma.professor %}
+                <a href="{{ url_for('chat.abrir_chat', id_catequisando=aluno.id) }}" class="btn-primary" style="background: #3b82f6; color: white; padding: 8px 15px; border-radius: 8px; text-decoration: none; font-size: 13px; display: flex; align-items: center; gap: 6px;">
+                    <i class='bx bx-message-square-detail'></i> Abrir Chat
+                </a>
+                {% endif %}
             </div>
-
-            {% if aluno.status == 'Aprovado' %}
-            <div id="prof-area-{{ aluno.id }}" style="display: none; padding: 0 20px 20px 20px; border-top: 1px solid var(--slate-100); background: #fdfdfd; animation: slideDown 0.3s ease-out;">
-                <div style="padding-top: 15px; display: flex; justify-content: space-between; align-items: center;">
-                    <div style="display: flex; align-items: center; gap: 10px;">
-                        <div style="width: 32px; height: 32px; background: var(--blue); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px;">
-                            <i class='bx bx-user-voice'></i>
-                        </div>
-                        <div>
-                            <small style="display: block; font-size: 10px; color: var(--text-secondary); text-transform: uppercase;">Professor Responsável</small>
-                            <span style="font-weight: 600; font-size: 14px;">{{ aluno.turma.professor.nome if aluno.turma and aluno.turma.professor else 'Aguardando atribuição' }}</span>
-                        </div>
-                    </div>
-                    {% if aluno.turma and aluno.turma.professor %}
-                    <a href="{{ url_for('chat.abrir_chat', id_catequisando=aluno.id) }}" class="btn-primary" style="padding: 8px 15px; border-radius: 8px; text-decoration: none; font-size: 13px; display: flex; align-items: center; gap: 6px;">
-                        <i class='bx bx-message-square-detail'></i> Abrir Chat
-                    </a>
-                    {% endif %}
-                </div>
-            </div>
-            {% endif %}
         </div>
-        {% endfor %}
+        {% endif %}
     </div>
-</main>
+    {% endfor %}
+</div>
+{% endblock %}
 
-<style>
-    @keyframes slideDown {
-        from { opacity: 0; transform: translateY(-10px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-</style>
-
+{% block extra_js %}
 <script>
     function toggleProfessor(id) {
         const area = document.getElementById('prof-area-' + id);
@@ -122,6 +93,4 @@
         }
     }
 </script>
-
-</body>
-</html>
+{% endblock %}

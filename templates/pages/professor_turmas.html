@@ -1,81 +1,206 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <title>Minhas Turmas - Paróquia Sagrada Família</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_dashboard.css') }}">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-</head>
-<body>
+{% extends "base_professor.html" %}
 
-<header class="header">
-    <div class="header-left">
-        <a href="{{ url_for('user.dashboard_professor') }}" class="voltar-btn">
-            <i class='bx bx-arrow-back'></i>
-        </a>
-        <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
-        <div class="title-box">
-            <h1>Paróquia Sagrada Família</h1>
-            <p>Minhas Turmas</p>
-        </div>
-    </div>
+{% block title %}Minhas Turmas - Paróquia Sagrada Família{% endblock %}
 
-    <div class="header-right">
-        <div class="user-profile">
-            <div class="user-info">
-                <span class="role">Professor</span>
-                <span class="username">{{ current_user.nome }}</span>
-            </div>
-            <div class="avatar-wrapper">
-                <div class="avatar">{{ current_user.nome[0]|upper }}</div>
-                <div class="status-dot"></div>
-            </div>
-        </div>
-        <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="Sair">
-            <i class='bx bx-log-out'></i> Sair
-        </a>
-    </div>
-</header>
+{% block extra_css %}
+<style>
+    .turmas-container {
+        padding: 20px 0;
+    }
 
-<main class="main-content">
-    <div class="section-title">
-        <h2>Minhas Turmas Ativas</h2>
-        <p>Gerencie seus alunos e acompanhe o progresso das turmas.</p>
-    </div>
+    .turmas-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 30px;
+        margin-top: 20px;
+    }
 
-    <div class="grid-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 20px;">
+    .turma-card {
+        background: white;
+        border-radius: 24px;
+        border: 1px solid #f1f5f9;
+        padding: 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+    }
+
+    .turma-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 6px;
+        height: 100%;
+        background: #3b82f6;
+        opacity: 0.8;
+    }
+
+    .turma-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        border-color: #3b82f6;
+    }
+
+    .turma-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+
+    .turma-tag {
+        display: inline-block;
+        padding: 6px 12px;
+        background: #eff6ff;
+        color: #2563eb;
+        border-radius: 10px;
+        font-size: 11px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 12px;
+    }
+
+    .turma-title {
+        font-size: 22px;
+        font-weight: 800;
+        color: #0f172a;
+        margin: 0;
+    }
+
+    .turma-icon {
+        width: 50px;
+        height: 50px;
+        background: #f8fafc;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: #3b82f6;
+        border: 1px solid #f1f5f9;
+        transition: 0.3s;
+    }
+
+    .turma-card:hover .turma-icon {
+        background: #3b82f6;
+        color: white;
+        transform: rotate(-10deg);
+    }
+
+    .capacity-section {
+        margin-top: 10px;
+    }
+
+    .capacity-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+        color: #64748b;
+        margin-bottom: 8px;
+        font-weight: 600;
+    }
+
+    .progress-bar-bg {
+        width: 100%;
+        height: 8px;
+        background: #f1f5f9;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .progress-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #3b82f6, #2563eb);
+        border-radius: 4px;
+        transition: width 1s ease-out;
+    }
+
+    .btn-access {
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 14px;
+        background: #0f172a;
+        color: white;
+        text-decoration: none;
+        border-radius: 14px;
+        font-weight: 700;
+        transition: 0.3s;
+        border: none;
+    }
+
+    .btn-access:hover {
+        background: #3b82f6;
+        gap: 15px;
+    }
+
+    .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 80px 40px;
+        background: white;
+        border-radius: 24px;
+        border: 2px dashed #e2e8f0;
+    }
+
+    .empty-state i {
+        font-size: 60px;
+        color: #94a3b8;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block welcome_header %}
+<h1>Minhas Turmas Ativas</h1>
+<p>Visualize e gerencie seus grupos de catequese para este ciclo.</p>
+{% endblock %}
+
+{% block content %}
+<div class="turmas-container">
+    <div class="turmas-grid">
         {% for turma in turmas %}
-        <div class="card" style="padding: 25px; display: flex; flex-direction: column; gap: 15px;">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <div class="turma-card">
+            <div class="turma-header">
                 <div>
-                    <span class="badge" style="background: var(--blue-light); color: var(--blue); padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase;">{{ turma.tipo }}</span>
-                    <h3 style="margin-top: 10px; font-size: 18px;">{{ turma.nome }}</h3>
+                    <span class="turma-tag">{{ turma.tipo }}</span>
+                    <h3 class="turma-title">{{ turma.nome }}</h3>
                 </div>
-                <div style="width: 45px; height: 45px; background: #f8fafc; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: var(--blue);">
+                <div class="turma-icon">
                     <i class='bx bx-group'></i>
                 </div>
             </div>
 
-            <div style="display: flex; flex-direction: column; gap: 8px;">
-                <div style="display: flex; justify-content: space-between; font-size: 13px;">
-                    <span style="color: var(--text-secondary);">Catequistas (Alunos):</span>
-                    <span style="font-weight: 600;">{{ turma.alunos|length }} / {{ turma.capacidade }}</span>
+            <div class="capacity-section">
+                <div class="capacity-label">
+                    <span>Ocupação da Turma</span>
+                    <span>{{ turma.alunos|length }} / {{ turma.capacidade }}</span>
+                </div>
+                <div class="progress-bar-bg">
+                    {% set percent = (turma.alunos|length / turma.capacidade * 100) if turma.capacidade > 0 else 0 %}
+                    <div class="progress-bar-fill" style="width: {{ percent }}%;"></div>
                 </div>
             </div>
 
-            <a href="{{ url_for('user.detalhes_turma_professor', id_turma=turma.id) }}" class="btn-primary" style="margin-top: 10px; text-decoration: none; text-align: center; padding: 12px; border-radius: 10px; background: var(--blue); color: white; font-weight: 600; transition: 0.2s;">
-                Acessar Turma
+            <a href="{{ url_for('user.detalhes_turma_professor', id_turma=turma.id) }}" class="btn-access">
+                Gerenciar Alunos
+                <i class='bx bx-right-arrow-alt'></i>
             </a>
         </div>
         {% else %}
-        <div class="card" style="grid-column: 1/-1; padding: 40px; text-align: center; color: var(--text-secondary);">
-            <i class='bx bx-info-circle' style="font-size: 48px; margin-bottom: 10px; display: block;"></i>
-            <p>Você ainda não está vinculado a nenhuma turma.</p>
+        <div class="empty-state">
+            <i class='bx bx-folder-open'></i>
+            <h3>Nenhuma Turma Encontrada</h3>
+            <p style="color: #64748b; margin-top: 10px;">Você ainda não foi vinculado a nenhuma turma ativa no sistema.</p>
         </div>
         {% endfor %}
     </div>
-</main>
-
-</body>
-</html>
+</div>
+{% endblock %}

@@ -1,105 +1,195 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <title>Ficha de {{ aluno.nome }} - Paróquia Sagrada Família</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_dashboard.css') }}">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-</head>
-<body>
+{% extends "base_professor.html" %}
 
-<header class="header">
-    <div class="header-left">
-        <a href="{{ url_for('user.detalhes_turma_professor', id_turma=aluno.id_turma) }}" class="voltar-btn">
-            <i class='bx bx-arrow-back'></i>
-        </a>
-        <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
-        <div class="title-box">
-            <h1>Ficha do Catequista</h1>
-            <p>{{ aluno.nome }}</p>
+{% block title %}Ficha de {{ aluno.nome }} - Paróquia Sagrada Família{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ficha-grid {
+        display: grid;
+        grid-template-columns: 350px 1fr;
+        gap: 30px;
+        align-items: start;
+    }
+
+    .profile-card {
+        background: white;
+        border-radius: 24px;
+        padding: 40px;
+        text-align: center;
+        border: 1px solid #f1f5f9;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+    }
+
+    .avatar-large {
+        width: 120px;
+        height: 120px;
+        border-radius: 30px;
+        background: linear-gradient(135deg, #2563eb, #7c3aed);
+        margin: 0 auto 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        color: white;
+        font-weight: 800;
+        box-shadow: 0 10px 25px rgba(37, 99, 235, 0.2);
+    }
+
+    .info-card {
+        background: white;
+        border-radius: 24px;
+        padding: 40px;
+        border: 1px solid #f1f5f9;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+    }
+
+    .info-section {
+        margin-bottom: 40px;
+    }
+
+    .info-section h3 {
+        font-size: 14px;
+        font-weight: 800;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .info-section h3 i {
+        font-size: 20px;
+        color: #3b82f6;
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+    }
+
+    .detail-item label {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        color: #64748b;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+    }
+
+    .detail-item span {
+        display: block;
+        font-size: 16px;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .whatsapp-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        background: #dcfce7;
+        color: #166534;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+        margin-top: 5px;
+        transition: 0.2s;
+    }
+
+    .whatsapp-btn:hover {
+        background: #22c55e;
+        color: white;
+    }
+
+    .action-panel {
+        background: #f8fafc;
+        border-radius: 16px;
+        padding: 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid #e2e8f0;
+    }
+</style>
+{% endblock %}
+
+{% block welcome_header %}
+<div style="display: flex; align-items: center; gap: 20px;">
+    <a href="javascript:history.back()" style="width: 45px; height: 45px; border-radius: 14px; background: white; display: flex; align-items: center; justify-content: center; color: #0f172a; text-decoration: none; border: 1px solid #e2e8f0;">
+        <i class='bx bx-chevron-left' style="font-size: 24px;"></i>
+    </a>
+    <div>
+        <h1 style="margin: 0;">Ficha do Aluno</h1>
+        <p style="margin: 0; color: #64748b;">Visualizando dados completos de <strong>{{ aluno.nome }}</strong></p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="ficha-grid">
+    <div class="profile-card">
+        <div class="avatar-large">{{ aluno.nome[0]|upper }}</div>
+        <h2 style="font-size: 24px; color: #0f172a; margin-bottom: 10px;">{{ aluno.nome }}</h2>
+        <span style="display: inline-block; padding: 6px 15px; background: #eff6ff; color: #2563eb; border-radius: 20px; font-size: 13px; font-weight: 800; text-transform: uppercase;">{{ aluno.curso }}</span>
+        
+        <div style="margin-top: 40px; text-align: left; background: #fcfdfe; border-radius: 16px; padding: 20px; border: 1px solid #f1f5f9;">
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase;">Inscrição Ativa</label>
+                <div style="display: flex; align-items: center; gap: 8px; margin-top: 5px; color: #16a34a; font-weight: 700;">
+                    <i class='bx bxs-check-circle'></i> Aprovada pelo Admin
+                </div>
+            </div>
+            <div>
+                <label style="display: block; font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase;">Data de Início</label>
+                <div style="display: flex; align-items: center; gap: 8px; margin-top: 5px; color: #334155; font-weight: 600;">
+                    <i class='bx bx-calendar'></i> {{ aluno.data_cadastro.strftime('%d de %B, %Y') }}
+                </div>
+            </div>
         </div>
     </div>
 
-    <div class="header-right">
-        <div class="user-profile">
-            <div class="user-info">
-                <span class="role">Professor</span>
-                <span class="username">{{ current_user.nome }}</span>
-            </div>
-            <div class="avatar-wrapper">
-                <div class="avatar">{{ current_user.nome[0]|upper }}</div>
-                <div class="status-dot"></div>
-            </div>
-        </div>
-        <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="Sair">
-            <i class='bx bx-log-out'></i> Sair
-        </a>
-    </div>
-</header>
-
-<main class="main-content">
-    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 30px;">
-        <!-- Card Lateral: Resumo -->
-        <div class="card" style="padding: 30px; text-align: center; height: fit-content;">
-            <div style="width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, var(--blue), var(--indigo)); color: white; display: flex; align-items: center; justify-content: center; font-size: 42px; font-weight: 700; margin: 0 auto 20px;">
-                {{ aluno.nome[0]|upper }}
-            </div>
-            <h2 style="font-size: 22px; margin-bottom: 5px;">{{ aluno.nome }}</h2>
-            <span class="badge" style="background: var(--green-light); color: var(--green); padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 700;">{{ aluno.curso }}</span>
-            
-            <div style="margin-top: 30px; text-align: left; display: flex; flex-direction: column; gap: 15px;">
-                <div style="display: flex; gap: 12px; align-items: center;">
-                    <i class='bx bx-calendar' style="font-size: 20px; color: var(--text-secondary);"></i>
-                    <div>
-                        <small style="display: block; color: var(--text-secondary); font-size: 11px; text-transform: uppercase;">Nascimento</small>
-                        <span style="font-size: 14px; font-weight: 600;">{{ aluno.idade }}</span>
-                    </div>
-                </div>
-                <div style="display: flex; gap: 12px; align-items: center;">
-                    <i class='bx bx-info-circle' style="font-size: 20px; color: var(--text-secondary);"></i>
-                    <div>
-                        <small style="display: block; color: var(--text-secondary); font-size: 11px; text-transform: uppercase;">Status</small>
-                        <span style="font-size: 14px; font-weight: 600; color: var(--green);">Inscrição Aceita</span>
-                    </div>
-                </div>
+    <div class="info-card">
+        <div class="info-section">
+            <h3><i class='bx bx-id-card'></i> Dados Pessoais</h3>
+            <div class="details-grid">
+                <div class="detail-item"><label>Data de Nascimento</label><span>{{ aluno.idade }}</span></div>
+                <div class="detail-item"><label>CPF / Documento</label><span>{{ aluno.cpf or 'Não informado' }}</span></div>
+                <div class="detail-item"><label>Escola / Instituição</label><span>{{ aluno.instituicao_ensino or '—' }}</span></div>
+                <div class="detail-item"><label>Série / Ano</label><span>{{ aluno.serie_ano_grau or '—' }}</span></div>
             </div>
         </div>
 
-        <!-- Conteúdo Principal: Dados -->
-        <div class="card" style="padding: 35px;">
-            <h3 style="font-size: 18px; margin-bottom: 25px; border-bottom: 2px solid var(--bg-color); padding-bottom: 10px;">Informações de Contato</h3>
-            
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px;">
-                <div>
-                    <label style="display: block; font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 5px;">Responsável</label>
-                    <div style="font-weight: 600; font-size: 15px;">{{ responsavel.nome_responsavel }}</div>
+        <div class="info-section">
+            <h3><i class='bx bx-phone-call'></i> Contato e Responsável</h3>
+            <div class="details-grid">
+                <div class="detail-item" style="grid-column: 1 / 3;"><label>Nome do Responsável</label><span>{{ responsavel.nome_responsavel }}</span></div>
+                <div class="detail-item"><label>Telefone</label>
+                    <span>{{ responsavel.telefone_responsavel }}</span>
+                    <a href="https://wa.me/{{ responsavel.telefone_responsavel|replace(' ', '')|replace('-', '')|replace('(', '')|replace(')', '') }}" target="_blank" class="whatsapp-btn">
+                        <i class='bx bxl-whatsapp'></i> Chamar no Whats
+                    </a>
                 </div>
-                <div>
-                    <label style="display: block; font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 5px;">CPF do Responsável</label>
-                    <div style="font-weight: 600; font-size: 15px;">{{ responsavel.cpf_responsavel }}</div>
-                </div>
-                <div>
-                    <label style="display: block; font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 5px;">Telefone / WhatsApp</label>
-                    <div style="font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 8px;">
-                        {{ responsavel.telefone_responsavel }}
-                        <a href="https://wa.me/{{ responsavel.telefone_responsavel|replace(' ', '')|replace('-', '')|replace('(', '')|replace(')', '') }}" target="_blank" style="color: #25D366; font-size: 20px;"><i class='bx bxl-whatsapp'></i></a>
-                    </div>
-                </div>
-                <div>
-                    <label style="display: block; font-size: 12px; color: var(--text-secondary); text-transform: uppercase; margin-bottom: 5px;">E-mail</label>
-                    <div style="font-weight: 600; font-size: 15px;">{{ responsavel.email_responsavel }}</div>
-                </div>
+                <div class="detail-item"><label>E-mail</label><span>{{ responsavel.email_responsavel }}</span></div>
             </div>
+        </div>
 
-            <h3 style="font-size: 18px; margin-top: 40px; margin-bottom: 25px; border-bottom: 2px solid var(--bg-color); padding-bottom: 10px;">Comunicação</h3>
-            <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 20px;">Você pode abrir um canal de comunicação direta com o responsável deste aluno.</p>
-            <a href="{{ url_for('chat.abrir_chat', id_catequisando=aluno.id) }}" class="btn-primary" style="display: inline-flex; align-items: center; gap: 10px; text-decoration: none; padding: 12px 25px; border-radius: 10px;">
-                <i class='bx bx-message-square-detail'></i> Abrir Chat / Comunicação
-            </a>
+        <div class="info-section">
+            <h3><i class='bx bx-chat'></i> Comunicação Direta</h3>
+            <div class="action-panel">
+                <div>
+                    <h4 style="margin: 0; font-size: 16px; color: #0f172a;">Chat Interno</h4>
+                    <p style="margin: 5px 0 0; font-size: 14px; color: #64748b;">Inicie uma conversa privada com o responsável.</p>
+                </div>
+                <a href="{{ url_for('chat.abrir_chat', id_catequisando=aluno.id) }}" style="background: #3b82f6; color: white; padding: 12px 25px; border-radius: 12px; font-weight: 700; text-decoration: none; transition: 0.2s;">
+                    <i class='bx bx-message-square-detail'></i> Abrir Chat
+                </a>
+            </div>
         </div>
     </div>
-</main>
-
-</body>
-</html>
+</div>
+{% endblock %}

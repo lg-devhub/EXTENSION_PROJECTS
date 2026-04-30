@@ -1,36 +1,26 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cadastro Eucaristia</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_Catequese.css') }}">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-</head>
+{% extends "base_user.html" %}
 
-<body>
+{% block title %}Cadastro Eucaristia - Paróquia Sagrada Família{% endblock %}
 
-<header class="header">
-    <div class="logo-area">
-        <a href="{{ url_for('user.principalPage') }}" class="voltar"><i class='bx bx-left-arrow-alt'></i></a>
-        <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
-        <div class="header-text">
-            <h1>Paróquia Sagrada Família</h1>
-            <span>Sistema de Catequese</span>
-        </div>
-    </div>
-</header>
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_Catequese.css') }}">
+<style>
+    /* Ajustes específicos */
+    .card { margin: 0 !important; }
+</style>
+{% endblock %}
 
+{% block welcome_header %}
+<h1>Cadastro - Eucaristia</h1>
+<p>Preencha os dados do aluno para a Primeira Eucaristia.</p>
+{% endblock %}
+
+{% block content %}
 <div class="container">
     <div class="card">
-
         <form class="form" id="form-eucaristia" action="{{ url_for('user.rota_Eucaristia') }}" method="POST" enctype="multipart/form-data">
-
-            <div class="title">Cadastro - Eucaristia</div>
-            <div class="subtitle">Preencha os dados do aluno para a Primeira Eucaristia</div>
-
             {% if error_message %}
-            <div style="background-color: #fee2e2; border: 1px solid #ef4444; color: #991b1b; padding: 30px 20px; border-radius: 12px; margin-top: 25px; margin-bottom: 25px; text-align: center;">
+            <div style="background-color: #fee2e2; border: 1px solid #ef4444; color: #991b1b; padding: 30px 20px; border-radius: 12px; margin-bottom: 25px; text-align: center;">
                 <div style="font-size: 40px; margin-bottom: 10px;">🛑</div>
                 <h3 style="margin-bottom: 10px; font-size: 20px;">Cadastro Indisponível</h3>
                 <p style="font-size: 15px; line-height: 1.5;">{{ error_message }}</p>
@@ -188,16 +178,17 @@
             </div>
 
             <div class="buttons">
-                <button type="submit" class="btn btn-submit">Finalizar Cadastro</button>
+                <button type="submit" class="btn btn-submit" style="width: 100%;">Finalizar Cadastro</button>
             </div>
             {% endif %}
         </form>
     </div>
 </div>
+{% endblock %}
 
+{% block extra_js %}
 <script src="{{ url_for('static', filename='js/form_utils.js') }}"></script>
 <script>
-// Validação de idade específica para Eucaristia
 function validarIdadeEucaristia() {
     const dataNasc = document.getElementById('data_nascimento').value;
     const erroElement = document.getElementById('idade-erro');
@@ -219,13 +210,5 @@ function validarIdadeEucaristia() {
         erroElement.style.display = 'block';
     }
 }
-
-// Botão voltar redireciona para o dashboard
-window.onpopstate = function() {
-    window.location.replace("{{ url_for('user.principalPage') }}");
-};
-history.pushState({}, '');
 </script>
-
-</body>
-</html>
+{% endblock %}

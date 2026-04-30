@@ -1,43 +1,37 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minha Ficha - {{ aluno.nome }}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_Catequese.css') }}">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-    <style>
-        .icon-box { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; background: var(--primary-light); color: var(--primary); border-radius: 8px; font-size: 1.2em; }
-        .ficha-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; }
-        .status-pill { padding: 6px 12px; border-radius: 20px; font-size: 0.8em; font-weight: 700; text-transform: uppercase; }
-        
-        .feedback-box { background: #f0f9ff; border: 1px solid #bae6fd; padding: 20px; border-radius: 12px; margin-bottom: 30px; animation: slideIn 0.5s ease-out; }
-        .feedback-title { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #0369a1; margin-bottom: 10px; }
-        .feedback-content { color: #0c4a6e; line-height: 1.6; }
+{% extends "base_user.html" %}
 
-        @media print { .header, .voltar, .buttons-print { display: none; } .container { width: 100%; margin: 0; } .card { border: none; box-shadow: none; padding: 0; } }
-    </style>
-    <script src="{{ url_for('static', filename='js/transitions.js') }}" defer></script>
-</head>
-<body>
+{% block title %}Minha Ficha - {{ aluno.nome }}{% endblock %}
 
-<header class="header">
-    <div class="logo-area">
-        <a href="{{ url_for('user.verificar_situacao') }}" class="voltar"><i class='bx bx-left-arrow-alt'></i></a>
-        <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
-        <div class="header-text">
-            <h1>Paróquia Sagrada Família</h1>
-            <span>Minha Ficha</span>
-        </div>
-    </div>
-</header>
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_Catequese.css') }}">
+<style>
+    /* Ajustes para o novo layout */
+    .container { padding: 0 !important; max-width: 100% !important; background: transparent !important; }
+    .card { margin: 0 !important; }
+    .icon-box { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; background: #eff6ff; color: #3b82f6; border-radius: 8px; font-size: 1.2em; }
+    .ficha-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; }
+    .status-pill { padding: 6px 12px; border-radius: 20px; font-size: 0.8em; font-weight: 700; text-transform: uppercase; }
+    
+    .feedback-box { background: #f0f9ff; border: 1px solid #bae6fd; padding: 20px; border-radius: 12px; margin-bottom: 30px; }
+    .feedback-title { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #0369a1; margin-bottom: 10px; }
+    .feedback-content { color: #0c4a6e; line-height: 1.6; }
 
+    @media print { .sidebar, .top-header, .buttons-print, .fab-chat { display: none !important; } .main-content { margin-left: 0 !important; padding: 0 !important; } .container { width: 100% !important; } .card { box-shadow: none !important; border: none !important; } }
+</style>
+{% endblock %}
+
+{% block welcome_header %}
+<h1>Minha Ficha</h1>
+<p>ID #{{ aluno.id }} • {{ aluno.curso }}</p>
+{% endblock %}
+
+{% block content %}
 <div class="container">
     <div class="card">
         <div class="ficha-header">
             <div>
-                <div class="title">Minha Ficha</div>
-                <div class="subtitle">ID #{{ aluno.id }} • {{ aluno.curso }}</div>
+                <div class="title" style="font-size: 20px; font-weight: 800; color: #0f172a; margin-bottom: 4px;">{{ aluno.nome }}</div>
+                <div class="subtitle" style="color: #64748b; font-size: 14px;">Ficha de Inscrição Completa</div>
             </div>
             {% set pill_class = 'geral-pendente' %}
             {% if status_inscricao == 'Aprovado' %}{% set pill_class = 'geral-aprovado' %}{% endif %}
@@ -45,7 +39,7 @@
             <div class="status-pill {{ pill_class }}">{{ status_inscricao }}</div>
         </div>
 
-        <!-- Seção de Alertas de Pendência (Visível se houver ação necessária do usuário) -->
+        <!-- Seção de Alertas de Pendência -->
         {% set pendencias_usuario = [] %}
         {% set tipos_enviados = [] %}
         
@@ -56,14 +50,12 @@
             {% endif %}
         {% endfor %}
 
-        {# Verificação de documentos faltantes baseada no curso #}
         {% if aluno.curso == 'Eucaristia' %}
             {% if 'batismo' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Certidão de Batismo (Não enviado)') %}{% endif %}
             {% if 'doc_id' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Documento de Identidade (Não enviado)') %}{% endif %}
             {% if 'foto' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Foto 3x4 (Não enviado)') %}{% endif %}
             {% if 'comprovante' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Comprovante de Endereço (Não enviado)') %}{% endif %}
         {% else %}
-            {# Crisma #}
             {% if 'foto' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Foto 3x4 (Não enviado)') %}{% endif %}
             {% if 'certidao_nascimento' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Certidão de Nascimento (Não enviado)') %}{% endif %}
             {% if 'comprovante' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Comprovante de Endereço (Não enviado)') %}{% endif %}
@@ -98,30 +90,6 @@
         </div>
         {% endif %}
 
-        {% if status_inscricao == 'Aprovado' %}
-            <div class="status-geral-box geral-aprovado">
-                <i class='bx bx-check-double'></i> Inscrição Aprovada. Todos os documentos estão corretos!
-            </div>
-        {% else %}
-            {% if not pendencias_usuario %}
-                <div class="status-geral-box" style="background: #f0fdf4; border-left: 5px solid #22c55e; color: #166534; padding: 20px; border-radius: 12px; display: flex; align-items: center; gap: 15px;">
-                    <i class='bx bx-loader-circle bx-spin' style="font-size: 1.8em;"></i>
-                    <div>
-                        <strong>Tudo Certo!</strong> Seus documentos foram enviados e estão sendo analisados pela coordenação. Aguarde a aprovação final.
-                    </div>
-                </div>
-            {% else %}
-                <div class="status-geral-box geral-pendente">
-                    <i class='bx bx-time-five'></i> Inscrição Pendente. Faltam os seguintes itens para regularizar:
-                    <ul style="margin-top: 10px; padding-left: 25px; list-style-type: none;">
-                    {% for p in pendencias_usuario %}
-                        <li style="margin-bottom: 5px;"><i class='bx bx-right-arrow-alt'></i> {{ p }}</li>
-                    {% endfor %}
-                    </ul>
-                </div>
-            {% endif %}
-        {% endif %}
-
         <div class="section">
             <h3><div class="icon-box"><i class='bx bx-user'></i></div> Meus Dados</h3>
             <div class="form-group">
@@ -148,20 +116,10 @@
                     <div class="info-value">{{ aluno.batizado }}</div>
                 </div>
             </div>
-            <div class="row">
-                <div class="form-group">
-                    <div class="info-label">Instituição de Ensino</div>
-                    <div class="info-value">{{ aluno.instituicao_ensino or 'Não informado' }}</div>
-                </div>
-                <div class="form-group">
-                    <div class="info-label">Série/ano/grau</div>
-                    <div class="info-value">{{ aluno.serie_ano_grau or 'Não informado' }}</div>
-                </div>
-            </div>
         </div>
 
         <div class="section">
-            <h3><i class="icon">🏠</i> Dados do Responsável</h3>
+            <h3><div class="icon-box" style="background: #ecfdf5; color: #10b981;"><i class='bx bx-home'></i></div> Dados do Responsável</h3>
             {% if responsavel %}
             <div class="form-group">
                 <div class="info-label">Nome do Responsável</div>
@@ -177,17 +135,11 @@
                     <div class="info-value">{{ responsavel.telefone_responsavel }}</div>
                 </div>
             </div>
-            <div class="form-group">
-                <div class="info-label">E-mail</div>
-                <div class="info-value">{{ responsavel.email_responsavel }}</div>
-            </div>
-            {% else %}
-            <div class="info-value">Dados do responsável não encontrados.</div>
             {% endif %}
         </div>
 
         <div class="section">
-            <h3><i class="icon">📍</i> Endereço</h3>
+            <h3><div class="icon-box" style="background: #fdf2f8; color: #ec4899;"><i class='bx bx-map-pin'></i></div> Endereço</h3>
             {% if endereco %}
             <div class="form-group">
                 <div class="info-label">Logradouro</div>
@@ -202,22 +154,16 @@
                     <div class="info-label">Cidade/Estado</div>
                     <div class="info-value">{{ endereco.cidade }} / {{ endereco.estado }}</div>
                 </div>
-                <div class="form-group">
-                    <div class="info-label">CEP</div>
-                    <div class="info-value">{{ endereco.cep }}</div>
-                </div>
             </div>
-            {% else %}
-            <div class="info-value">Endereço não cadastrado.</div>
             {% endif %}
         </div>
 
         <div class="section">
-            <h3><i class="icon">📄</i> Documentação Necessária</h3>
+            <h3><div class="icon-box" style="background: #f5f3ff; color: #8b5cf6;"><i class='bx bx-file'></i></div> Documentação</h3>
             <div class="documents-grid">
                 {% if documentos %}
                     {% for doc in documentos %}
-                    <div class="doc-item" id="doc-{{ doc.id }}">
+                    <div class="doc-item">
                         {% if doc.caminho_arquivo.startswith('http') %}
                             <a href="{{ doc.caminho_arquivo }}" target="_blank">
                                 <div class="doc-preview" style="display: flex; align-items: center; justify-content: center; background: #eee; font-size: 2em;">☁️</div>
@@ -232,34 +178,24 @@
 
                         <div class="doc-info">
                             <span class="doc-name">{{ doc.nome_documento }}</span>
-                            <span class="doc-status-badge status-{{ doc.status }}" id="badge-{{ doc.id }}">
+                            <span class="doc-status-badge status-{{ doc.status }}">
                                 {% if doc.status == 'analise' %}Em Análise
                                 {% elif doc.status == 'aprovado' %}Aprovado
                                 {% elif doc.status == 'desaprovado' %}Recusado
                                 {% elif doc.status == 'pendencia' %}Pendente
                                 {% endif %}
-                                {# Botão para permitir edição se o status não for aprovado #}
-                                {% if aluno.status != 'Aprovado' %}
-                                <a href="{{ url_for('user.editar_aluno', id=aluno.id) }}" class="edit-btn">
-                                    <i class='bx bx-edit-alt'></i> Editar Dados
-                                </a>
-                                {% endif %}
                             </span>
                         </div>
                     </div>
                     {% endfor %}
-                {% else %}
-                    <div class="info-value" style="color: #999; border: none;">Nenhum documento enviado.</div>
                 {% endif %}
             </div>
         </div>
 
-        <div class="buttons buttons-print">
-            <button type="button" class="btn btn-cancel" onclick="window.print()">Imprimir Ficha</button>
-            <a href="/editar_aluno/{{ aluno.id }}" class="btn btn-submit" style="text-decoration: none; text-align: center;">Editar Dados</a>
+        <div class="buttons buttons-print" style="display: flex; gap: 15px; margin-top: 30px;">
+            <button type="button" class="btn btn-cancel" onclick="window.print()" style="flex: 1; border: 1px solid #e2e8f0; background: #fff; color: #64748b; font-weight: 600; padding: 12px; border-radius: 12px; cursor: pointer;">Imprimir Ficha</button>
+            <a href="/editar_aluno/{{ aluno.id }}" class="btn btn-submit" style="flex: 1; background: #3b82f6; color: #fff; font-weight: 600; padding: 12px; border-radius: 12px; text-decoration: none; text-align: center;">Editar Dados</a>
         </div>
     </div>
 </div>
-
-</body>
-</html>
+{% endblock %}

@@ -1,88 +1,217 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <title>{{ turma.nome }} - Paróquia Sagrada Família</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_dashboard.css') }}">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-</head>
-<body>
+{% extends "base_professor.html" %}
 
-<header class="header">
-    <div class="header-left">
-        <a href="{{ url_for('user.minhas_turmas') }}" class="voltar-btn">
-            <i class='bx bx-arrow-back'></i>
-        </a>
-        <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
-        <div class="title-box">
-            <h1>{{ turma.nome }}</h1>
-            <p>{{ turma.tipo }} — Professor: {{ current_user.nome }}</p>
+{% block title %}{{ turma.nome }} - Paróquia Sagrada Família{% endblock %}
+
+{% block extra_css %}
+<style>
+    .panel {
+        background: white;
+        border-radius: 24px;
+        border: 1px solid #f1f5f9;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        overflow: hidden;
+    }
+
+    .panel-header {
+        padding: 30px;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #fdfdfd;
+    }
+
+    .panel-header h3 {
+        font-size: 20px;
+        font-weight: 800;
+        color: #0f172a;
+        margin: 0;
+    }
+
+    .search-box {
+        position: relative;
+        width: 300px;
+    }
+
+    .search-box i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+    }
+
+    .search-box input {
+        width: 100%;
+        padding: 12px 15px 12px 45px;
+        border-radius: 12px;
+        border: 1.5px solid #e2e8f0;
+        font-size: 14px;
+        transition: 0.2s;
+        outline: none;
+    }
+
+    .search-box input:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+    }
+
+    .student-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .student-table th {
+        background: #f8fafc;
+        padding: 18px 30px;
+        text-align: left;
+        font-size: 12px;
+        font-weight: 800;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .student-table td {
+        padding: 20px 30px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 14px;
+        color: #334155;
+        transition: 0.2s;
+    }
+
+    .student-table tr:hover td {
+        background: #fcfdfe;
+    }
+
+    .student-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: #eff6ff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: #2563eb;
+        font-size: 16px;
+        border: 1px solid #dbeafe;
+    }
+
+    .btn-view {
+        padding: 8px 20px;
+        background: #f1f5f9;
+        color: #475569;
+        border-radius: 10px;
+        font-weight: 700;
+        text-decoration: none;
+        font-size: 13px;
+        transition: 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-view:hover {
+        background: #0f172a;
+        color: white;
+    }
+
+    .badge-status {
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 700;
+        background: #f0fdf4;
+        color: #166534;
+    }
+</style>
+{% endblock %}
+
+{% block welcome_header %}
+<div style="display: flex; align-items: center; gap: 20px;">
+    <a href="{{ url_for('user.minhas_turmas') }}" style="width: 45px; height: 45px; border-radius: 14px; background: white; display: flex; align-items: center; justify-content: center; color: #0f172a; text-decoration: none; border: 1px solid #e2e8f0; transition: 0.2s;">
+        <i class='bx bx-chevron-left' style="font-size: 24px;"></i>
+    </a>
+    <div>
+        <h1 style="margin: 0;">{{ turma.nome }}</h1>
+        <p style="margin: 0; color: #64748b;">{{ turma.tipo }} • {{ turma.alunos|length }} inscritos ativos</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <div class="panel-header">
+        <h3>Lista de Catequistas</h3>
+        <div class="search-box">
+            <i class='bx bx-search'></i>
+            <input type="text" id="studentSearch" placeholder="Buscar aluno..." onkeyup="filterTable()">
         </div>
     </div>
-
-    <div class="header-right">
-        <div class="user-profile">
-            <div class="user-info">
-                <span class="role">Professor</span>
-                <span class="username">{{ current_user.nome }}</span>
-            </div>
-            <div class="avatar-wrapper">
-                <div class="avatar">{{ current_user.nome[0]|upper }}</div>
-                <div class="status-dot"></div>
-            </div>
-        </div>
-        <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="Sair">
-            <i class='bx bx-log-out'></i> Sair
-        </a>
-    </div>
-</header>
-
-<main class="main-content">
-    <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
-        <div class="card" style="padding: 20px; text-align: center;">
-            <span style="color: var(--text-secondary); font-size: 13px; font-weight: 600; text-transform: uppercase;">Total de Alunos</span>
-            <div style="font-size: 32px; font-weight: 700; color: var(--blue); margin-top: 5px;">{{ turma.alunos|length }}</div>
-        </div>
-    </div>
-
-    <div class="card" style="padding: 0; overflow: hidden;">
-        <div style="padding: 20px 25px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
-            <h3 style="font-size: 18px;">Lista de Catequistas</h3>
-        </div>
-        <div style="overflow-x: auto;">
-            <table style="width: 100%; border-collapse: collapse; min-width: 600px;">
-                <thead>
-                    <tr style="background: #f8fafc; text-align: left;">
-                        <th style="padding: 15px 25px; font-size: 13px; color: var(--text-secondary); font-weight: 600;">ALUNO</th>
-                        <th style="padding: 15px 25px; font-size: 13px; color: var(--text-secondary); font-weight: 600;">IDADE</th>
-                        <th style="padding: 15px 25px; font-size: 13px; color: var(--text-secondary); font-weight: 600;">DATA INSCRIÇÃO</th>
-                        <th style="padding: 15px 25px; font-size: 13px; color: var(--text-secondary); font-weight: 600; text-align: right;">AÇÕES</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for aluno in turma.alunos %}
-                    <tr style="border-bottom: 1px solid var(--border-color); transition: 0.2s;">
-                        <td style="padding: 15px 25px;">
-                            <div style="display: flex; align-items: center; gap: 12px;">
-                                <div style="width: 38px; height: 38px; border-radius: 50%; background: var(--bg-color); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--blue);">
-                                    {{ aluno.nome[0]|upper }}
-                                </div>
-                                <span style="font-weight: 600;">{{ aluno.nome }}</span>
+    
+    <div style="overflow-x: auto;">
+        <table class="student-table" id="studentTable">
+            <thead>
+                <tr>
+                    <th>Catequista</th>
+                    <th>Idade</th>
+                    <th>Data de Inscrição</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for aluno in turma.alunos %}
+                <tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <div class="student-avatar">
+                                {{ aluno.nome[0]|upper }}
                             </div>
-                        </td>
-                        <td style="padding: 15px 25px; font-size: 14px;">{{ aluno.idade }}</td>
-                        <td style="padding: 15px 25px; font-size: 14px; color: var(--text-secondary);">{{ aluno.data_cadastro.strftime('%d/%m/%Y') }}</td>
-                        <td style="padding: 15px 25px; text-align: right;">
-                            <a href="{{ url_for('user.ficha_aluno_professor', id_aluno=aluno.id) }}" class="btn-primary" style="padding: 8px 15px; font-size: 12px; border-radius: 8px; text-decoration: none;">Ver Ficha</a>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+                            <div>
+                                <span style="display: block; font-weight: 700; color: #0f172a;">{{ aluno.nome }}</span>
+                                <small style="color: #64748b; font-size: 12px;">{{ aluno.cpf or 'CPF não inf.' }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ aluno.idade }} anos</td>
+                    <td>{{ aluno.data_cadastro.strftime('%d/%m/%Y') }}</td>
+                    <td><span class="badge-status">Confirmado</span></td>
+                    <td style="text-align: right;">
+                        <a href="{{ url_for('user.ficha_aluno_professor', id_aluno=aluno.id) }}" class="btn-view">
+                            Ver Ficha <i class='bx bx-link-external'></i>
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="text-align: center; padding: 50px; color: #94a3b8;">
+                        Nenhum aluno encontrado nesta turma.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
-</main>
+</div>
+{% endblock %}
 
-</body>
-</html>
+{% block extra_js %}
+<script>
+    function filterTable() {
+        const search = document.getElementById('studentSearch').value.toLowerCase();
+        const rows = document.querySelectorAll('#studentTable tbody tr');
+        
+        rows.forEach(row => {
+            const name = row.querySelector('td:first-child').innerText.toLowerCase();
+            if (name.includes(search)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+</script>
+{% endblock %}

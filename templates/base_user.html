@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Paróquia Sagrada Família{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_v2.css') }}">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- Overlay para Mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Logo" style="width: 32px;">
+            <h2 style="font-size: 14px; font-weight: 800;">Portal Catequese</h2>
+        </div>
+        <button class="menu-toggle" id="menuToggle">
+            <i class='bx bx-menu'></i>
+        </button>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <!-- Close Button (Mobile Only) -->
+        <div class="close-sidebar" id="closeSidebar">
+            <i class='bx bx-x'></i>
+        </div>
+
+        <div class="sidebar-logo">
+            <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Logo Paróquia">
+            <div class="sidebar-logo-text">
+                <h2>Paróquia Sagrada Família</h2>
+                <span>PORTAL DO RESPONSÁVEL</span>
+            </div>
+        </div>
+
+        <nav class="nav-menu">
+            <a href="{{ url_for('user.principalPage') }}" class="nav-item {% if request.endpoint == 'user.principalPage' %}active{% endif %}">
+                <i class='bx bxs-home blue'></i> Início
+            </a>
+            <a href="{{ url_for('user.selecionar_Catequese') }}" class="nav-item {% if 'selecionar_Catequese' in request.path or 'cadastro' in request.path %}active{% endif %}">
+                <i class='bx bx-user-plus green'></i> Nova Inscrição
+            </a>
+            <a href="{{ url_for('user.verificar_situacao') }}" class="nav-item {% if 'verificar_situacao' in request.path or 'editar_aluno' in request.path or 'ver_Ficha_Usuario' in request.path %}active{% endif %}">
+                <i class='bx bx-list-ul orange'></i> Minhas Inscrições
+            </a>
+            <a href="{{ url_for('chat.usuario_comunicacao') }}" class="nav-item {% if 'usuario_comunicacao' in request.path %}active{% endif %}">
+                <i class='bx bx-message-square-dots purple'></i> Chat
+            </a>
+            <a href="https://www.bibliaonline.com.br/" target="_blank" class="nav-item">
+                <i class='bx bx-book-open sky'></i> Bíblia
+            </a>
+            <a href="{{ url_for('auth.logout') }}" class="nav-item mobile-only" style="margin-top: 10px; color: #ef4444;">
+                <i class='bx bx-log-out' style="background-color: rgba(239, 68, 68, 0.1); color: #ef4444;"></i> Sair da Conta
+            </a>
+        </nav>
+
+        <div class="sidebar-profile">
+            <div class="profile-info">
+                <div class="profile-avatar">{{ current_user.nome[0]|upper }}</div>
+                <div class="profile-text">
+                    <span class="profile-name">{{ current_user.nome }}</span>
+                    <span class="profile-role">Responsável</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="top-header">
+            <div class="welcome-text">
+                {% if request.endpoint not in ['user.principalPage', 'user.dashboard_professor', 'admin.dashboard'] %}
+                <a href="javascript:history.back()" class="btn-back">
+                    <i class='bx bx-chevron-left'></i> Voltar
+                </a>
+                {% endif %}
+                
+                {% block welcome_header %}
+                <h1>Olá, {{ current_user.nome.split()[0] }}!</h1>
+                <p>Seja bem-vindo ao portal da catequese.</p>
+                {% endblock %}
+            </div>
+            <a href="{{ url_for('auth.logout') }}" class="btn-logout">
+                <i class='bx bx-log-out'></i> Sair
+            </a>
+        </header>
+
+        {% block content %}{% endblock %}
+    </main>
+
+    {% if tem_chat_liberado %}
+    <a href="{{ url_for('chat.usuario_comunicacao') }}" class="fab-chat">
+        <i class='bx bxs-message-dots'></i> Falar com a secretaria
+    </a>
+    {% endif %}
+
+</div>
+
+<script>
+    const menuToggle = document.getElementById('menuToggle');
+    const closeSidebar = document.getElementById('closeSidebar');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+
+    function toggleMenu() {
+        sidebar.classList.toggle('open');
+        overlay.classList.toggle('visible');
+    }
+
+    if (menuToggle) menuToggle.addEventListener('click', toggleMenu);
+    if (closeSidebar) closeSidebar.addEventListener('click', toggleMenu);
+    if (overlay) overlay.addEventListener('click', toggleMenu);
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

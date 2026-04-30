@@ -1,103 +1,267 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <title>Cadastro de Aluno</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_aluno.css') }}">
-  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-</head>
+{% extends "base_user.html" %}
 
-<body>
+{% block title %}Escolha seu Curso - Paróquia Sagrada Família{% endblock %}
 
-<header>
-  <div class="logo-area">
-    <a href="{{ url_for('user.principalPage') }}" class="voltar"><i class='bx bx-left-arrow-alt'></i></a>
-    <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
-    <div class="logo-text">
-      <h1>Paróquia Sagrada Família</h1>
-      <span>Sistema de Catequese</span>
+{% block extra_css %}
+<style>
+    .selection-container {
+        padding: 40px 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .selection-header {
+        text-align: center;
+        margin-bottom: 60px;
+        animation: fadeInDown 0.8s ease-out;
+    }
+
+    .selection-header h2 {
+        font-size: 36px;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 15px;
+        letter-spacing: -1px;
+    }
+
+    .selection-header p {
+        font-size: 18px;
+        color: #64748b;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .cards-wrapper {
+        display: flex;
+        justify-content: center;
+        gap: 40px;
+        flex-wrap: wrap;
+        perspective: 1000px;
+    }
+
+    .course-card {
+        width: 400px;
+        background: white;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        text-decoration: none;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid #f1f5f9;
+        position: relative;
+    }
+
+    .course-card:hover {
+        transform: translateY(-15px) scale(1.02);
+        box-shadow: 0 20px 40px rgba(37, 99, 235, 0.15);
+        border-color: #3b82f6;
+    }
+
+    .course-image {
+        height: 280px;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: flex-end;
+        padding: 30px;
+    }
+
+    .course-image::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
+        transition: transform 0.6s ease;
+    }
+
+    .course-card:hover .course-image::before {
+        transform: scale(1.1);
+    }
+
+    .image-eucaristia::before { background-image: linear-gradient(to top, rgba(30, 58, 138, 0.9), rgba(0,0,0,0.1)), url('{{ url_for('static', filename='img/eucaristiacard.jpg') }}'); }
+    .image-crisma::before { background-image: linear-gradient(to top, rgba(88, 28, 135, 0.9), rgba(0,0,0,0.1)), url('{{ url_for('static', filename='img/crismacard.jpg') }}'); }
+
+    .course-badge {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(8px);
+        padding: 6px 15px;
+        border-radius: 20px;
+        color: white;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        border: 1px solid rgba(255,255,255,0.3);
+    }
+
+    .course-info {
+        position: relative;
+        z-index: 1;
+        color: white;
+    }
+
+    .course-info h3 {
+        font-size: 32px;
+        font-weight: 800;
+        margin-bottom: 5px;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .course-info p {
+        font-size: 15px;
+        opacity: 0.9;
+        font-weight: 500;
+    }
+
+    .course-content {
+        padding: 30px;
+        flex-grow: 1;
+        background: white;
+    }
+
+    .course-description {
+        color: #475569;
+        font-size: 16px;
+        line-height: 1.6;
+        margin-bottom: 25px;
+    }
+
+    .course-action {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #2563eb;
+        font-weight: 700;
+        font-size: 16px;
+        padding-top: 20px;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .course-action .btn-arrow {
+        width: 36px;
+        height: 36px;
+        background: #eff6ff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: 0.3s;
+    }
+
+    .course-card:hover .btn-arrow {
+        background: #2563eb;
+        color: white;
+        transform: translateX(5px);
+    }
+
+    @keyframes fadeInDown {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 900px) {
+        .course-card { width: 100%; max-width: 450px; }
+    }
+</style>
+{% endblock %}
+
+{% block welcome_header %}
+<h1>Novas Inscrições</h1>
+<p>Dê o próximo passo na jornada de fé da sua família.</p>
+{% endblock %}
+
+{% block content %}
+<div class="selection-container">
+    <div class="selection-header">
+        <h2>O que deseja cadastrar hoje?</h2>
+        <p>Selecione o sacramento desejado abaixo para iniciar o processo de inscrição online.</p>
     </div>
-  </div>
-</header>
 
-<main>
-  <h2>Cadastro de Aluno</h2>
-  <div class="subtitle">
-    Selecione o tipo de sacramento para realizar o cadastro
-  </div>
+    <div class="cards-wrapper">
+        <!-- EUCARISTIA -->
+        {% if eucaristia_lotado %}
+        <a href="javascript:void(0)" onclick="showVagasEsgotadas('Eucaristia')" class="course-card" style="opacity: 0.7; filter: grayscale(0.5);">
+        {% else %}
+        <a href="{{ url_for('user.cadastroEucaristia') }}" class="course-card">
+        {% endif %}
+            <div class="course-image image-eucaristia">
+                <div class="course-badge">Catequese Infantil</div>
+                <div class="course-info">
+                    <h3>Eucaristia</h3>
+                    <p>Primeira Comunhão</p>
+                </div>
+            </div>
+            <div class="course-content">
+                <p class="course-description">
+                    Preparação voltada para crianças entre 8 e 12 anos. Uma jornada de descoberta e amor ao Santíssimo Sacramento.
+                </p>
+                <div class="course-action">
+                    <span>Iniciar Inscrição</span>
+                    <div class="btn-arrow"><i class='bx bx-right-arrow-alt'></i></div>
+                </div>
+            </div>
+            {% if eucaristia_lotado %}
+            <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.6); backdrop-filter: blur(2px);">
+                <span style="background: #ef4444; color: white; padding: 10px 20px; border-radius: 10px; font-weight: 800; transform: rotate(-5deg); box-shadow: 0 4px 12px rgba(0,0,0,0.1);">VAGAS ESGOTADAS</span>
+            </div>
+            {% endif %}
+        </a>
 
-  <div class="cards">
-
-    <!-- EUCARISTIA -->
-    {% if eucaristia_lotado %}
-    <a href="javascript:void(0)" onclick="showVagasEsgotadas('Eucaristia')">
-    {% else %}
-    <a href="{{ url_for('user.cadastroEucaristia') }}">
-    {% endif %}
-      <div class="card">
-        <div class="card-image catequese">
-          <div>
-            <div class="card-title">Eucaristia</div>
-            <div class="card-subtitle">Preparação para a<br>Primeira Eucaristia</div>
-          </div>
-        </div>
-
-        <div class="card-body">
-          Cadastro para crianças que irão se preparar para receber a Primeira Comunhão.
-          Voltado para alunos entre 8 e 12 anos.
-        </div>
-
-        <div class="card-footer">
-          Clique para cadastrar
-          <span class="arrow">→</span>
-        </div>
-      </div>
-    </a>
-
-    <!-- CRISMA -->
-    {% if crisma_lotado %}
-    <a href="javascript:void(0)" onclick="showVagasEsgotadas('Crisma')">
-    {% else %}
-    <a href="{{ url_for('user.cadastroCrisma') }}"> 
-    {% endif %}
-      <div class="card">
-        <div class="card-image crisma">
-          <div>
-            <div class="card-title">Crismandos</div>
-            <div class="card-subtitle">Sacramento da<br>Confirmação</div>
-          </div>
-        </div>
-
-        <div class="card-body">
-          Cadastro para jovens e adultos que desejam receber o Sacramento da Confirmação.
-          Voltado para candidatos a partir de 14 anos.
-        </div>
-
-        <div class="card-footer">
-          Clique para cadastrar
-          <span class="arrow">→</span>
-        </div>
-      </div>
-    </a>
-  </div>
-</main>
-
-<!-- Modal de Aviso -->
-<div id="modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(4px);">
-    <div style="background: #fff; border-radius: 16px; padding: 35px 30px; max-width: 400px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.2);">
-        <div style="font-size: 55px; margin-bottom: 15px;">🛑</div>
-        <h3 style="margin-bottom: 10px; color: #1a1a1a; font-size: 22px;">Cadastro Indisponível</h3>
-        <p id="modal-text" style="color: #666; font-size: 15px; line-height: 1.5; margin-bottom: 30px;"></p>
-        <button onclick="closeModal()" style="background: #ef4444; color: #fff; border: none; padding: 12px 35px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 15px; transition: 0.2s;" onmouseover="this.style.backgroundColor='#dc2626'" onmouseout="this.style.backgroundColor='#ef4444'">Entendido</button>
+        <!-- CRISMA -->
+        {% if crisma_lotado %}
+        <a href="javascript:void(0)" onclick="showVagasEsgotadas('Crisma')" class="course-card" style="opacity: 0.7; filter: grayscale(0.5);">
+        {% else %}
+        <a href="{{ url_for('user.cadastroCrisma') }}" class="course-card"> 
+        {% endif %}
+            <div class="course-image image-crisma">
+                <div class="course-badge">Jovens e Adultos</div>
+                <div class="course-info">
+                    <h3>Crismandos</h3>
+                    <p>Confirmação do Batismo</p>
+                </div>
+            </div>
+            <div class="course-content">
+                <p class="course-description">
+                    Destinado a jovens a partir de 14 anos e adultos. O fortalecimento dos dons do Espírito Santo para a vida cristã.
+                </p>
+                <div class="course-action">
+                    <span>Iniciar Inscrição</span>
+                    <div class="btn-arrow"><i class='bx bx-right-arrow-alt'></i></div>
+                </div>
+            </div>
+            {% if crisma_lotado %}
+            <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.6); backdrop-filter: blur(2px);">
+                <span style="background: #ef4444; color: white; padding: 10px 20px; border-radius: 10px; font-weight: 800; transform: rotate(-5deg); box-shadow: 0 4px 12px rgba(0,0,0,0.1);">VAGAS ESGOTADAS</span>
+            </div>
+            {% endif %}
+        </a>
     </div>
 </div>
 
+<!-- Modal de Aviso -->
+<div id="modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15,23,42,0.6); z-index: 1000; justify-content: center; align-items: center; backdrop-filter: blur(6px);">
+    <div style="background: #fff; border-radius: 24px; padding: 40px; max-width: 450px; text-align: center; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);">
+        <div style="width: 80px; height: 80px; background: #fee2e2; color: #ef4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 40px; margin: 0 auto 20px;">
+            <i class='bx bx-error-circle'></i>
+        </div>
+        <h3 style="margin-bottom: 10px; color: #0f172a; font-size: 24px; font-weight: 800;">Vagas Esgotadas</h3>
+        <p id="modal-text" style="color: #64748b; font-size: 16px; line-height: 1.6; margin-bottom: 30px;"></p>
+        <button onclick="closeModal()" style="width: 100%; background: #0f172a; color: #fff; border: none; padding: 14px; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 16px; transition: 0.2s;">Entendido</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
 <script>
     function showVagasEsgotadas(curso) {
         const msg = curso === 'Eucaristia' 
-            ? "As vagas para a turma de Eucaristia estão esgotadas no momento."
-            : "As vagas para as turmas de Crisma (Jovens e Adultos) estão totalmente esgotadas.";
+            ? "Pedimos desculpas, mas as vagas para as turmas de Eucaristia deste ciclo já foram preenchidas."
+            : "No momento, não temos vagas disponíveis para as turmas de Crisma (Jovens e Adultos).";
             
         document.getElementById('modal-text').innerText = msg;
         document.getElementById('modal-overlay').style.display = 'flex';
@@ -107,8 +271,4 @@
         document.getElementById('modal-overlay').style.display = 'none';
     }
 </script>
-
-
-
-</body>
-</html>
+{% endblock %}

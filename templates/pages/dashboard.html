@@ -1,86 +1,97 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-<meta charset="UTF-8">
-<title>Paróquia Sagrada Família</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% extends "base_user.html" %}
 
-</head>
+{% block title %}Painel do Usuário - Paróquia Sagrada Família{% endblock %}
 
-<body>
+{% block welcome_header %}
+<h1>Olá, {{ current_user.nome.split()[0] }}!</h1>
+<p>Seja bem-vindo ao portal da catequese. Acompanhe suas inscrições e avisos.</p>
+{% endblock %}
 
-<!-- HEADER -->
-<header class="header">
-  <div class="header-left">
-        <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
-        <div class="title-box">
-            <h1>Paróquia Sagrada Família</h1>
-            <p>Catequese & Crisma</p>
+{% block content %}
+<!-- Stats Row -->
+<div class="stats-row">
+    <div class="stat-card blue-border">
+        <div class="stat-content">
+            <span class="stat-title">MINHAS INSCRIÇÕES</span>
+            <span class="stat-value">{{ total_inscricoes }}</span>
+            <span class="stat-desc">Total de processos realizados</span>
         </div>
+        <div class="stat-icon"><i class='bx bxs-group'></i></div>
     </div>
 
-    <div class="header-right">
-        <div class="user-profile">
-            <div class="user-info">
-                <span class="role">Responsável</span>
-                <span class="username">{{ current_user.nome }}</span>
-            </div>
-            <div class="avatar-wrapper">
-                <div class="avatar">{{ current_user.nome[0]|upper }}</div>
-                <div class="status-dot"></div>
-            </div>
+    <div class="stat-card green-border">
+        <div class="stat-content">
+            <span class="stat-title">INSCRIÇÕES APROVADAS</span>
+            <span class="stat-value">{{ total_aprovadas }}</span>
+            <span class="stat-desc">Catequizandos confirmados</span>
         </div>
-        <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="Sair">
-            <i class='bx bx-log-out'></i> Sair
-        </a>
+        <div class="stat-icon"><i class='bx bx-check'></i></div>
     </div>
-</header>
-
-<div class="wrapper">
-
-  <div class="grid">
-
-    <!-- MENU -->
-    <div class="menu">
-      <h2>Menu Principal</h2>
-      
-      <!-- Navegação principal do usuário -->
-      <a href="{{ url_for('user.selecionar_Catequese') }}"><button class="btn blue">Cadastro de Aluno</button></a>
-      <a href="{{ url_for('user.verificar_situacao') }}"><button class="btn green">Verificar Situação</button></a>
-      <a href="{{ url_for('chat.usuario_comunicacao') }}"><button class="btn blue" style="background: #0ea5e9;">💬 Chat / Comunicação</button></a>
-      <a href="https://www.bibliaonline.com.br/" target="_blank" style="text-decoration: none;"><button class="btn purple">Bíblia Online</button></a>
-    </div>
-
-    <!-- CONTEÚDO -->
-    <div class="content">
-
-      <div class="card">
-        <h2>Avisos Importantes</h2>
-
-        <div class="aviso blue-aviso">
-          <h3>Início das Aulas de Catequese</h3>
-          <p>As aulas de preparação para a Primeira Eucaristia iniciarão no dia 05 de abril de 2026. Não esqueça de realizar o cadastro dos alunos.</p>
-          <small>Publicado em 20/03/2026</small>
-        </div>
-
-        <div class="aviso purple-aviso">
-          <h3>Reunião de Pais</h3>
-          <p>Convidamos todos os pais e responsáveis para a reunião informativa que acontecerá no dia 30/03/2026 às 14h no salão paroquial.</p>
-          <small>Publicado em 18/03/2026</small>
-        </div>
-
-        </div>
-
-      </div>
-
-    </div>
-
-  </div>
-
 </div>
 
+<!-- Content Grid -->
+<div class="content-grid">
+    
+    <!-- Mural de Avisos -->
+    <div class="panel">
+        <div class="panel-header">
+            <div class="panel-icon blue"><i class='bx bxs-bell'></i></div>
+            <h2>Mural de Avisos</h2>
+        </div>
+        <p style="font-size: 13px; color: #64748b; margin-bottom: 20px; margin-top: -10px;">Fique por dentro dos avisos importantes da paróquia.</p>
 
+        <div class="panel-list">
+            {% for aviso in avisos %}
+            <div class="list-item">
+                <div class="item-info">
+                    <div class="item-icon {{ 'yellow' if aviso.tipo == 'aviso' else 'purple' }}">
+                        <i class="bx {{ 'bx-megaphone' if aviso.tipo == 'aviso' else 'bx-calendar-event' }}"></i>
+                    </div>
+                    <div class="item-text">
+                        <h3>{{ aviso.titulo }}</h3>
+                        <p>{{ aviso.conteudo[:80] ~ '...' if aviso.conteudo|length > 80 else aviso.conteudo }}</p>
+                    </div>
+                </div>
+                <div class="item-meta">
+                    <span class="item-date">{{ aviso.data_publicacao.strftime('%d/%m/%Y • %H:%M') if aviso.data_publicacao else '' }}</span>
+                    <span class="badge {{ 'warning' if aviso.tipo == 'aviso' else 'info' }}">{{ 'Importante' if aviso.tipo == 'aviso' else 'Evento' }}</span>
+                </div>
+            </div>
+            {% else %}
+            <p style="text-align: center; color: #94a3b8; font-size: 13px; padding: 20px;">Nenhum aviso publicado.</p>
+            {% endfor %}
+        </div>
+        
+        <a href="#" class="see-all">Ver todos os avisos ></a>
+    </div>
 
-</body>
-</html>
+    <!-- Compromissos -->
+    <div class="panel">
+        <div class="panel-header">
+            <div class="panel-icon purple"><i class='bx bx-calendar'></i></div>
+            <h2>Próximos compromissos</h2>
+        </div>
+
+        <div class="agenda-list">
+            {% for comp in compromissos %}
+            <div class="agenda-item">
+                <div class="agenda-date">
+                    <span class="day">{{ comp.data_publicacao.strftime('%d') if comp.data_publicacao else '--' }}</span>
+                    <span class="month">{{ comp.data_publicacao.strftime('%b') if comp.data_publicacao else '--' }}</span>
+                    <div class="agenda-dot blue"></div>
+                </div>
+                <div class="agenda-content">
+                    <h3>{{ comp.titulo }}</h3>
+                    <p>{{ comp.curso }}</p>
+                </div>
+            </div>
+            {% else %}
+            <p style="text-align: center; color: #94a3b8; font-size: 13px; padding: 20px;">Nenhum compromisso marcado.</p>
+            {% endfor %}
+        </div>
+
+        <a href="#" class="see-all">Ver todos os compromissos ></a>
+    </div>
+
+</div>
+{% endblock %}

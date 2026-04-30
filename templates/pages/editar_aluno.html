@@ -1,66 +1,30 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Editar Ficha - {{ aluno.nome }}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_Catequese.css') }}">
-    <style>
-        .doc-alert {
-            background: #fff8f1;
-            border-left: 4px solid #f59e0b;
-            padding: 15px;
-            margin-bottom: 20px;
-            border-radius: 4px;
-            font-size: 0.9em;
-            color: #92400e;
-        }
-        .doc-status-indicator {
-            display: inline-block;
-            margin-left: 10px;
-            font-size: 0.85em;
-            padding: 3px 8px;
-            border-radius: 12px;
-            font-weight: bold;
-        }
-        .status-aprovado { background: #dcfce7; color: #166534; }
-        .status-desaprovado { background: #fee2e2; color: #991b1b; }
-        .status-pendencia { background: #fef3c7; color: #92400e; }
-        .status-analise { background: #e0f2fe; color: #0369a1; }
-    </style>
-</head>
+{% extends "base_user.html" %}
 
-<body>
+{% block title %}Editar Ficha - {{ aluno.nome }}{% endblock %}
 
-<header class="header">
-    <div class="header-left">
-        <a href="{{ url_for('user.principalPage') }}" class="voltar-btn">
-            <i class='bx bx-arrow-back'></i>
-        </a>
-        <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Paróquia Sagrada Família">
-        <div class="header-text">
-            <h1>Paróquia Sagrada Família</h1>
-            <span>Edição de Ficha</span>
-        </div>
-        <!-- Avatar e logout -->
-        <div class="avatar-wrapper">
-            <div class="avatar">{{ current_user.nome[0]|upper }}</div>
-            <div class="status-dot"></div>
-        </div>
-        <a href="{{ url_for('auth.logout') }}" class="logout-btn" title="Sair">
-            <i class='bx bx-log-out'></i> Sair
-        </a>
-    </div>
-</header>
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_Catequese.css') }}">
+<style>
+    /* Ajustes específicos */
+    .card { margin: 0 !important; }
+    .doc-alert { background: #fff8f1; border-left: 4px solid #f59e0b; padding: 15px; margin-bottom: 20px; border-radius: 4px; font-size: 0.9em; color: #92400e; }
+    .doc-status-indicator { display: inline-block; margin-left: 10px; font-size: 0.85em; padding: 3px 8px; border-radius: 12px; font-weight: bold; }
+    .status-aprovado { background: #dcfce7; color: #166534; }
+    .status-desaprovado { background: #fee2e2; color: #991b1b; }
+    .status-pendencia { background: #fef3c7; color: #92400e; }
+    .status-analise { background: #e0f2fe; color: #0369a1; }
+</style>
+{% endblock %}
 
+{% block welcome_header %}
+<h1>Edição de Ficha</h1>
+<p>{{ aluno.curso }} - ID #{{ aluno.id }}</p>
+{% endblock %}
+
+{% block content %}
 <div class="container">
     <div class="card">
-
         <form action="/editar_aluno/{{ aluno.id }}" method="POST" enctype="multipart/form-data">
-
-            <div class="title">Atualizar Dados</div>
-            <div class="subtitle">{{ aluno.curso }} - ID #{{ aluno.id }}</div>
-
             {% if error_message %}
             <div style="background-color: #fee2e2; border: 1px solid #ef4444; color: #991b1b; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
                 {{ error_message }}
@@ -124,10 +88,6 @@
                         <input id="telefone_responsavel" name="telefone_responsavel" type="text" value="{{ responsavel.telefone_responsavel if responsavel else '' }}" required>
                     </div>
                 </div>
-                <div class="form-group">
-                    <label>E-mail *</label>
-                    <input id="email_responsavel" name="email_responsavel" type="email" value="{{ responsavel.email_responsavel if responsavel else '' }}" required>
-                </div>
             </div>
 
             <div class="section">
@@ -162,7 +122,9 @@
                         <div id="cep-erro" style="display: none; background: #fff1f2; border: 1px solid #fda4af; color: #9f1239; padding: 15px; border-radius: 10px; margin-top: 10px; font-size: 0.9em; line-height: 1.5;"></div>
                     </div>
                 </div>
-               <div class="section">
+            </div>
+
+            <div class="section">
                 <h3>Documentos Necessários</h3>
                 <p style="font-size: 0.85em; color: #64748b; margin-bottom: 20px;">Clique nos documentos abaixo para visualizar o arquivo atual ou escolha um novo para substituir.</p>
 
@@ -194,7 +156,6 @@
                         </div>
 
                         <div style="display: flex; gap: 20px; align-items: center;">
-                            <!-- Preview do Documento Atual -->
                             <div class="doc-preview-box" style="width: 80px; height: 80px; border-radius: 8px; border: 2px dashed #cbd5e1; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #f8fafc; flex-shrink: 0;">
                                 {% if doc_obj %}
                                     {% if doc_obj.caminho_arquivo.endswith('.pdf') %}
@@ -209,7 +170,6 @@
                                 {% endif %}
                             </div>
 
-                            <!-- Botão de Upload -->
                             <div style="flex: 1;">
                                 <div class="file-box" {% if doc_obj and doc_obj.status in ['desaprovado', 'pendencia'] %}style="border-color: #ef4444; background: #fef2f2;"{% endif %}>
                                     <button type="button" onclick="upload('{{ slug }}')" style="background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; padding: 8px 12px; border-radius: 6px; font-weight: 600; cursor: pointer;">
@@ -237,11 +197,6 @@
                     {{ render_doc_input('eucaristia', 'Lembrança da 1ª Eucaristia', 'Comprovante de realização da primeira comunhão.') }}
                     {{ render_doc_input('batismo_cert', 'Certidão de Batismo', 'Cópia legível da certidão de batismo.') }}
                 {% endif %}
-                
-                <div class="form-group" style="margin-top: 20px;">
-                    <label style="font-weight: 700; color: #0f172a;">Observações Adicionais</label>
-                    <textarea id="observacoes" name="observacoes" placeholder="Caso deseje adicionar algo ao avaliador" style="width: 100%; padding: 12px; border-radius: 8px; border: 1.5px solid #e2e8f0; font-family: inherit; margin-top: 8px;"></textarea>
-                </div>
             </div>
 
             <div class="buttons">
@@ -250,9 +205,10 @@
         </form>
     </div>
 </div>
+{% endblock %}
 
+{% block extra_js %}
 <script>
-// Máscara para o CEP
 document.getElementById('cep').addEventListener('input', (e) => {
     let v = e.target.value.replace(/\D/g, "");
     if (v.length > 5) v = v.substring(0, 5) + "-" + v.substring(5, 8);
@@ -264,111 +220,40 @@ async function buscarCEP() {
     const cep = inputCep.value.replace(/\D/g, "");
     const erroElement = document.getElementById('cep-erro');
     
-    const bairrosPermitidos = [
-        "Jardim das Nações", "Jd. das Nações", "Jd das Nações", "Jardim Nacoes",
-        "Independência", "Vila São Geraldo", "Jardim Santa Clara", 
-        "Estiva", "Vila Jaboticabeiras", "Centro", "Jardim Bela Vista", 
-        "Parque São Cristóvão", "Jardim Eulália", "Jardim Baronesa", "Vila Aparecida",
-        "Parque Tabaeté", "Santa Luzia", "Jardim Mourisco", "Jardim Maria Augusta", 
-        "Vila Edmundo", "Chácara do Visconde", "Vila Olímpia", "Vila Paulista", 
-        "Jardim Ana Emília", "Chácara Dr. Hipólito", "Vila São José", 
-        "Vila Nossa Senhora das Graças", "Jardim Humaitá", "Parque Senhor do Bonfim", 
-        "Vila Marli", "Jardim das Bandeiras", "Vila Areão", "Barranco", "Monção"
-    ];
-
     if (cep.length !== 8) return;
     
     erroElement.style.display = 'none';
     inputCep.style.borderColor = "#cbd5e1";
-    
-    const originalPlaceholder = inputCep.placeholder;
-    inputCep.placeholder = "Buscando...";
     inputCep.disabled = true;
 
     try {
         const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
-        if (!response.ok) throw new Error("Erro de conexão");
         const data = await response.json();
-        
         inputCep.disabled = false;
-        inputCep.placeholder = originalPlaceholder;
 
         if (data.erro) {
             erroElement.innerText = "CEP não encontrado.";
             erroElement.style.display = 'block';
-            inputCep.style.borderColor = "#ef4444";
             return;
         }
 
-        const cidadeRef = "Taubate";
-        const cidadeApi = (data.localidade || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
-        if (cidadeApi.toLowerCase() !== cidadeRef.toLowerCase()) {
-            erroElement.innerText = "Sistema limitado a Taubaté.";
-            erroElement.style.display = 'block';
-            inputCep.style.borderColor = "#ef4444";
-            document.querySelector('.btn-submit').disabled = true;
-            return;
-        }
-
-        // Preenche campos para qualquer endereço de Taubaté
         document.getElementById('endereco').value = data.logradouro || "";
         document.getElementById('bairro').value = data.bairro || "";
         document.getElementById('cidade').value = data.localidade || "";
         const selectEstado = document.querySelector('select[name="estado"]');
         if (selectEstado) selectEstado.value = data.uf;
-
-        const bairroRetornado = (data.bairro || "").trim();
-        const normalizeStr = (str) => str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "").replace(/\./g, "");
-        const bairroValido = bairrosPermitidos.some(b => normalizeStr(b) === normalizeStr(bairroRetornado));
-
-        const btnSubmit = document.querySelector('.btn-submit');
-
-        if (!bairroValido) {
-            erroElement.innerHTML = `<strong>Fora do Raio:</strong> O bairro <strong>${bairroRetornado}</strong> está além do limite de 3km da Paróquia Sagrada Família (Jardim das Nações). A alteração não pode ser salva com este endereço.`;
-            erroElement.style.display = 'block';
-            inputCep.style.borderColor = "#f59e0b";
-            btnSubmit.disabled = true;
-            btnSubmit.style.opacity = "0.5";
-            btnSubmit.style.cursor = "not-allowed";
-            return;
-        }
-        
-        // Se chegou aqui, é Taubaté E está no raio
-        btnSubmit.disabled = false;
-        btnSubmit.style.opacity = "1";
-        btnSubmit.style.cursor = "pointer";
-        
-        if (data.logradouro) {
-            document.getElementById('endereco').focus();
-        }
         
     } catch (error) {
         inputCep.disabled = false;
-        inputCep.placeholder = originalPlaceholder;
         erroElement.innerText = "Erro ao consultar CEP.";
         erroElement.style.display = 'block';
     }
 }
 
-document.getElementById('cep').addEventListener('keyup', (e) => {
-    if (e.target.value.replace(/\D/g, "").length === 8) buscarCEP();
-});
-
-function upload(id){
-    document.getElementById(id).click();
-}
-
+function upload(id){ document.getElementById(id).click(); }
 function showFile(input, spanId){
     const nome = input.files[0]?.name || "Nenhum arquivo novo escolhido";
     document.getElementById(spanId).innerText = nome;
 }
-    // Melhora a navegação do botão voltar do navegador
-    window.onpopstate = function() {
-        window.location.replace("{{ url_for('user.principalPage') }}");
-    };
-    history.pushState({}, '');
 </script>
-
-</body>
-</html>
+{% endblock %}

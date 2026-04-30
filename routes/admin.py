@@ -23,7 +23,24 @@ def dashboard():
     recentes = Catequisando.query.order_by(Catequisando.id.desc()).limit(5).all()
     qtd_e = Catequisando.query.filter_by(curso="Eucaristia").count()
     qtd_c = Catequisando.query.filter_by(curso="Crisma").count()
-    return render_template('pages/test_admin.html', recentes=recentes, qtd_eucaristia=qtd_e, qtd_crismandos=qtd_c)
+
+    todos_alunos = Catequisando.query.all()
+    qtd_aprovados = 0
+    qtd_analise = 0
+    qtd_pendencias = 0
+    
+    for a in todos_alunos:
+        status_texto, _ = calcular_status_inscricao(a)
+        if status_texto == 'Aprovado':
+            qtd_aprovados += 1
+        elif status_texto == 'Em Análise':
+            qtd_analise += 1
+        else:
+            qtd_pendencias += 1
+
+    return render_template('pages/test_admin.html', recentes=recentes, qtd_eucaristia=qtd_e, 
+                           qtd_crismandos=qtd_c, qtd_aprovados=qtd_aprovados, 
+                           qtd_analise=qtd_analise, qtd_pendencias=qtd_pendencias)
 
 @admin_bp.route('/admin/comunicados', methods=['GET', 'POST'])
 @login_required_nivel(2)
