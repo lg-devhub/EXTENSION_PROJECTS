@@ -70,6 +70,8 @@ class Catequisando(database.Model):
     status = database.Column(database.String(50), default="analise") 
     instituicao_ensino = database.Column(database.String(150))
     serie_ano_grau = database.Column(database.String(50))
+    telefone_aluno = database.Column(database.String(20)) # Para Crisma
+    observacoes = database.Column(database.Text) # Informações adicionais
     id_turma = database.Column(database.Integer, database.ForeignKey('turmas.id'), nullable=True)
     texto_retorno = database.Column(database.Text, nullable=True) # Observações do Admin
     

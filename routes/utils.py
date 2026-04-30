@@ -51,7 +51,14 @@ def calcular_status_inscricao(aluno):
     # Caso contrário, calcular baseado nos documentos enviados
     docs = Documento.query.filter_by(id_catequisando=aluno.id).all()
     docs_status = {d.tipo_documento: d.status for d in docs}
-    obrigatorios = DOCS_OBRIGATORIOS.get(aluno.curso, [])
+    
+    # Clona a lista de obrigatórios para não afetar o dicionário global
+    obrigatorios = list(DOCS_OBRIGATORIOS.get(aluno.curso, []))
+    
+    # Se não for batizado, a certidão de batismo NÃO é obrigatória
+    if aluno.batizado == 'Não':
+        if 'batismo' in obrigatorios: obrigatorios.remove('batismo')
+        if 'batismo_cert' in obrigatorios: obrigatorios.remove('batismo_cert')
     
     faltando = []
     em_analise = []
@@ -62,14 +69,24 @@ def calcular_status_inscricao(aluno):
         status = docs_status.get(doc_tipo)
         label = next((d.nome_documento for d in docs if d.tipo_documento == doc_tipo), doc_tipo)
         
+        # Mapeamento amigável para slugs técnicos caso o documento não exista
+        label_map = {
+            'batismo': 'Certidão de Batismo',
+            'doc_id': 'Documento de Identidade',
+            'foto': 'Foto 3x4',
+            'comprovante': 'Comprovante de Endereço',
+            'certidao_nascimento': 'Certidão de Nascimento',
+            'eucaristia': 'Lembrança da Eucaristia',
+            'batismo_cert': 'Certidão de Batismo'
+        }
         if not status:
-            faltando.append(label)
+            faltando.append(label_map.get(doc_tipo, label))
         elif status == 'analise':
-            em_analise.append(label)
+            em_analise.append(label_map.get(doc_tipo, label))
         elif status == 'pendencia':
-            pendencias.append(label)
+            pendencias.append(label_map.get(doc_tipo, label))
         elif status == 'desaprovado':
-            divergencias.append(label)
+            divergencias.append(label_map.get(doc_tipo, label))
     
     if divergencias:
         return "Divergência na documentação", divergencias

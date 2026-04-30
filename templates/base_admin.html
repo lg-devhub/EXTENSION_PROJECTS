@@ -46,22 +46,22 @@
                 <i class='bx bxs-dashboard blue'></i> Início
             </a>
             <a href="{{ url_for('admin.alunos_catequese') }}" class="nav-item {% if 'alunos_catequese' in request.path or 'visualizar_ficha' in request.path %}active{% endif %}">
-                <i class='bx bxs-user-detail green'></i> Alunos Eucaristia
+                <i class='bx bxs-user-detail green'></i> Eucaristia
             </a>
             <a href="{{ url_for('admin.crismandos') }}" class="nav-item {% if 'crismandos' in request.path %}active{% endif %}">
-                <i class='bx bxs-user-account orange'></i> Alunos Crisma
+                <i class='bx bxs-user-account orange'></i> Crismandos
             </a>
             <a href="{{ url_for('admin.turmas') }}" class="nav-item {% if 'turmas' in request.path %}active{% endif %}">
-                <i class='bx bxs-group purple'></i> Turmas
+                <i class='bx bxs-group purple'></i> Gerenciar Turmas
             </a>
             <a href="{{ url_for('admin.comunicados') }}" class="nav-item {% if 'comunicados' in request.path %}active{% endif %}">
-                <i class='bx bxs-megaphone sky'></i> Mural
+                <i class='bx bxs-megaphone sky'></i> Publicar Comunicados
             </a>
             <a href="{{ url_for('admin.cronograma') }}" class="nav-item {% if 'cronograma' in request.path %}active{% endif %}">
                 <i class='bx bxs-calendar orange'></i> Cronograma
             </a>
             <a href="{{ url_for('admin.configuracoes') }}" class="nav-item {% if 'configuracoes' in request.path %}active{% endif %}">
-                <i class='bx bxs-cog blue'></i> Configurações
+                <i class='bx bxs-cog blue'></i> Configurações do Sistema
             </a>
             <a href="{{ url_for('auth.logout') }}" class="nav-item mobile-only" style="margin-top: 10px; color: #ef4444;">
                 <i class='bx bx-log-out' style="background-color: rgba(239, 68, 68, 0.1); color: #ef4444;"></i> Sair da Conta

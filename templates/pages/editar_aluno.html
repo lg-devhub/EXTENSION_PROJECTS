@@ -54,7 +54,7 @@
                     </div>
                     <div class="form-group">
                         <label>Batizado *</label>
-                        <select id="batizado" name="batizado" required>
+                        <select id="batizado" name="batizado" required onchange="toggleBatismo()">
                             <option value="Sim" {% if aluno.batizado == 'Sim' %}selected{% endif %}>Sim</option>
                             <option value="Não" {% if aluno.batizado == 'Não' %}selected{% endif %}>Não</option>
                         </select>
@@ -69,6 +69,16 @@
                         <label>Série/ano/grau *</label>
                         <input id="serie_ano_grau" name="serie_ano_grau" type="text" value="{{ aluno.serie_ano_grau or '' }}" required>
                     </div>
+                </div>
+                {% if aluno.curso == 'Crisma' %}
+                <div class="form-group">
+                    <label>Telefone do Aluno</label>
+                    <input id="telefone_aluno" name="telefone_aluno" type="text" value="{{ aluno.telefone_aluno or '' }}" placeholder="(00) 00000-0000">
+                </div>
+                {% endif %}
+                <div class="form-group">
+                    <label>Observações</label>
+                    <textarea id="observacoes" name="observacoes" placeholder="Informações adicionais...">{{ aluno.observacoes or '' }}</textarea>
                 </div>
             </div>
 
@@ -129,14 +139,15 @@
                 <p style="font-size: 0.85em; color: #64748b; margin-bottom: 20px;">Clique nos documentos abaixo para visualizar o arquivo atual ou escolha um novo para substituir.</p>
 
                 {% macro render_doc_input(slug, label, desc) %}
-                    {% set doc_obj = none %}
+                    {% set ns = namespace(doc_obj=none) %}
                     {% for d in documentos %}
                         {% if d.tipo_documento == slug %}
-                            {% set doc_obj = d %}
+                            {% set ns.doc_obj = d %}
                         {% endif %}
                     {% endfor %}
+                    {% set doc_obj = ns.doc_obj %}
 
-                    <div class="form-group" style="margin-bottom: 30px; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 20px; background: #fff;">
+                    <div class="form-group" id="container-{{ slug }}" style="margin-bottom: 30px; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 20px; background: #fff;">
                         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
                             <div>
                                 <label style="font-weight: 700; color: #0f172a; margin: 0; display: block;">{{ label }}</label>
@@ -156,7 +167,7 @@
                         </div>
 
                         <div style="display: flex; gap: 20px; align-items: center;">
-                            <div class="doc-preview-box" style="width: 80px; height: 80px; border-radius: 8px; border: 2px dashed #cbd5e1; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #f8fafc; flex-shrink: 0;">
+                            <a href="{{ url_for('static', filename=doc_obj.caminho_arquivo) if doc_obj else '#' }}" target="_blank" class="doc-preview-box" style="width: 80px; height: 80px; border-radius: 8px; border: 2px dashed #cbd5e1; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #f8fafc; flex-shrink: 0; text-decoration: none; cursor: {{ 'pointer' if doc_obj else 'default' }};">
                                 {% if doc_obj %}
                                     {% if doc_obj.caminho_arquivo.endswith('.pdf') %}
                                         <i class='bx bxs-file-pdf' style="font-size: 32px; color: #ef4444;"></i>
@@ -168,7 +179,7 @@
                                 {% else %}
                                     <i class='bx bx-image-add' style="font-size: 32px; color: #94a3b8;"></i>
                                 {% endif %}
-                            </div>
+                            </a>
 
                             <div style="flex: 1;">
                                 <div class="file-box" {% if doc_obj and doc_obj.status in ['desaprovado', 'pendencia'] %}style="border-color: #ef4444; background: #fef2f2;"{% endif %}>
@@ -255,5 +266,23 @@ function showFile(input, spanId){
     const nome = input.files[0]?.name || "Nenhum arquivo novo escolhido";
     document.getElementById(spanId).innerText = nome;
 }
+
+function toggleBatismo() {
+    const batizado = document.getElementById('batizado').value;
+    // Tenta encontrar o container do batismo tanto para Eucaristia (batismo) quanto para Crisma (batismo_cert)
+    const containerEuc = document.getElementById('container-batismo');
+    const containerCri = document.getElementById('container-batismo_cert');
+    
+    if (batizado === 'Não') {
+        if (containerEuc) containerEuc.style.display = 'none';
+        if (containerCri) containerCri.style.display = 'none';
+    } else {
+        if (containerEuc) containerEuc.style.display = 'block';
+        if (containerCri) containerCri.style.display = 'block';
+    }
+}
+
+// Inicializa o estado
+document.addEventListener('DOMContentLoaded', toggleBatismo);
 </script>
 {% endblock %}

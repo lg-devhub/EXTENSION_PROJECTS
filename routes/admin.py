@@ -335,7 +335,27 @@ def atualizar_documento_status(id):
 @login_required_nivel(2)
 def configuracoes():
     limites = {c.chave: c.valor for c in Configuracao.query.all()}
-    return render_template('pages/admin_config.html', limites=limites)
+    professores = Usuario.query.filter_by(nivel=3).all()
+    
+    # Contagens atuais para exibição de vagas
+    qtd_eucaristia = Catequisando.query.filter_by(curso="Eucaristia").count()
+    crismandos = Catequisando.query.filter_by(curso="Crisma").all()
+    
+    qtd_j = 0
+    qtd_a = 0
+    for c in crismandos:
+        if c.idade:
+            idade = (datetime.now() - datetime.strptime(c.idade, '%Y-%m-%d')).days // 365
+            if idade <= 17: qtd_j += 1
+            else: qtd_a += 1
+            
+    stats = {
+        'eucaristia': qtd_eucaristia,
+        'crisma_jovens': qtd_j,
+        'crisma_adultos': qtd_a
+    }
+    
+    return render_template('pages/admin_config.html', limites=limites, professores=professores, stats=stats)
 
 @admin_bp.route('/admin/salvar_limites', methods=['POST'])
 @login_required_nivel(2)
@@ -359,6 +379,17 @@ def adicionar_membro():
                   senha=generate_password_hash(data.get('senha')),
                   codigo=f"{data.get('nivel')}{os.urandom(2).hex()}", nivel=int(data.get('nivel')))
     database.session.add(novo)
+    database.session.commit()
+    return jsonify({"success": True})
+
+@admin_bp.route('/admin/deletar_membro/<int:id>', methods=['POST'])
+@login_required_nivel(2)
+def deletar_membro(id):
+    user = Usuario.query.get_or_404(id)
+    if user.nivel == 2: # Segurança: Não deixa deletar admin por aqui
+        return jsonify({"success": False, "message": "Não é possível deletar um administrador."}), 403
+    
+    database.session.delete(user)
     database.session.commit()
     return jsonify({"success": True})
 

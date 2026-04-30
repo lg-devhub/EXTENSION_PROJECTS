@@ -49,8 +49,10 @@
 
 <!-- Painel Adicionar Professor -->
 <div id="addMembroPanel" class="settings-panel">
-    <h3 style="margin-bottom: 25px; font-size: 18px;">Cadastrar Novo Professor</h3>
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+    <h3 style="margin-bottom: 10px; font-size: 18px;">Cadastrar Novo Professor</h3>
+    <p style="font-size: 13px; color: #64748b; margin-bottom: 25px;">Crie novas contas de acesso para os catequistas do sistema.</p>
+    
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 25px;">
         <div class="form-group">
             <label>Nome Completo</label>
             <input type="text" id="membroNome" class="form-input" placeholder="Ex: João da Silva">
@@ -59,35 +61,82 @@
             <label>E-mail de Acesso</label>
             <input type="email" id="membroEmail" class="form-input" placeholder="joao@email.com">
         </div>
-        <div class="form-group" style="grid-column: 1 / -1;">
+        <div class="form-group">
             <label>Senha Provisória</label>
-            <input type="password" id="membroSenha" class="form-input" placeholder="Crie uma senha segura">
+            <input type="password" id="membroSenha" class="form-input" placeholder="Senha segura">
         </div>
     </div>
-    <div style="display: flex; gap: 10px; margin-top: 10px;">
-        <button class="btn-logout" style="background: #2563eb; color: white; border: none; padding: 12px 30px;" onclick="salvarMembro()">Criar Conta</button>
+
+    <div style="display: flex; gap: 10px; margin-bottom: 40px;">
+        <button class="btn-logout" style="background: #2563eb; color: white; border: none; padding: 12px 30px;" onclick="salvarMembro()">Criar Conta Agora</button>
         <button class="btn-logout" onclick="hidePanels()">Cancelar</button>
+    </div>
+
+    <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-bottom: 30px;">
+
+    <h3 style="margin-bottom: 10px; font-size: 16px;">Professores Ativos</h3>
+    <p style="font-size: 13px; color: #64748b; margin-bottom: 20px;">Lista de usuários com permissão de professor.</p>
+
+    <!-- Lista de Professores -->
+    <div id="listaProfessores">
+        <div style="background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; overflow: hidden;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 14px;">
+                <thead style="background: #f1f5f9;">
+                    <tr>
+                        <th style="padding: 12px 20px; color: #64748b; font-weight: 700; text-transform: uppercase; font-size: 11px;">Nome</th>
+                        <th style="padding: 12px 20px; color: #64748b; font-weight: 700; text-transform: uppercase; font-size: 11px;">E-mail</th>
+                        <th style="padding: 12px 20px; color: #64748b; font-weight: 700; text-transform: uppercase; font-size: 11px; text-align: right;">Ação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prof in professores %}
+                    <tr style="border-top: 1px solid #e2e8f0;">
+                        <td style="padding: 12px 20px; font-weight: 600; color: #0f172a;">{{ prof.nome }}</td>
+                        <td style="padding: 12px 20px; color: #64748b;">{{ prof.email }}</td>
+                        <td style="padding: 12px 20px; text-align: right;">
+                            <button onclick="deletarMembro({{ prof.id }})" style="background: none; border: none; color: #ef4444; cursor: pointer; font-size: 18px;" title="Remover"><i class='bx bx-trash'></i></button>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" style="padding: 30px; text-align: center; color: #94a3b8;">Nenhum professor cadastrado ainda.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 
 <!-- Painel Vagas -->
 <div id="delimitarPanel" class="settings-panel">
-    <h3 style="margin-bottom: 25px; font-size: 18px;">Definir Limites de Vagas</h3>
+    <h3 style="margin-bottom: 10px; font-size: 18px;">Definir Limites de Vagas</h3>
+    <p style="font-size: 13px; color: #64748b; margin-bottom: 25px;">Ajuste o teto de inscritos. O sistema bloqueará novos cadastros automaticamente ao atingir o limite.</p>
+    
     <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
         <div class="form-group">
             <label>Eucaristia</label>
-            <input type="number" id="vagasEucaristia" class="form-input" value="{{ limites.get('vagas_eucaristia', '') }}">
+            <div style="position: relative;">
+                <input type="number" id="vagasEucaristia" class="form-input" value="{{ limites.get('vagas_eucaristia', '') }}">
+                <div style="font-size: 11px; color: #64748b; margin-top: 5px;">Atual: <strong>{{ stats.eucaristia }}</strong> inscritos</div>
+            </div>
         </div>
         <div class="form-group">
             <label>Crisma Jovens</label>
-            <input type="number" id="vagasCrismaJovens" class="form-input" value="{{ limites.get('vagas_crisma_jovens', '') }}">
+            <div style="position: relative;">
+                <input type="number" id="vagasCrismaJovens" class="form-input" value="{{ limites.get('vagas_crisma_jovens', '') }}">
+                <div style="font-size: 11px; color: #64748b; margin-top: 5px;">Atual: <strong>{{ stats.crisma_jovens }}</strong> inscritos</div>
+            </div>
         </div>
         <div class="form-group">
             <label>Crisma Adultos</label>
-            <input type="number" id="vagasCrismaAdultos" class="form-input" value="{{ limites.get('vagas_crisma_adultos', '') }}">
+            <div style="position: relative;">
+                <input type="number" id="vagasCrismaAdultos" class="form-input" value="{{ limites.get('vagas_crisma_adultos', '') }}">
+                <div style="font-size: 11px; color: #64748b; margin-top: 5px;">Atual: <strong>{{ stats.crisma_adultos }}</strong> inscritos</div>
+            </div>
         </div>
     </div>
-    <div style="display: flex; gap: 10px; margin-top: 10px;">
+    <div style="display: flex; gap: 10px; margin-top: 20px;">
         <button class="btn-logout" style="background: #2563eb; color: white; border: none; padding: 12px 30px;" onclick="salvarLimites()">Salvar Alterações</button>
         <button class="btn-logout" onclick="hidePanels()">Cancelar</button>
     </div>
@@ -104,6 +153,16 @@ function showPanel(id) {
 
 function hidePanels() {
     document.querySelectorAll('.settings-panel').forEach(p => p.style.display = 'none');
+}
+
+function deletarMembro(id) {
+    if (!confirm("Tem certeza que deseja remover este professor?")) return;
+    
+    fetch(`/admin/deletar_membro/${id}`, { method: 'POST' })
+    .then(res => res.json()).then(data => {
+        if (data.success) location.reload();
+        else alert(data.message);
+    });
 }
 
 function salvarMembro() {

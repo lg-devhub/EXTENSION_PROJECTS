@@ -104,7 +104,9 @@ def crisma_Cadastro():
                 rg=request.form.get('rg'),
                 batizado=request.form.get('batizado'),
                 instituicao_ensino=request.form.get('instituicao_ensino'),
-                serie_ano_grau=request.form.get('serie_ano_grau')
+                serie_ano_grau=request.form.get('serie_ano_grau'),
+                telefone_aluno=request.form.get('telefone_aluno'),
+                observacoes=request.form.get('observacoes')
             )
 
             database.session.add(novo_Endereco)

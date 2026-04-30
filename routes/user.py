@@ -133,6 +133,8 @@ def editar_aluno(id):
             aluno.batizado = request.form.get('batizado')
             aluno.instituicao_ensino = request.form.get('instituicao_ensino')
             aluno.serie_ano_grau = request.form.get('serie_ano_grau')
+            aluno.telefone_aluno = request.form.get('telefone_aluno')
+            aluno.observacoes = request.form.get('observacoes')
             
             if resp:
                 resp.nome_responsavel = request.form.get('nome_responsavel')

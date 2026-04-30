@@ -52,7 +52,7 @@
                     </div>
                     <div class="form-group">
                         <label>Batizado *</label>
-                        <select id="batizado" name="batizado" required>
+                        <select id="batizado" name="batizado" required onchange="toggleBatismo()">
                             <option value="">Selecione</option>
                             <option value="Sim">Sim</option>
                             <option value="Não">Não</option>
@@ -125,7 +125,7 @@
             <div class="section">
                 <h3><i class='bx bx-file' style="font-size: 1.2em;"></i> Documentos Necessários</h3>
 
-                <div class="form-group">
+                <div class="form-group" id="container-batismo">
                     <label>Cópia da Certidão de Batismo</label>
                     <div class="file-box">
                         <button type="button" onclick="upload('batismo')">Escolher arquivo</button>
@@ -210,5 +210,20 @@ function validarIdadeEucaristia() {
         erroElement.style.display = 'block';
     }
 }
+
+function toggleBatismo() {
+    const batizado = document.getElementById('batizado').value;
+    const container = document.getElementById('container-batismo');
+    if (batizado === 'Não') {
+        container.style.display = 'none';
+        document.getElementById('batismo').value = ''; 
+        document.getElementById('nome-batismo').innerText = 'Nenhum arquivo escolhido';
+    } else {
+        container.style.display = 'block';
+    }
+}
+
+// Inicializa o estado
+document.addEventListener('DOMContentLoaded', toggleBatismo);
 </script>
 {% endblock %}

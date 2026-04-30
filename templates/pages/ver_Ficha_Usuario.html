@@ -3,46 +3,77 @@
 {% block title %}Minha Ficha - {{ aluno.nome }}{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_Catequese.css') }}">
 <style>
-    /* Ajustes para o novo layout */
-    .container { padding: 0 !important; max-width: 100% !important; background: transparent !important; }
-    .card { margin: 0 !important; }
-    .icon-box { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; background: #eff6ff; color: #3b82f6; border-radius: 8px; font-size: 1.2em; }
-    .ficha-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; }
-    .status-pill { padding: 6px 12px; border-radius: 20px; font-size: 0.8em; font-weight: 700; text-transform: uppercase; }
+    .ficha-grid { display: grid; grid-template-columns: 350px 1fr; gap: 30px; align-items: start; margin-top: 20px; }
+    .profile-card { background: white; border-radius: 24px; padding: 40px; text-align: center; border: 1px solid #f1f5f9; box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
+    .avatar-large { width: 120px; height: 120px; border-radius: 30px; background: linear-gradient(135deg, #2563eb, #7c3aed); margin: 0 auto 25px; display: flex; align-items: center; justify-content: center; font-size: 48px; color: white; font-weight: 800; box-shadow: 0 10px 25px rgba(37, 99, 235, 0.2); }
+    .info-card { background: white; border-radius: 24px; padding: 40px; border: 1px solid #f1f5f9; box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
+    .info-section { margin-bottom: 40px; }
+    .info-section h3 { font-size: 14px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 25px; display: flex; align-items: center; gap: 10px; }
+    .info-section h3 i { font-size: 20px; color: #3b82f6; }
+    .details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+    .detail-item label { display: block; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 6px; }
+    .detail-item span { display: block; font-size: 16px; font-weight: 700; color: #0f172a; }
     
-    .feedback-box { background: #f0f9ff; border: 1px solid #bae6fd; padding: 20px; border-radius: 12px; margin-bottom: 30px; }
-    .feedback-title { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #0369a1; margin-bottom: 10px; }
-    .feedback-content { color: #0c4a6e; line-height: 1.6; }
+    .status-badge-inline { display: flex; align-items: center; gap: 8px; margin-top: 5px; font-weight: 700; font-size: 14px; }
+    
+    .doc-card { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 15px; display: flex; align-items: center; gap: 15px; margin-bottom: 10px; }
+    .doc-icon { width: 45px; height: 45px; background: #eff6ff; color: #2563eb; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+    .status-mini { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 10px; text-transform: uppercase; }
+    .status-aprovado { background: #dcfce7; color: #166534; }
+    .status-analise { background: #e0f2fe; color: #0369a1; }
+    .status-pendencia { background: #fef3c7; color: #92400e; }
+    .status-desaprovado { background: #fee2e2; color: #991b1b; }
 
-    @media print { .sidebar, .top-header, .buttons-print, .fab-chat { display: none !important; } .main-content { margin-left: 0 !important; padding: 0 !important; } .container { width: 100% !important; } .card { box-shadow: none !important; border: none !important; } }
+    @media print { .sidebar, .top-header, .no-print { display: none !important; } .main-content { margin: 0 !important; padding: 0 !important; } .ficha-grid { grid-template-columns: 1fr; } .profile-card, .info-card { border: none; box-shadow: none; } }
 </style>
 {% endblock %}
 
 {% block welcome_header %}
-<h1>Minha Ficha</h1>
-<p>ID #{{ aluno.id }} • {{ aluno.curso }}</p>
+<h1>Minha Ficha de Inscrição</h1>
+<p>Visualize todos os seus dados e o status da sua documentação.</p>
 {% endblock %}
 
 {% block content %}
-<div class="container">
-    <div class="card">
-        <div class="ficha-header">
-            <div>
-                <div class="title" style="font-size: 20px; font-weight: 800; color: #0f172a; margin-bottom: 4px;">{{ aluno.nome }}</div>
-                <div class="subtitle" style="color: #64748b; font-size: 14px;">Ficha de Inscrição Completa</div>
+<div class="ficha-grid">
+    <div class="profile-card">
+        <div class="avatar-large">{{ aluno.nome[0]|upper }}</div>
+        <h2 style="font-size: 24px; color: #0f172a; margin-bottom: 10px;">{{ aluno.nome }}</h2>
+        <span style="display: inline-block; padding: 6px 15px; background: #eff6ff; color: #2563eb; border-radius: 20px; font-size: 13px; font-weight: 800; text-transform: uppercase;">{{ aluno.curso }}</span>
+        
+        <div style="margin-top: 40px; text-align: left; background: #fcfdfe; border-radius: 16px; padding: 20px; border: 1px solid #f1f5f9;">
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase;">Status de Inscrição</label>
+                {% set s_color = '#64748b' %}
+                {% if status_inscricao == 'Aprovado' %}{% set s_color = '#16a34a' %}
+                {% elif status_inscricao == 'Divergência na documentação' %}{% set s_color = '#f59e0b' %}
+                {% elif status_inscricao == 'Recusado' %}{% set s_color = '#ef4444' %}{% endif %}
+                <div class="status-badge-inline" style="color: {{ s_color }};">
+                    <i class='bx bxs-circle' style="font-size: 10px;"></i> {{ status_inscricao }}
+                </div>
             </div>
-            {% set pill_class = 'geral-pendente' %}
-            {% if status_inscricao == 'Aprovado' %}{% set pill_class = 'geral-aprovado' %}{% endif %}
-            {% if status_inscricao == 'Divergência na documentação' %}{% set pill_class = 'geral-divergencia' %}{% endif %}
-            <div class="status-pill {{ pill_class }}">{{ status_inscricao }}</div>
+            <div>
+                <label style="display: block; font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase;">Data de Cadastro</label>
+                <div style="display: flex; align-items: center; gap: 8px; margin-top: 5px; color: #334155; font-weight: 600;">
+                    <i class='bx bx-calendar'></i> {{ aluno.data_cadastro.strftime('%d de %B, %Y') }}
+                </div>
+            </div>
         </div>
 
-        <!-- Seção de Alertas de Pendência -->
+        <div class="no-print" style="margin-top: 30px; display: grid; gap: 10px;">
+            <a href="/editar_aluno/{{ aluno.id }}" style="height: 48px; background: #2563eb; color: white; text-decoration: none; font-weight: 700; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 10px; transition: 0.2s;">
+                <i class='bx bx-edit'></i> Editar Meus Dados
+            </a>
+            <button onclick="window.print()" style="height: 48px; background: white; color: #475569; border: 1.5px solid #e2e8f0; font-weight: 700; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; transition: 0.2s;">
+                <i class='bx bx-printer'></i> Imprimir Ficha
+            </button>
+        </div>
+    </div>
+
+    <div class="info-card">
+        <!-- Alertas de Pendência -->
         {% set pendencias_usuario = [] %}
         {% set tipos_enviados = [] %}
-        
         {% for d in documentos %}
             {% set _ = tipos_enviados.append(d.tipo_documento|lower) %}
             {% if d.status == 'pendencia' or d.status == 'desaprovado' %}
@@ -51,7 +82,7 @@
         {% endfor %}
 
         {% if aluno.curso == 'Eucaristia' %}
-            {% if 'batismo' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Certidão de Batismo (Não enviado)') %}{% endif %}
+            {% if aluno.batizado == 'Sim' and 'batismo' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Certidão de Batismo (Não enviado)') %}{% endif %}
             {% if 'doc_id' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Documento de Identidade (Não enviado)') %}{% endif %}
             {% if 'foto' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Foto 3x4 (Não enviado)') %}{% endif %}
             {% if 'comprovante' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Comprovante de Endereço (Não enviado)') %}{% endif %}
@@ -60,141 +91,100 @@
             {% if 'certidao_nascimento' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Certidão de Nascimento (Não enviado)') %}{% endif %}
             {% if 'comprovante' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Comprovante de Endereço (Não enviado)') %}{% endif %}
             {% if 'eucaristia' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Lembrança da Eucaristia (Não enviado)') %}{% endif %}
-            {% if 'batismo_cert' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Certidão de Batismo (Não enviado)') %}{% endif %}
+            {% if aluno.batizado == 'Sim' and 'batismo_cert' not in tipos_enviados %}{% set _ = pendencias_usuario.append('Certidão de Batismo (Não enviado)') %}{% endif %}
         {% endif %}
 
         {% if pendencias_usuario %}
-        <div class="alert-ficha-pendencia" style="margin-bottom: 25px; background: #fff1f2; border: 1.5px solid #fecaca; border-radius: 12px; padding: 15px; display: flex; gap: 15px; align-items: flex-start;">
-            <div style="background: #ef4444; color: white; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                <i class='bx bx-error' style="font-size: 1.4em;"></i>
-            </div>
+        <div class="no-print" style="margin-bottom: 30px; background: #fff1f2; border: 1.5px solid #fecaca; border-radius: 12px; padding: 20px; display: flex; gap: 15px;">
+            <div style="background: #ef4444; color: white; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.5em;"><i class='bx bx-error'></i></div>
             <div>
-                <h4 style="margin: 0; color: #991b1b; font-size: 1em;">Itens Pendentes / Faltando</h4>
-                <p style="margin: 5px 0 0; color: #b91c1c; font-size: 0.85em; line-height: 1.4;">Para que sua inscrição seja validada, os seguintes itens precisam ser regularizados:</p>
-                <ul style="margin: 8px 0 0; padding-left: 18px; color: #b91c1c; font-size: 0.85em;">
-                    {% for p in pendencias_usuario %}
-                    <li>{{ p }}</li>
-                    {% endfor %}
+                <h4 style="margin: 0; color: #991b1b; font-size: 1.1em; font-weight: 800;">Atenção: Itens Pendentes</h4>
+                <ul style="margin: 10px 0 0; padding-left: 20px; color: #b91c1c; font-size: 0.9em;">
+                    {% for p in pendencias_usuario %}<li>{{ p }}</li>{% endfor %}
                 </ul>
-                <p style="margin: 10px 0 0; font-size: 0.8em; color: #7f1d1d;">Clique em <strong>"Editar Dados"</strong> ao final da página para enviar ou corrigir os arquivos.</p>
             </div>
         </div>
         {% endif %}
 
+        <!-- Parecer da Coordenação -->
         {% if aluno.texto_retorno %}
-        <div class="feedback-box">
-            <div class="feedback-title">
-                <i class='bx bx-message-detail'></i> Parecer da Coordenação:
+        <div class="info-section" style="background: #fdfaf2; border: 1px solid #fde68a; padding: 25px; border-radius: 20px; display: flex; gap: 20px; align-items: flex-start;">
+            <div style="background: #f59e0b; color: white; width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.5em;"><i class='bx bx-message-detail'></i></div>
+            <div>
+                <h4 style="margin: 0 0 8px 0; color: #92400e; font-size: 1.1em; font-weight: 800;">Parecer da Coordenação</h4>
+                <div style="color: #78350f; font-size: 0.95em; line-height: 1.6; font-weight: 500;">{{ aluno.texto_retorno }}</div>
             </div>
-            <div class="feedback-content">{{ aluno.texto_retorno }}</div>
         </div>
         {% endif %}
 
-        <div class="section">
-            <h3><div class="icon-box"><i class='bx bx-user'></i></div> Meus Dados</h3>
-            <div class="form-group">
-                <div class="info-label">Nome Completo</div>
-                <div class="info-value">{{ aluno.nome }}</div>
-            </div>
-            <div class="row">
-                <div class="form-group">
-                    <div class="info-label">Idade / Curso</div>
-                    <div class="info-value">{{ aluno.idade }} - {{ aluno.curso }}</div>
-                </div>
-                <div class="form-group">
-                    <div class="info-label">CPF</div>
-                    <div class="info-value">{{ aluno.cpf or 'Não informado' }}</div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="form-group">
-                    <div class="info-label">RG</div>
-                    <div class="info-value">{{ aluno.rg or 'Não informado' }}</div>
-                </div>
-                <div class="form-group">
-                    <div class="info-label">Batizado</div>
-                    <div class="info-value">{{ aluno.batizado }}</div>
-                </div>
+        <!-- Dados Pessoais -->
+        <div class="info-section">
+            <h3><i class='bx bx-user'></i> Dados Pessoais</h3>
+            <div class="details-grid">
+                <div class="detail-item"><label>Data de Nascimento</label><span>{{ aluno.idade }}</span></div>
+                <div class="detail-item"><label>CPF</label><span>{{ aluno.cpf or '—' }}</span></div>
+                <div class="detail-item"><label>RG</label><span>{{ aluno.rg or '—' }}</span></div>
+                <div class="detail-item"><label>Batizado?</label><span>{{ aluno.batizado }}</span></div>
+                <div class="detail-item"><label>Escola</label><span>{{ aluno.instituicao_ensino or '—' }}</span></div>
+                <div class="detail-item"><label>Série/Ano</label><span>{{ aluno.serie_ano_grau or '—' }}</span></div>
+                {% if aluno.curso == 'Crisma' %}
+                <div class="detail-item"><label>Telefone Aluno</label><span>{{ aluno.telefone_aluno or '—' }}</span></div>
+                {% endif %}
             </div>
         </div>
 
-        <div class="section">
-            <h3><div class="icon-box" style="background: #ecfdf5; color: #10b981;"><i class='bx bx-home'></i></div> Dados do Responsável</h3>
+        <!-- Responsável e Endereço -->
+        <div class="info-section">
+            <h3><i class='bx bx-group'></i> Responsável</h3>
             {% if responsavel %}
-            <div class="form-group">
-                <div class="info-label">Nome do Responsável</div>
-                <div class="info-value">{{ responsavel.nome_responsavel }}</div>
-            </div>
-            <div class="row">
-                <div class="form-group">
-                    <div class="info-label">CPF do Responsável</div>
-                    <div class="info-value">{{ responsavel.cpf_responsavel }}</div>
-                </div>
-                <div class="form-group">
-                    <div class="info-label">Telefone</div>
-                    <div class="info-value">{{ responsavel.telefone_responsavel }}</div>
-                </div>
+            <div class="details-grid">
+                <div class="detail-item" style="grid-column: 1 / 3;"><label>Nome Completo</label><span>{{ responsavel.nome_responsavel }}</span></div>
+                <div class="detail-item"><label>CPF Responsável</label><span>{{ responsavel.cpf_responsavel }}</span></div>
+                <div class="detail-item"><label>Telefone</label><span>{{ responsavel.telefone_responsavel }}</span></div>
+                <div class="detail-item" style="grid-column: 1 / 3;"><label>E-mail</label><span>{{ responsavel.email_responsavel }}</span></div>
             </div>
             {% endif %}
         </div>
 
-        <div class="section">
-            <h3><div class="icon-box" style="background: #fdf2f8; color: #ec4899;"><i class='bx bx-map-pin'></i></div> Endereço</h3>
+        <div class="info-section">
+            <h3><i class='bx bx-map-pin'></i> Endereço</h3>
             {% if endereco %}
-            <div class="form-group">
-                <div class="info-label">Logradouro</div>
-                <div class="info-value">{{ endereco.endereco }}</div>
-            </div>
-            <div class="row">
-                <div class="form-group">
-                    <div class="info-label">Bairro</div>
-                    <div class="info-value">{{ endereco.bairro }}</div>
-                </div>
-                <div class="form-group">
-                    <div class="info-label">Cidade/Estado</div>
-                    <div class="info-value">{{ endereco.cidade }} / {{ endereco.estado }}</div>
-                </div>
+            <div class="details-grid">
+                <div class="detail-item" style="grid-column: 1 / 3;"><label>Logradouro</label><span>{{ endereco.endereco }}</span></div>
+                <div class="detail-item"><label>Bairro</label><span>{{ endereco.bairro }}</span></div>
+                <div class="detail-item"><label>CEP</label><span>{{ endereco.cep }}</span></div>
+                <div class="detail-item"><label>Cidade</label><span>{{ endereco.cidade }}</span></div>
+                <div class="detail-item"><label>Estado</label><span>{{ endereco.estado }}</span></div>
             </div>
             {% endif %}
         </div>
 
-        <div class="section">
-            <h3><div class="icon-box" style="background: #f5f3ff; color: #8b5cf6;"><i class='bx bx-file'></i></div> Documentação</h3>
-            <div class="documents-grid">
-                {% if documentos %}
-                    {% for doc in documentos %}
-                    <div class="doc-item">
-                        {% if doc.caminho_arquivo.startswith('http') %}
-                            <a href="{{ doc.caminho_arquivo }}" target="_blank">
-                                <div class="doc-preview" style="display: flex; align-items: center; justify-content: center; background: #eee; font-size: 2em;">☁️</div>
-                            </a>
-                        {% elif doc.caminho_arquivo.endswith('.pdf') %}
-                            <a href="{{ url_for('static', filename=doc.caminho_arquivo) }}" target="_blank">
-                                <div class="doc-preview" style="display: flex; align-items: center; justify-content: center; background: #fee2e2; font-size: 2em;">📄</div>
-                            </a>
-                        {% else %}
-                            <img src="{{ url_for('static', filename=doc.caminho_arquivo) }}" class="doc-preview" onclick="window.open(this.src)">
-                        {% endif %}
-
-                        <div class="doc-info">
-                            <span class="doc-name">{{ doc.nome_documento }}</span>
-                            <span class="doc-status-badge status-{{ doc.status }}">
+        <!-- Documentação -->
+        <div class="info-section">
+            <h3><i class='bx bx-file'></i> Minha Documentação</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                {% for doc in documentos %}
+                <div class="doc-card">
+                    <div class="doc-icon">
+                        {% if doc.caminho_arquivo.endswith('.pdf') %}<i class='bx bxs-file-pdf' style="color: #ef4444;"></i>
+                        {% else %}<i class='bx bx-image'></i>{% endif %}
+                    </div>
+                    <div style="flex: 1;">
+                        <div style="font-size: 13px; font-weight: 700; color: #0f172a;">{{ doc.nome_documento }}</div>
+                        <div style="display: flex; align-items: center; gap: 8px; margin-top: 5px;">
+                            <span class="status-mini status-{{ doc.status }}">
                                 {% if doc.status == 'analise' %}Em Análise
                                 {% elif doc.status == 'aprovado' %}Aprovado
                                 {% elif doc.status == 'desaprovado' %}Recusado
                                 {% elif doc.status == 'pendencia' %}Pendente
                                 {% endif %}
                             </span>
+                            <a href="{{ url_for('static', filename=doc.caminho_arquivo) if not doc.caminho_arquivo.startswith('http') else doc.caminho_arquivo }}" target="_blank" style="font-size: 11px; color: #2563eb; font-weight: 700; text-decoration: none;">Ver Arquivo</a>
                         </div>
                     </div>
-                    {% endfor %}
-                {% endif %}
+                </div>
+                {% endfor %}
             </div>
-        </div>
-
-        <div class="buttons buttons-print" style="display: flex; gap: 15px; margin-top: 30px;">
-            <button type="button" class="btn btn-cancel" onclick="window.print()" style="flex: 1; border: 1px solid #e2e8f0; background: #fff; color: #64748b; font-weight: 600; padding: 12px; border-radius: 12px; cursor: pointer;">Imprimir Ficha</button>
-            <a href="/editar_aluno/{{ aluno.id }}" class="btn btn-submit" style="flex: 1; background: #3b82f6; color: #fff; font-weight: 600; padding: 12px; border-radius: 12px; text-decoration: none; text-align: center;">Editar Dados</a>
         </div>
     </div>
 </div>

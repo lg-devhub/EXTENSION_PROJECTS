@@ -1,70 +1,122 @@
 {% extends "base_admin.html" %}
 
-{% block title %}Ficha do Aluno - {{ aluno.nome }}{% endblock %}
+{% block title %}Ficha de {{ aluno.nome }} - Administração{% endblock %}
 
 {% block extra_css %}
 <style>
-    .ficha-container { background: white; border-radius: 20px; border: 1px solid #e2e8f0; overflow: hidden; }
-    .ficha-header { padding: 30px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
-    .ficha-body { padding: 35px; }
-    
+    .ficha-grid { display: grid; grid-template-columns: 350px 1fr; gap: 30px; align-items: start; }
+    .profile-card { background: white; border-radius: 24px; padding: 40px; text-align: center; border: 1px solid #f1f5f9; box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
+    .avatar-large { width: 120px; height: 120px; border-radius: 30px; background: linear-gradient(135deg, #2563eb, #7c3aed); margin: 0 auto 25px; display: flex; align-items: center; justify-content: center; font-size: 48px; color: white; font-weight: 800; box-shadow: 0 10px 25px rgba(37, 99, 235, 0.2); }
+    .info-card { background: white; border-radius: 24px; padding: 40px; border: 1px solid #f1f5f9; box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
     .info-section { margin-bottom: 40px; }
-    .info-section h3 { font-size: 14px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
-    .info-section h3 i { font-size: 20px; color: #2563eb; }
-    
-    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
-    .info-item label { display: block; font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 5px; }
-    .info-item span { display: block; font-size: 15px; color: #0f172a; font-weight: 600; }
+    .info-section h3 { font-size: 14px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 25px; display: flex; align-items: center; gap: 10px; }
+    .info-section h3 i { font-size: 20px; color: #3b82f6; }
+    .details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+    .detail-item label { display: block; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 6px; }
+    .detail-item span { display: block; font-size: 16px; font-weight: 700; color: #0f172a; }
+    .whatsapp-btn { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; background: #dcfce7; color: #166534; border-radius: 8px; text-decoration: none; font-size: 12px; font-weight: 700; margin-top: 5px; transition: 0.2s; }
+    .whatsapp-btn:hover { background: #22c55e; color: white; }
     
     .doc-card { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 15px; display: flex; align-items: center; gap: 15px; margin-bottom: 10px; }
     .doc-icon { width: 45px; height: 45px; background: #eff6ff; color: #2563eb; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
-    
-    .status-actions { display: flex; gap: 8px; margin-top: 10px; }
-    .btn-status { padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: 700; border: 1px solid #e2e8f0; cursor: pointer; transition: 0.2s; background: white; }
+    .btn-status { padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: 700; border: 1px solid #e2e8f0; cursor: pointer; transition: 0.2s; background: white; text-decoration: none; color: #0f172a; }
     .btn-status.approve:hover { background: #dcfce7; color: #166534; border-color: #166534; }
     .btn-status.reject:hover { background: #fee2e2; color: #991b1b; border-color: #991b1b; }
     
-    @media print { .sidebar, .top-header, .status-panel, .no-print { display: none !important; } .main-content { margin: 0 !important; padding: 0 !important; } .ficha-container { border: none; } }
+    @media print { .sidebar, .top-header, .no-print { display: none !important; } .main-content { margin: 0 !important; padding: 0 !important; } .ficha-grid { grid-template-columns: 1fr; } .profile-card, .info-card { border: none; box-shadow: none; } }
 </style>
 {% endblock %}
 
 {% block welcome_header %}
-<h1>Análise de Cadastro</h1>
-<p>Revisão detalhada dos dados e documentos de <strong>{{ aluno.nome }}</strong>.</p>
+<div style="display: flex; align-items: center; gap: 20px;">
+    <a href="javascript:history.back()" class="no-print" style="width: 45px; height: 45px; border-radius: 14px; background: white; display: flex; align-items: center; justify-content: center; color: #0f172a; text-decoration: none; border: 1px solid #e2e8f0;">
+        <i class='bx bx-chevron-left' style="font-size: 24px;"></i>
+    </a>
+    <div>
+        <h1 style="margin: 0;">Análise de Cadastro</h1>
+        <p style="margin: 0; color: #64748b;">Revisando dados completos de <strong>{{ aluno.nome }}</strong></p>
+    </div>
+</div>
 {% endblock %}
 
 {% block content %}
-<div class="ficha-container">
-    <div class="ficha-header">
-        <div>
-            <span class="badge info" style="margin-bottom: 5px;">ID #{{ aluno.id }} • {{ aluno.curso }}</span>
-            <h2 style="font-size: 24px; color: #0f172a;">{{ aluno.nome }}</h2>
-        </div>
-        {% set b_class = 'info' %}
-        {% if aluno.status == 'Aprovado' %}{% set b_class = 'success' %}{% endif %}
-        <span class="badge {{ b_class }}" style="font-size: 14px; padding: 8px 16px;">{{ aluno.status }}</span>
-    </div>
-
-    <div class="ficha-body">
-        <!-- Dados do Aluno -->
-        <div class="info-section">
-            <h3><i class='bx bx-user'></i> Dados do Aluno</h3>
-            <div class="info-grid">
-                <div class="info-item"><label>CPF</label><span>{{ aluno.cpf or '—' }}</span></div>
-                <div class="info-item"><label>Data Nascimento</label><span>{{ aluno.idade }}</span></div>
-                <div class="info-item"><label>Batizado?</label><span>{{ aluno.batizado }}</span></div>
-                <div class="info-item"><label>Escola</label><span>{{ aluno.instituicao_ensino or '—' }}</span></div>
+<div class="ficha-grid">
+    <div class="profile-card">
+        <div class="avatar-large">{{ aluno.nome[0]|upper }}</div>
+        <h2 style="font-size: 24px; color: #0f172a; margin-bottom: 10px;">{{ aluno.nome }}</h2>
+        <span style="display: inline-block; padding: 6px 15px; background: #eff6ff; color: #2563eb; border-radius: 20px; font-size: 13px; font-weight: 800; text-transform: uppercase;">{{ aluno.curso }}</span>
+        
+        <div style="margin-top: 40px; text-align: left; background: #fcfdfe; border-radius: 16px; padding: 20px; border: 1px solid #f1f5f9;">
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase;">Status Atual</label>
+                {% set s_color = '#64748b' %}
+                {% if aluno.status == 'Aprovado' %}{% set s_color = '#16a34a' %}
+                {% elif aluno.status == 'pendencia' %}{% set s_color = '#f59e0b' %}
+                {% elif aluno.status == 'desaprovado' %}{% set s_color = '#ef4444' %}{% endif %}
+                <div style="display: flex; align-items: center; gap: 8px; margin-top: 5px; color: {{ s_color }}; font-weight: 700;">
+                    <i class='bx bxs-circle' style="font-size: 10px;"></i> {{ aluno.status|capitalize }}
+                </div>
+            </div>
+            <div>
+                <label style="display: block; font-size: 11px; color: #94a3b8; font-weight: 700; text-transform: uppercase;">ID do Sistema</label>
+                <div style="display: flex; align-items: center; gap: 8px; margin-top: 5px; color: #334155; font-weight: 600;">
+                    <i class='bx bx-hash'></i> #{{ aluno.id }}
+                </div>
             </div>
         </div>
+    </div>
 
-        <!-- Responsável -->
+    <div class="info-card">
+        <!-- Dados do Aluno -->
         <div class="info-section">
-            <h3><i class='bx bx-group'></i> Responsável</h3>
+            <h3><i class='bx bx-id-card'></i> Dados do Aluno</h3>
+            <div class="details-grid">
+                <div class="detail-item"><label>Data de Nascimento</label><span>{{ aluno.idade }}</span></div>
+                <div class="detail-item"><label>CPF</label><span>{{ aluno.cpf or '—' }}</span></div>
+                <div class="detail-item"><label>RG</label><span>{{ aluno.rg or '—' }}</span></div>
+                <div class="detail-item"><label>Batizado?</label><span>{{ aluno.batizado }}</span></div>
+                <div class="detail-item"><label>Escola</label><span>{{ aluno.instituicao_ensino or '—' }}</span></div>
+                <div class="detail-item"><label>Série/Ano</label><span>{{ aluno.serie_ano_grau or '—' }}</span></div>
+                {% if aluno.curso == 'Crisma' %}
+                <div class="detail-item"><label>Telefone Aluno</label><span>{{ aluno.telefone_aluno or '—' }}</span></div>
+                {% endif %}
+            </div>
+            {% if aluno.observacoes %}
+            <div style="margin-top: 25px; padding: 20px; background: #f8fafc; border-radius: 15px; border: 1px solid #e2e8f0;">
+                <label style="display: block; font-size: 11px; color: #64748b; font-weight: 700; text-transform: uppercase; margin-bottom: 8px;">Observações</label>
+                <p style="margin: 0; font-size: 14px; color: #0f172a; line-height: 1.6;">{{ aluno.observacoes }}</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Responsável e Endereço -->
+        <div class="info-section">
+            <h3><i class='bx bx-group'></i> Responsável e Contato</h3>
             {% if responsavel %}
-            <div class="info-grid">
-                <div class="info-item" style="grid-column: 1 / 3;"><label>Nome Completo</label><span>{{ responsavel.nome_responsavel }}</span></div>
-                <div class="info-item"><label>Telefone</label><span>{{ responsavel.telefone_responsavel }}</span></div>
-                <div class="info-item"><label>E-mail</label><span>{{ responsavel.email_responsavel }}</span></div>
+            <div class="details-grid">
+                <div class="detail-item" style="grid-column: 1 / 3;"><label>Nome Completo</label><span>{{ responsavel.nome_responsavel }}</span></div>
+                <div class="detail-item"><label>CPF Responsável</label><span>{{ responsavel.cpf_responsavel }}</span></div>
+                <div class="detail-item">
+                    <label>Telefone</label>
+                    <span>{{ responsavel.telefone_responsavel }}</span>
+                    <a href="https://wa.me/{{ responsavel.telefone_responsavel|replace(' ', '')|replace('-', '')|replace('(', '')|replace(')', '') }}" target="_blank" class="whatsapp-btn no-print">
+                        <i class='bx bxl-whatsapp'></i> Chamar no Whats
+                    </a>
+                </div>
+                <div class="detail-item" style="grid-column: 1 / 3;"><label>E-mail</label><span>{{ responsavel.email_responsavel }}</span></div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="info-section">
+            <h3><i class='bx bx-map-pin'></i> Endereço</h3>
+            {% if endereco %}
+            <div class="details-grid">
+                <div class="detail-item" style="grid-column: 1 / 3;"><label>Logradouro</label><span>{{ endereco.endereco }}</span></div>
+                <div class="detail-item"><label>Bairro</label><span>{{ endereco.bairro }}</span></div>
+                <div class="detail-item"><label>CEP</label><span>{{ endereco.cep }}</span></div>
+                <div class="detail-item"><label>Cidade</label><span>{{ endereco.cidade }}</span></div>
+                <div class="detail-item"><label>Estado</label><span>{{ endereco.estado }}</span></div>
             </div>
             {% endif %}
         </div>
@@ -78,11 +130,11 @@
                     <div class="doc-icon"><i class='bx bx-file-blank'></i></div>
                     <div style="flex: 1;">
                         <div style="font-size: 13px; font-weight: 700; color: #0f172a;">{{ doc.nome_documento }}</div>
-                        <div style="font-size: 11px; color: #64748b;">Status: {{ doc.status }}</div>
-                        <div class="status-actions no-print">
+                        <div style="font-size: 11px; color: #64748b; margin-bottom: 8px;">Status: {{ doc.status }}</div>
+                        <div class="no-print" style="display: flex; gap: 5px;">
                             <button class="btn-status approve" onclick="updateDocStatus({{ doc.id }}, 'aprovado')">Aprovar</button>
                             <button class="btn-status reject" onclick="updateDocStatus({{ doc.id }}, 'desaprovado')">Recusar</button>
-                            <a href="{{ url_for('static', filename=doc.caminho_arquivo) if not doc.caminho_arquivo.startswith('http') else doc.caminho_arquivo }}" target="_blank" class="btn-status" style="text-decoration: none;">Ver</a>
+                            <a href="{{ url_for('static', filename=doc.caminho_arquivo) if not doc.caminho_arquivo.startswith('http') else doc.caminho_arquivo }}" target="_blank" class="btn-status">Ver</a>
                         </div>
                     </div>
                 </div>
@@ -90,15 +142,22 @@
             </div>
         </div>
 
-        <!-- Parecer -->
-        <div class="info-section status-panel">
-            <h3><i class='bx bx-message-dots'></i> Parecer Final</h3>
+        <!-- Parecer Final -->
+        <div class="no-print" style="background: #f8fafc; padding: 30px; border-radius: 20px; border: 1px solid #e2e8f0; margin-top: 40px;">
+            <h3 style="font-size: 14px; font-weight: 800; color: #0f172a; text-transform: uppercase; margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                <i class='bx bx-message-dots' style="color: #2563eb;"></i> Parecer Final
+            </h3>
+            <p style="font-size: 13px; color: #64748b; margin-bottom: 20px;">Escreva uma mensagem de retorno para o responsável.</p>
+            
             <form action="{{ url_for('admin.finalizar_ficha', id=aluno.id) }}" method="POST">
-                <textarea name="texto_retorno" rows="4" class="form-input" style="margin-bottom: 20px;" placeholder="Mensagem para o responsável...">{{ aluno.texto_retorno or '' }}</textarea>
-                <div style="display: flex; gap: 15px;">
-                    <button type="submit" name="acao" value="aprovar" class="btn-logout" style="flex: 1; background: #16a34a; color: white; border: none;">Aprovar Cadastro</button>
-                    <button type="submit" name="acao" value="pendencia" class="btn-logout" style="flex: 1; background: #f59e0b; color: white; border: none;">Notificar Pendência</button>
-                    <button type="button" class="btn-logout" style="flex: 1;" onclick="window.print()">Imprimir</button>
+                <textarea name="texto_retorno" rows="4" 
+                    style="width: 100%; padding: 15px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-size: 14px; margin-bottom: 20px; outline: none; transition: 0.2s; resize: vertical;" 
+                    placeholder="Ex: Documentação conferida. Inscrição confirmada!">{{ aluno.texto_retorno or '' }}</textarea>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
+                    <button type="submit" name="acao" value="aprovar" style="height: 48px; background: #16a34a; color: white; border: none; font-weight: 700; border-radius: 10px; cursor: pointer; transition: 0.2s;">Aprovar Cadastro</button>
+                    <button type="submit" name="acao" value="pendencia" style="height: 48px; background: #f59e0b; color: white; border: none; font-weight: 700; border-radius: 10px; cursor: pointer; transition: 0.2s;">Notificar Pendência</button>
+                    <button type="button" onclick="window.print()" style="height: 48px; background: white; color: #475569; border: 1.5px solid #e2e8f0; font-weight: 700; border-radius: 10px; cursor: pointer; transition: 0.2s;">Imprimir Ficha</button>
                 </div>
             </form>
         </div>
@@ -113,7 +172,7 @@ function updateDocStatus(docId, newStatus) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus })
-    }).then(r => r.json()).then(data => data.success ? location.reload() : alert('Erro'));
+    }).then(r => r.json()).then(data => data.success ? location.reload() : alert('Erro ao atualizar status.'));
 }
 </script>
 {% endblock %}
