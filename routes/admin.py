@@ -7,14 +7,11 @@ from werkzeug.security import generate_password_hash
 from database import database
 from models import Usuario, Catequisando, Responsavel, Endereco, Documento, Configuracao, Turma, Comunicado, Cronograma, Mensagem
 from routes.utils import login_required_nivel, calcular_status_inscricao, mapear_status
-from functions.google_drive import buscar_ou_criar_pasta, upload_arquivo
+from functions.google_drive import buscar_ou_criar_pasta, upload_arquivo, PASTA_EUCARISTIA_ID, PASTA_CRISMA_ID
 from functions.eucaristia_Cadastro import formatar_nome_arquivo
 
 admin_bp = Blueprint('admin', __name__)
 
-# Configurações de Pastas do Google Drive
-PASTA_EUCARISTIA_ID = "1jr5m6ZiM7TClaVaJe-E5rXBYen1bKKRO"
-PASTA_CRISMA_ID = "1Bwxf2w-Ohb8o8kB6cklSj1wMTILLehGm"
 
 @admin_bp.route('/admin/dashboard')
 @login_required_nivel(2)
@@ -58,86 +55,77 @@ def dashboard():
         </div>
         """
 
-@admin_bp.route('/admin/comunicados', methods=['GET', 'POST'])
+@admin_bp.route('/admin/mural', methods=['GET'])
 @login_required_nivel(2)
-def comunicados():
-    """Gerenciamento de avisos e notícias para o mural."""
-    if request.method == 'POST':
-        tipo = request.form.get('tipo')
-        titulo = request.form.get('titulo')
-        conteudo = request.form.get('conteudo')
-        
-        if titulo and conteudo and tipo:
-            novo_com = Comunicado(tipo=tipo, titulo=titulo, conteudo=conteudo)
-            database.session.add(novo_com)
-            database.session.commit()
-            return redirect(url_for('admin.comunicados', tab=tipo))
-            
-    avisos = Comunicado.query.filter_by(tipo='aviso').order_by(Comunicado.data_publicacao.desc()).all()
-    noticias = Comunicado.query.filter_by(tipo='noticia').order_by(Comunicado.data_publicacao.desc()).all()
-    tab = request.args.get('tab', 'aviso')
+def mural():
+    """Página unificada para gerenciar comunicados e cronogramas."""
+    comunicados = Comunicado.query.order_by(Comunicado.data_publicacao.desc()).all()
+    cronogramas = Cronograma.query.order_by(Cronograma.data_publicacao.desc()).all()
+    return render_template('pages/admin_mural.html', comunicados=comunicados, cronogramas=cronogramas)
+
+@admin_bp.route('/admin/mural/post', methods=['POST'])
+@login_required_nivel(2)
+def mural_post():
+    """Processa a criação de novos comunicados ou itens de cronograma."""
+    contexto = request.form.get('contexto') # 'comunicados' ou 'cronograma'
+    destinatario = request.form.get('destinatario', 'todos')
+    titulo = request.form.get('titulo', '').strip()
     
-    return render_template('pages/admin_comunicados.html', avisos=avisos, noticias=noticias, tab=tab)
+    if not titulo:
+        return redirect(url_for('admin.mural'))
+
+    if contexto == 'comunicados':
+        conteudo = request.form.get('conteudo', '').strip()
+        novo = Comunicado(tipo='aviso', destinatario=destinatario, titulo=titulo, conteudo=conteudo)
+        database.session.add(novo)
+    
+    elif contexto == 'cronograma':
+        curso = request.form.get('curso', 'Geral')
+        tipo_item = request.form.get('tipo_item', 'texto')
+        
+        if tipo_item == 'texto':
+            conteudo = request.form.get('conteudo', '').strip()
+            novo = Cronograma(curso=curso, destinatario=destinatario, titulo=titulo, tipo='texto', conteudo=conteudo)
+            database.session.add(novo)
+        else:
+            arquivo = request.files.get('arquivo')
+            if arquivo and arquivo.filename:
+                ext = os.path.splitext(arquivo.filename)[1].lower()
+                # Salva em static/uploads para compatibilidade com o interceptor
+                upload_dir = os.path.join(request.environ.get('PROJECT_ROOT', os.getcwd()), 'static', 'uploads', 'cronogramas')
+                os.makedirs(upload_dir, exist_ok=True)
+                nome_arquivo = f"crono_{int(time.time())}{ext}"
+                arquivo.save(os.path.join(upload_dir, nome_arquivo))
+                
+                novo = Cronograma(curso=curso, destinatario=destinatario, titulo=titulo, tipo='arquivo', 
+                                caminho_arquivo=f"uploads/cronogramas/{nome_arquivo}")
+                database.session.add(novo)
+    
+    database.session.commit()
+    return redirect(url_for('admin.mural'))
 
 @admin_bp.route('/admin/comunicados/deletar/<int:id>', methods=['POST'])
 @login_required_nivel(2)
 def deletar_comunicado(id):
     com = Comunicado.query.get_or_404(id)
-    tipo = com.tipo
     database.session.delete(com)
     database.session.commit()
-    return redirect(url_for('admin.comunicados', tab=tipo))
-
-@admin_bp.route('/admin/cronograma', methods=['GET', 'POST'])
-@login_required_nivel(2)
-def cronograma():
-    """Gerenciamento do cronograma de atividades (texto ou arquivos)."""
-    curso = request.args.get('curso', 'eucaristia')
-    
-    if request.method == 'POST':
-        tipo = request.form.get('tipo')
-        titulo = request.form.get('titulo', '').strip()
-        curso_post = request.form.get('curso', 'Eucaristia')
-        
-        if titulo:
-            if tipo == 'texto':
-                conteudo = request.form.get('conteudo', '').strip()
-                novo = Cronograma(curso=curso_post, titulo=titulo, tipo='texto', conteudo=conteudo)
-                database.session.add(novo)
-                database.session.commit()
-            elif tipo == 'arquivo':
-                arquivo = request.files.get('arquivo')
-                if arquivo and arquivo.filename:
-                    ext = os.path.splitext(arquivo.filename)[1].lower()
-                    if ext in ['.pdf', '.jpg', '.jpeg', '.png', '.gif', '.webp']:
-                        upload_dir = os.path.join('static', 'uploads', 'cronogramas')
-                        os.makedirs(upload_dir, exist_ok=True)
-                        nome_arquivo = f"crono_{int(time.time())}{ext}"
-                        arquivo.save(os.path.join(upload_dir, nome_arquivo))
-                        
-                        novo = Cronograma(curso=curso_post, titulo=titulo, tipo='arquivo', 
-                                        caminho_arquivo=f"uploads/cronogramas/{nome_arquivo}")
-                        database.session.add(novo)
-                        database.session.commit()
-        
-        return redirect(url_for('admin.cronograma', curso='eucaristia' if curso_post == 'Eucaristia' else 'crisma'))
-    
-    itens_eucaristia = Cronograma.query.filter_by(curso='Eucaristia').order_by(Cronograma.data_publicacao.desc()).all()
-    itens_crisma = Cronograma.query.filter_by(curso='Crisma').order_by(Cronograma.data_publicacao.desc()).all()
-    return render_template('pages/admin_cronograma.html', itens_eucaristia=itens_eucaristia, 
-                         itens_crisma=itens_crisma, curso=curso)
+    return redirect(url_for('admin.mural'))
 
 @admin_bp.route('/admin/cronograma/deletar/<int:id>', methods=['POST'])
 @login_required_nivel(2)
 def deletar_cronograma(id):
     item = Cronograma.query.get_or_404(id)
     if item.caminho_arquivo:
-        caminho_fisico = os.path.join('static', item.caminho_arquivo)
-        if os.path.exists(caminho_fisico): os.remove(caminho_fisico)
+        # Tenta remover o arquivo físico
+        try:
+            caminho_fisico = os.path.join(os.getcwd(), 'static', item.caminho_arquivo)
+            if os.path.exists(caminho_fisico): os.remove(caminho_fisico)
+        except: pass
     
     database.session.delete(item)
     database.session.commit()
-    return redirect(url_for('admin.cronograma', curso='eucaristia' if item.curso == 'Eucaristia' else 'crisma'))
+    return redirect(url_for('admin.mural'))
 
 @admin_bp.route('/admin/turmas', methods=['GET'])
 @login_required_nivel(2)

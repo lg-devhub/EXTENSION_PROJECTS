@@ -134,7 +134,7 @@
                         <div class="no-print" style="display: flex; gap: 5px;">
                             <button class="btn-status approve" onclick="updateDocStatus({{ doc.id }}, 'aprovado')">Aprovar</button>
                             <button class="btn-status reject" onclick="updateDocStatus({{ doc.id }}, 'desaprovado')">Recusar</button>
-                            <a href="{{ url_for('static', filename=doc.caminho_arquivo) if not doc.caminho_arquivo.startswith('http') else doc.caminho_arquivo }}" target="_blank" class="btn-status">Ver</a>
+                            <a href="{{ url_for('serve_uploads', filename=doc.caminho_arquivo) if not doc.caminho_arquivo.startswith('http') else doc.caminho_arquivo }}" target="_blank" class="btn-status">Ver</a>
                         </div>
                     </div>
                 </div>

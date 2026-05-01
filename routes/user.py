@@ -23,8 +23,8 @@ def principalPage():
     total_inscricoes = len(alunos)
     total_aprovadas = sum(1 for a in alunos if a.status == 'Aprovado' or calcular_status_inscricao(a)[0] == 'Aprovado')
     
-    avisos = Comunicado.query.order_by(Comunicado.data_publicacao.desc()).limit(3).all()
-    compromissos = Cronograma.query.order_by(Cronograma.data_publicacao.desc()).limit(3).all()
+    avisos = Comunicado.query.filter(Comunicado.destinatario.in_(['usuarios', 'todos'])).order_by(Comunicado.data_publicacao.desc()).limit(3).all()
+    compromissos = Cronograma.query.filter(Cronograma.destinatario.in_(['usuarios', 'todos'])).order_by(Cronograma.data_publicacao.desc()).limit(3).all()
     
     return render_template('pages/dashboard.html', 
                            tem_chat_liberado=tem_aprovado,
@@ -149,8 +149,9 @@ def editar_aluno(id):
                 end.estado = request.form.get('estado')
                 end.cep = request.form.get('cep')
                 
-            # Processamento de Novos Documentos
-            upload_folder = os.path.join('static', 'uploads', str(aluno.id))
+            # Processamento de Novos Documentos (Caminho Absoluto)
+            base_dir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
+            upload_folder = os.path.join(base_dir, 'static', 'uploads', str(aluno.id))
             os.makedirs(upload_folder, exist_ok=True)
                 
             documentos_campos = {
@@ -178,6 +179,21 @@ def editar_aluno(id):
                     file.save(caminho_local)
                     caminho_db = f"uploads/{aluno.id}/{nome_final}"
                     
+                    # --- Upload Imediato para Google Drive (Evita perda de arquivos no Render) ---
+                    try:
+                        from functions.google_drive import buscar_ou_criar_pasta, upload_arquivo, PASTA_EUCARISTIA_ID, PASTA_CRISMA_ID
+                        raiz = PASTA_EUCARISTIA_ID if aluno.curso == 'Eucaristia' else PASTA_CRISMA_ID
+                        nome_limpo = formatar_nome_arquivo(aluno.nome)
+                        
+                        p_ano = buscar_ou_criar_pasta(str(datetime.now().year), raiz)
+                        p_aluno = buscar_ou_criar_pasta(f"{aluno.id}_{nome_limpo}", p_ano)
+                        
+                        res = upload_arquivo(caminho_local, nome_final, p_aluno)
+                        if res:
+                            caminho_db = res.get('webViewLink')
+                    except Exception as drive_err:
+                        print(f"Erro no upload Drive (Edição): {drive_err}")
+
                     doc_existente = next((d for d in docs if d.tipo_documento == campo), None)
                     if doc_existente:
                         doc_existente.caminho_arquivo = caminho_db
@@ -209,20 +225,37 @@ def dashboard_professor():
     """Dashboard para professores."""
     qtd_e = Catequisando.query.filter_by(curso="Eucaristia").count()
     qtd_c = Catequisando.query.filter_by(curso="Crisma").count()
-    comunicados = Comunicado.query.order_by(Comunicado.data_publicacao.desc()).limit(5).all()
-    compromissos = Cronograma.query.order_by(Cronograma.data_publicacao.desc()).limit(5).all()
+    comunicados = Comunicado.query.filter(Comunicado.destinatario.in_(['professores', 'todos'])).order_by(Comunicado.data_publicacao.desc()).limit(5).all()
+    compromissos = Cronograma.query.filter(Cronograma.destinatario.in_(['professores', 'todos'])).order_by(Cronograma.data_publicacao.desc()).limit(5).all()
     return render_template('pages/dashboard_professor.html', 
                            qtd_eucaristia=qtd_e, 
                            qtd_crismandos=qtd_c, 
                            comunicados=comunicados,
                            compromissos=compromissos)
 
+@user_bp.route('/mural')
+@login_required_nivel(1)
+def mural_usuario():
+    """Página unificada de mural e agenda para usuários com sistema de abas."""
+    tab = request.args.get('tab', 'comunicados')
+    avisos = Comunicado.query.filter(Comunicado.destinatario.in_(['usuarios', 'todos'])).order_by(Comunicado.data_publicacao.desc()).all()
+    compromissos = Cronograma.query.filter(Cronograma.destinatario.in_(['usuarios', 'todos'])).order_by(Cronograma.data_publicacao.desc()).all()
+    return render_template('pages/mural_usuario.html', comunicados=avisos, cronogramas=compromissos, tab=tab)
+
+@user_bp.route('/professor/mural')
+@login_required_nivel(3)
+def mural_professor():
+    """Página unificada de mural e agenda para professores com sistema de abas."""
+    tab = request.args.get('tab', 'comunicados')
+    avisos = Comunicado.query.filter(Comunicado.destinatario.in_(['professores', 'todos'])).order_by(Comunicado.data_publicacao.desc()).all()
+    compromissos = Cronograma.query.filter(Cronograma.destinatario.in_(['professores', 'todos'])).order_by(Cronograma.data_publicacao.desc()).all()
+    return render_template('pages/mural_professor.html', comunicados=avisos, cronogramas=compromissos, tab=tab)
+
 @user_bp.route('/professor/cronograma')
 @login_required_nivel(3)
 def cronograma_professor():
-    """Página dedicada ao cronograma do professor."""
-    cronogramas = Cronograma.query.order_by(Cronograma.data_publicacao.desc()).all()
-    return render_template('pages/cronograma_professor.html', cronogramas=cronogramas)
+    """Redireciona para o novo mural unificado do professor."""
+    return redirect(url_for('user.mural_professor'))
 
 @user_bp.route('/professor/turmas')
 @login_required_nivel(3)

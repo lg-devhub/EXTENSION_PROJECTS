@@ -13,6 +13,10 @@ CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
 CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")
 REFRESH_TOKEN = os.getenv("GOOGLE_REFRESH_TOKEN", "")
 
+# IDs de Pastas Raiz (Google Drive)
+PASTA_EUCARISTIA_ID = "1jr5m6ZiM7TClaVaJe-E5rXBYen1bKKRO"
+PASTA_CRISMA_ID = "1Bwxf2w-Ohb8o8kB6cklSj1wMTILLehGm"
+
 def get_drive_service():
     """
     Autentica e retorna o serviço do Google Drive.
@@ -91,6 +95,15 @@ def upload_arquivo(caminho_local, nome_drive, pasta_id):
             media_body=media,
             fields='id, webViewLink'
         ).execute()
+
+        # Torna o arquivo público para visualização (necessário para o Render/Usuário ver)
+        try:
+            service.permissions().create(
+                fileId=arquivo.get('id'),
+                body={'type': 'anyone', 'role': 'reader'}
+            ).execute()
+        except Exception as perm_err:
+            print(f"Aviso: Não foi possível definir permissões públicas: {perm_err}")
         
         return arquivo
     except Exception as e:

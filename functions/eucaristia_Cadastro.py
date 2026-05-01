@@ -88,9 +88,12 @@ def eucaristia_Cadastro():
                 'comprovante': 'Comprovante de Endereço'
             }
 
-            upload_folder = os.path.join('static', 'uploads', str(novo_Catequisando.id))
+            # Define o caminho absoluto para a pasta static/uploads
+            base_dir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
+            upload_folder = os.path.join(base_dir, 'static', 'uploads', str(novo_Catequisando.id))
+            
             if not os.path.exists(upload_folder):
-                os.makedirs(upload_folder)
+                os.makedirs(upload_folder, exist_ok=True)
 
             for campo, label in documentos_campos.items():
                 file = request.files.get(campo)
@@ -102,9 +105,22 @@ def eucaristia_Cadastro():
                     caminho_local = os.path.join(upload_folder, nome_final)
                     file.save(caminho_local)
 
-                    # Registra o caminho relativo no banco para visualização do admin
+                    # --- Upload Imediato para Google Drive (Evita perda de arquivos no Render) ---
                     caminho_db = f"uploads/{novo_Catequisando.id}/{nome_final}"
-                    
+                    try:
+                        from functions.google_drive import buscar_ou_criar_pasta, upload_arquivo, PASTA_EUCARISTIA_ID
+                        from datetime import datetime
+                        
+                        # Cria estrutura: Raiz -> Ano -> Aluno
+                        p_ano = buscar_ou_criar_pasta(str(datetime.now().year), PASTA_EUCARISTIA_ID)
+                        p_aluno = buscar_ou_criar_pasta(f"{novo_Catequisando.id}_{nome_limpo}", p_ano)
+                        
+                        res = upload_arquivo(caminho_local, nome_final, p_aluno)
+                        if res:
+                            caminho_db = res.get('webViewLink')
+                    except Exception as drive_err:
+                        print(f"Erro no upload Drive (Cadastro): {drive_err}")
+
                     novo_doc = Documento(
                         id_catequisando=novo_Catequisando.id,
                         nome_documento=label,

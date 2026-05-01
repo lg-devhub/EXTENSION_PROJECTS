@@ -61,7 +61,7 @@
             <p style="text-align: center; color: #94a3b8; font-size: 13px; padding: 20px;">Nenhum aviso publicado.</p>
             {% endfor %}
         </div>
-        
+        <a href="{{ url_for('user.mural_professor', tab='comunicados') }}" class="see-all">Ver todos os avisos ></a>
     </div>
 
     <!-- Compromissos -->
@@ -89,7 +89,7 @@
             {% endfor %}
         </div>
 
-        <a href="{{ url_for('user.cronograma_professor') }}" class="see-all">Ver cronograma completo ></a>
+        <a href="{{ url_for('user.mural_professor', tab='cronograma') }}" class="see-all">Ver cronograma completo ></a>
     </div>
 
 </div>

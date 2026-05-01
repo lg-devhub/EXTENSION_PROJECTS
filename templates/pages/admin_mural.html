@@ -1,0 +1,267 @@
+{% extends "base_admin.html" %}
+
+{% block title %}Gerenciar Cronograma e Comunicados - Administração{% endblock %}
+
+{% block extra_css %}
+<style>
+    .mural-container { display: grid; grid-template-columns: 420px 1fr; gap: 40px; align-items: start; animation: fadeIn 0.5s ease-out; }
+    
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Tabs Principais - Estilo Glass */
+    .main-tabs { display: flex; gap: 8px; margin-bottom: 30px; background: rgba(241, 245, 249, 0.8); backdrop-filter: blur(8px); padding: 8px; border-radius: 18px; width: fit-content; border: 1px solid rgba(226, 232, 240, 0.5); }
+    .main-tab-btn { padding: 12px 28px; border-radius: 14px; border: none; background: transparent; color: #64748b; font-weight: 700; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); font-size: 14px; letter-spacing: 0.3px; }
+    .main-tab-btn.active { background: white; color: #2563eb; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12); transform: translateY(-1px); }
+
+    /* Seletor de Público */
+    .audience-selector { display: flex; background: #f1f5f9; border-radius: 16px; padding: 6px; margin-bottom: 25px; gap: 6px; border: 1px solid #e2e8f0; }
+    .audience-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; background: transparent; color: #64748b; font-weight: 700; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); font-size: 13px; }
+    .audience-btn.active { background: #2563eb; color: white; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); transform: scale(1.02); }
+    .audience-btn:hover:not(.active) { background: #e2e8f0; color: #1e293b; }
+
+    /* Formulário Lateral */
+    .form-panel { background: white; padding: 35px; border-radius: 24px; border: 1px solid #e2e8f0; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.02); position: sticky; top: 30px; }
+    .form-group { margin-bottom: 25px; }
+    .form-group label { display: block; font-size: 11px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 10px; }
+    .form-input, .form-textarea, .form-select { width: 100%; padding: 14px 18px; border: 1.5px solid #e2e8f0; border-radius: 14px; font-size: 15px; color: #1e293b; outline: none; transition: all 0.2s ease; background: #fcfdfe; }
+    .form-input:focus, .form-textarea:focus { border-color: #2563eb; background: white; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08); }
+
+    .type-toggle { display: flex; gap: 12px; margin-bottom: 25px; background: #f1f5f9; padding: 6px; border-radius: 16px; border: 1px solid #e2e8f0; }
+    .type-btn { flex: 1; padding: 12px; border-radius: 12px; border: none; background: transparent; color: #64748b; font-weight: 700; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .type-btn.active { background: #2563eb; color: white; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); transform: scale(1.02); }
+    .type-btn:hover:not(.active) { background: #e2e8f0; color: #1e293b; }
+
+    /* Cards de Listagem */
+    .item-card { background: white; border-radius: 22px; border: 1px solid #e2e8f0; margin-bottom: 25px; overflow: hidden; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); overflow-wrap: break-word; word-break: break-word; }
+    .item-card:hover { border-color: #cbd5e1; transform: translateY(-4px); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.05); }
+    .item-header { padding: 25px; display: flex; justify-content: space-between; align-items: flex-start; background: #fcfdfe; border-bottom: 1px solid #f8fafc; }
+    .item-body { padding: 25px; color: #475569; font-size: 15px; line-height: 1.7; }
+    
+    .badge-audience { font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 6px 14px; border-radius: 25px; margin-bottom: 12px; display: inline-block; letter-spacing: 0.5px; }
+    .badge-usuarios { background: #dcfce7; color: #166534; }
+    .badge-professores { background: #fef3c7; color: #92400e; }
+    .badge-todos { background: #e0f2fe; color: #0369a1; }
+
+    .btn-publish { width: 100%; background: #2563eb; color: white; border: none; padding: 16px; font-weight: 800; border-radius: 14px; margin-top: 15px; cursor: pointer; transition: all 0.3s; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .btn-publish:hover { background: #1d4ed8; transform: translateY(-2px); box-shadow: 0 8px 15px rgba(37, 99, 235, 0.25); }
+    .btn-publish:active { transform: translateY(0); }
+
+    .upload-box { border: 2.5px dashed #e2e8f0; border-radius: 16px; padding: 35px; text-align: center; background: #f8fafc; cursor: pointer; transition: all 0.3s; position: relative; }
+    .upload-box:hover { border-color: #2563eb; background: #eff6ff; }
+    .upload-box i { font-size: 40px; color: #94a3b8; display: block; margin-bottom: 12px; transition: 0.3s; }
+    .upload-box:hover i { color: #2563eb; transform: translateY(-5px); }
+</style>
+{% endblock %}
+
+{% block welcome_header %}
+<div style="display: flex; justify-content: space-between; align-items: flex-end;">
+    <div>
+        <h1 style="margin: 0;">Mural e Cronograma</h1>
+        <p style="margin: 5px 0 0; color: #64748b;">Gerencie avisos e calendários para todos os públicos do sistema.</p>
+    </div>
+    <div class="main-tabs">
+        <button class="main-tab-btn active" id="tab-comunicados" onclick="switchMainTab('comunicados')">Comunicados</button>
+        <button class="main-tab-btn" id="tab-cronograma" onclick="switchMainTab('cronograma')">Cronogramas</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="mural-container">
+    <!-- Painel Lateral de Criação -->
+    <div class="form-panel">
+        <div id="form-header">
+            <h3 style="margin: 0 0 5px; font-size: 18px; color: #0f172a;">Novo Comunicado</h3>
+            <p style="margin: 0 0 25px; font-size: 13px; color: #64748b;">Preencha os campos abaixo para publicar.</p>
+        </div>
+
+        <form id="main-form" action="{{ url_for('admin.mural_post') }}" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="contexto" id="form-contexto" value="comunicados">
+            
+            <div class="form-group">
+                <label>Público Alvo</label>
+                <div class="audience-selector">
+                    <input type="hidden" name="destinatario" id="input-destinatario" value="todos">
+                    <button type="button" class="audience-btn active" onclick="setAudience('todos')">Todos</button>
+                    <button type="button" class="audience-btn" onclick="setAudience('usuarios')">Usuários</button>
+                    <button type="button" class="audience-btn" onclick="setAudience('professores')">Professores</button>
+                </div>
+            </div>
+
+            <!-- Campos Específicos de Cronograma (Escondidos por padrão) -->
+            <div id="campos-cronograma" style="display: none;">
+                <div class="form-group">
+                    <label>Curso Relacionado</label>
+                    <select name="curso" class="form-select">
+                        <option value="Eucaristia">Eucaristia</option>
+                        <option value="Crisma">Crisma</option>
+                        <option value="Geral">Geral / Ambos</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Tipo de Item</label>
+                    <div class="type-toggle">
+                        <input type="hidden" name="tipo_item" id="input-tipo-item" value="texto">
+                        <button type="button" class="type-btn active" id="btn-texto" onclick="setTipoItem('texto')">
+                            <i class='bx bx-text'></i> Texto
+                        </button>
+                        <button type="button" class="type-btn" id="btn-arquivo" onclick="setTipoItem('arquivo')">
+                            <i class='bx bx-file-blank'></i> Arquivo
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Título</label>
+                <input type="text" name="titulo" class="form-input" placeholder="Ex: Aviso Importante" required>
+            </div>
+
+            <!-- Campo de Texto (Conteúdo) -->
+            <div class="form-group" id="group-conteudo">
+                <label id="label-conteudo">Mensagem / Descrição</label>
+                <textarea name="conteudo" class="form-textarea" rows="6" placeholder="Escreva aqui os detalhes..."></textarea>
+            </div>
+
+            <!-- Campo de Arquivo (Cronograma) -->
+            <div class="form-group" id="group-arquivo" style="display: none;">
+                <label>Upload de Arquivo</label>
+                <div class="upload-box" onclick="document.querySelector('input[name=arquivo]').click()">
+                    <i class='bx bx-cloud-upload'></i>
+                    <p style="margin: 0; font-size: 13px; font-weight: 700; color: #1e293b;">Arraste ou clique para selecionar</p>
+                    <p style="margin: 5px 0 0; font-size: 11px; color: #94a3b8;" id="file-name-display">PDF ou Imagem (Máx 5MB)</p>
+                    <input type="file" name="arquivo" style="display: none;" onchange="updateFileName(this)">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-publish">
+                <i class='bx bx-paper-plane'></i> Publicar Agora
+            </button>
+        </form>
+    </div>
+
+    <!-- Lista de Itens -->
+    <div id="mural-list">
+        <!-- Conteúdo dinâmico via Tabs -->
+        <div id="section-comunicados" style="animation: fadeIn 0.4s ease;">
+            {% for c in comunicados %}
+            <div class="item-card">
+                <div class="item-header">
+                    <div>
+                        <span class="badge-audience badge-{{ c.destinatario }}"><i class='bx bx-group'></i> {{ c.destinatario|capitalize }}</span>
+                        <h4 style="margin: 0; font-size: 18px; color: #0f172a; font-weight: 800;">{{ c.titulo }}</h4>
+                    </div>
+                    <div style="text-align: right;">
+                        <span style="display: block; font-size: 12px; color: #94a3b8; font-weight: 700; margin-bottom: 5px;">{{ c.data_publicacao.strftime('%d/%m/%Y') }}</span>
+                        <form action="{{ url_for('admin.deletar_comunicado', id=c.id) }}" method="POST" onsubmit="return confirm('Excluir aviso?');">
+                            <button type="submit" style="background: rgba(239, 68, 68, 0.05); border: none; color: #ef4444; cursor: pointer; padding: 8px; border-radius: 8px; transition: 0.2s;"><i class='bx bx-trash' style="font-size: 18px;"></i></button>
+                        </form>
+                    </div>
+                </div>
+                <div class="item-body">
+                    <p style="margin: 0; white-space: pre-wrap; color: #334155;">{{ c.conteudo }}</p>
+                </div>
+            </div>
+            {% else %}
+            <div style="text-align: center; color: #94a3b8; padding: 80px 40px; background: white; border-radius: 24px; border: 2px dashed #e2e8f0;">
+                <i class='bx bx-message-square-detail' style="font-size: 48px; margin-bottom: 15px; display: block; opacity: 0.5;"></i>
+                <p style="font-weight: 600;">Nenhum comunicado publicado ainda.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div id="section-cronograma" style="display: none; animation: fadeIn 0.4s ease;">
+            {% for item in cronogramas %}
+            <div class="item-card">
+                <div class="item-header">
+                    <div>
+                        <span class="badge-audience badge-{{ item.destinatario }}"><i class='bx bx-group'></i> {{ item.destinatario|capitalize }}</span>
+                        <span style="font-size: 10px; font-weight: 800; background: #f1f5f9; color: #475569; padding: 6px 12px; border-radius: 20px; margin-left: 8px; border: 1px solid #e2e8f0;">{{ item.curso }}</span>
+                        <h4 style="margin: 10px 0 0; font-size: 18px; color: #0f172a; font-weight: 800;">{{ item.titulo }}</h4>
+                    </div>
+                    <div style="text-align: right;">
+                        <span style="display: block; font-size: 12px; color: #94a3b8; font-weight: 700; margin-bottom: 5px;">{{ item.data_publicacao.strftime('%d/%m/%Y') }}</span>
+                        <form action="{{ url_for('admin.deletar_cronograma', id=item.id) }}" method="POST" onsubmit="return confirm('Remover item do cronograma?');">
+                            <button type="submit" style="background: rgba(239, 68, 68, 0.05); border: none; color: #ef4444; cursor: pointer; padding: 8px; border-radius: 8px; transition: 0.2s;"><i class='bx bx-trash' style="font-size: 18px;"></i></button>
+                        </form>
+                    </div>
+                </div>
+                <div class="item-body">
+                    {% if item.tipo == 'texto' %}
+                    <p style="margin: 0; white-space: pre-wrap; color: #334155;">{{ item.conteudo }}</p>
+                    {% else %}
+                    <a href="{{ url_for('serve_uploads', filename=item.caminho_arquivo) }}" target="_blank" style="display: inline-flex; align-items: center; gap: 12px; padding: 15px 25px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 16px; text-decoration: none; color: #1e293b; font-weight: 700; font-size: 14px; transition: 0.2s;" onmouseover="this.style.background='#fff'; this.style.borderColor='#2563eb'" onmouseout="this.style.background='#f8fafc'; this.style.borderColor='#e2e8f0'">
+                        <i class='bx bx-file' style="font-size: 24px; color: #2563eb;"></i> Visualizar Documento Anexo
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div style="text-align: center; color: #94a3b8; padding: 80px 40px; background: white; border-radius: 24px; border: 2px dashed #e2e8f0;">
+                <i class='bx bx-calendar-x' style="font-size: 48px; margin-bottom: 15px; display: block; opacity: 0.5;"></i>
+                <p style="font-weight: 600;">Nenhum cronograma registrado ainda.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function updateFileName(input) {
+        const fileName = input.files[0]?.name || "PDF ou Imagem (Máx 5MB)";
+        document.getElementById('file-name-display').innerText = fileName;
+        if (input.files[0]) {
+            document.getElementById('file-name-display').style.color = '#2563eb';
+            document.getElementById('file-name-display').style.fontWeight = '700';
+        }
+    }
+
+    function switchMainTab(tab) {
+        // Estilo botões
+        document.getElementById('tab-comunicados').classList.toggle('active', tab === 'comunicados');
+        document.getElementById('tab-cronograma').classList.toggle('active', tab === 'cronograma');
+        
+        // Visibilidade listas com animação
+        const secCom = document.getElementById('section-comunicados');
+        const secCro = document.getElementById('section-cronograma');
+        
+        if (tab === 'comunicados') {
+            secCom.style.display = 'block';
+            secCro.style.display = 'none';
+        } else {
+            secCom.style.display = 'none';
+            secCro.style.display = 'block';
+        }
+        
+        // Visibilidade campos formulário
+        document.getElementById('campos-cronograma').style.display = tab === 'cronograma' ? 'block' : 'none';
+        document.getElementById('form-contexto').value = tab;
+        
+        // Textos header formulário
+        const headerTitle = document.querySelector('#form-header h3');
+        headerTitle.innerText = tab === 'comunicados' ? 'Novo Comunicado' : 'Novo Cronograma';
+    }
+
+    function setAudience(audience) {
+        const btns = document.querySelectorAll('.audience-btn');
+        btns.forEach(btn => {
+            // Normaliza o texto para comparação sem acentos e em minúsculas
+            const btnText = btn.innerText.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            const target = audience.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            btn.classList.toggle('active', btnText === target);
+        });
+        document.getElementById('input-destinatario').value = audience;
+    }
+
+    function setTipoItem(tipo) {
+        document.getElementById('btn-texto').classList.toggle('active', tipo === 'texto');
+        document.getElementById('btn-arquivo').classList.toggle('active', tipo === 'arquivo');
+        document.getElementById('input-tipo-item').value = tipo;
+        
+        document.getElementById('group-conteudo').style.display = tipo === 'texto' ? 'block' : 'none';
+        document.getElementById('group-arquivo').style.display = tipo === 'arquivo' ? 'block' : 'none';
+    }
+</script>
+{% endblock %}

@@ -48,6 +48,26 @@ def user_loader(id):
     except:
         return None
 
+from flask import Flask, render_template, redirect, url_for, send_from_directory
+@app.route('/uploads/<path:filename>')
+@app.route('/static/uploads/<path:filename>')
+def serve_uploads(filename):
+    """Serve arquivos da pasta de uploads, procurando em múltiplos locais possíveis."""
+    if filename.startswith('uploads/'):
+        filename = filename.replace('uploads/', '', 1)
+        
+    # Lista de locais para procurar o arquivo (Raiz ou dentro de Static)
+    locais = [
+        os.path.join(app.root_path, 'uploads'),
+        os.path.join(app.root_path, 'static', 'uploads')
+    ]
+    
+    for diretorio in locais:
+        if os.path.exists(os.path.join(diretorio, filename)):
+            return send_from_directory(diretorio, filename)
+            
+    return "Arquivo não encontrado.", 404
+
 # ==========================================
 # REGISTRO DE BLUEPRINTS (MÓDULOS)
 # ==========================================
@@ -62,17 +82,9 @@ app.register_blueprint(chat_bp)
 # TRATAMENTO DE ERROS GLOBAIS
 # ==========================================
 
-@app.errorhandler(403)
-def forbidden(e):
-    return render_template('pages/error_403.html'), 403
-
 @app.errorhandler(401)
 def unauthorized(e):
     return redirect(url_for('auth.home'))
-
-@app.errorhandler(404)
-def page_not_found(e):
-    return render_template('pages/error_404.html'), 404
 
 
 # ==========================================

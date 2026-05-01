@@ -54,6 +54,9 @@
             <a href="{{ url_for('chat.usuario_comunicacao') }}" class="nav-item {% if 'usuario_comunicacao' in request.path %}active{% endif %}">
                 <i class='bx bx-message-square-dots purple'></i> Chat
             </a>
+            <a href="{{ url_for('user.mural_usuario') }}" class="nav-item {% if 'mural' in request.path %}active{% endif %}">
+                <i class='bx bxs-megaphone sky'></i> Mural e Agenda
+            </a>
             <a href="https://www.bibliaonline.com.br/" target="_blank" class="nav-item">
                 <i class='bx bx-book-open sky'></i> Bíblia
             </a>

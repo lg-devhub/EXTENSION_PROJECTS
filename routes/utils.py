@@ -55,10 +55,11 @@ def calcular_status_inscricao(aluno):
     # Clona a lista de obrigatórios para não afetar o dicionário global
     obrigatorios = list(DOCS_OBRIGATORIOS.get(aluno.curso, []))
     
-    # Se não for batizado, a certidão de batismo NÃO é obrigatória
+    # Se não for batizado, documentos de sacramentos anteriores NÃO são obrigatórios
     if aluno.batizado == 'Não':
         if 'batismo' in obrigatorios: obrigatorios.remove('batismo')
         if 'batismo_cert' in obrigatorios: obrigatorios.remove('batismo_cert')
+        if 'eucaristia' in obrigatorios: obrigatorios.remove('eucaristia')
     
     faltando = []
     em_analise = []

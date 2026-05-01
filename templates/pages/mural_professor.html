@@ -1,0 +1,109 @@
+{% extends "base_professor.html" %}
+
+{% block title %}Mural e Agenda - Portal do Professor{% endblock %}
+
+{% block extra_css %}
+<style>
+    .mural-grid { display: grid; grid-template-columns: 1fr 380px; gap: 30px; align-items: start; animation: fadeIn 0.5s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-title { font-size: 20px; font-weight: 800; color: #0f172a; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+    .section-title i { color: #8b5cf6; }
+
+    .card-list { display: flex; flex-direction: column; gap: 20px; }
+    
+    .com-card { background: white; border-radius: 20px; border: 1px solid #e2e8f0; padding: 25px; transition: 0.3s; overflow-wrap: break-word; word-break: break-word; }
+    .com-card:hover { border-color: #8b5cf6; transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.03); }
+    .com-header { display: flex; justify-content: space-between; margin-bottom: 15px; }
+    .com-date { font-size: 12px; color: #94a3b8; font-weight: 700; }
+    .com-title { font-size: 18px; font-weight: 800; color: #1e293b; margin-bottom: 10px; }
+    .com-body { font-size: 14px; color: #475569; line-height: 1.7; white-space: pre-wrap; }
+
+    .crono-card { background: white; border-radius: 20px; border: 1px solid #e2e8f0; overflow: hidden; margin-bottom: 15px; transition: 0.3s; overflow-wrap: break-word; word-break: break-word; }
+    .crono-card:hover { transform: scale(1.02); box-shadow: 0 8px 15px rgba(0,0,0,0.05); }
+    .crono-head { padding: 15px 20px; background: #fcfdfe; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; }
+    .crono-curso { font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 4px 10px; border-radius: 20px; background: #f5f3ff; color: #8b5cf6; }
+    .crono-body { padding: 20px; }
+    .crono-title { font-size: 15px; font-weight: 700; color: #1e293b; margin-bottom: 10px; }
+    
+    .btn-view-doc { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #8b5cf6; text-decoration: none; padding: 10px; background: #f5f3ff; border-radius: 10px; transition: 0.2s; justify-content: center; }
+    .btn-view-doc:hover { background: #8b5cf6; color: white; }
+
+    @media (max-width: 1024px) {
+        .mural-grid { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block welcome_header %}
+<div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 20px;">
+    <div>
+        <h1>Mural e Agenda do Professor</h1>
+        <p>Acompanhe os avisos internos e o calendário geral da catequese.</p>
+    </div>
+    <div class="main-tabs" style="display: flex; gap: 8px; background: #f1f5f9; padding: 6px; border-radius: 14px; border: 1px solid #e2e8f0;">
+        <button class="main-tab-btn {{ 'active' if tab == 'comunicados' }}" onclick="location.href='?tab=comunicados'" style="padding: 10px 25px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 14px; {{ 'background: white; color: #8b5cf6; box-shadow: 0 2px 8px rgba(0,0,0,0.05);' if tab == 'comunicados' else 'background: transparent; color: #64748b;' }}">Comunicados</button>
+        <button class="main-tab-btn {{ 'active' if tab == 'cronograma' }}" onclick="location.href='?tab=cronograma'" style="padding: 10px 25px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 14px; {{ 'background: white; color: #8b5cf6; box-shadow: 0 2px 8px rgba(0,0,0,0.05);' if tab == 'cronograma' else 'background: transparent; color: #64748b;' }}">Cronogramas</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="mural-container" style="animation: fadeIn 0.5s ease;">
+    <!-- Comunicados -->
+    {% if tab == 'comunicados' %}
+    <div class="mural-section">
+        <h2 class="section-title"><i class='bx bxs-megaphone'></i> Avisos e Comunicados Internos</h2>
+        <div class="card-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 25px;">
+            {% for c in comunicados %}
+            <div class="com-card" style="background: white; border-radius: 20px; border: 1px solid #e2e8f0; padding: 30px; transition: 0.3s; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);">
+                <div class="com-header" style="display: flex; justify-content: space-between; margin-bottom: 20px; border-bottom: 1px solid #f1f5f9; padding-bottom: 15px;">
+                    <span class="com-date" style="font-size: 12px; color: #94a3b8; font-weight: 700;">{{ c.data_publicacao.strftime('%d/%m/%Y às %H:%M') }}</span>
+                    <i class='bx bxs-pin' style="color: #8b5cf6; font-size: 18px;"></i>
+                </div>
+                <h3 class="com-title" style="font-size: 20px; font-weight: 800; color: #1e293b; margin-bottom: 15px;">{{ c.titulo }}</h3>
+                <div class="com-body" style="font-size: 15px; color: #475569; line-height: 1.8; white-space: pre-wrap;">{{ c.conteudo }}</div>
+            </div>
+            {% else %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 100px 40px; background: white; border-radius: 24px; border: 2px dashed #e2e8f0; color: #94a3b8;">
+                <i class='bx bx-message-square-detail' style="font-size: 50px; margin-bottom: 15px; display: block; opacity: 0.4;"></i>
+                <p style="font-weight: 600;">Nenhum aviso para professores no momento.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Cronograma -->
+    {% if tab == 'cronograma' %}
+    <div class="mural-section">
+        <h2 class="section-title"><i class='bx bxs-calendar'></i> Agenda Geral da Paróquia</h2>
+        <div class="card-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 25px;">
+            {% for item in cronogramas %}
+            <div class="crono-card" style="background: white; border-radius: 20px; border: 1px solid #e2e8f0; overflow: hidden; transition: 0.3s; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);">
+                <div class="crono-head" style="padding: 18px 25px; background: #fcfdfe; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center;">
+                    <span class="crono-curso" style="font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 6px 12px; border-radius: 20px; background: #f5f3ff; color: #8b5cf6; border: 1px solid rgba(139, 92, 246, 0.1);">{{ item.curso }}</span>
+                    <span style="font-size: 12px; color: #94a3b8; font-weight: 700;">{{ item.data_publicacao.strftime('%d/%m/%Y') }}</span>
+                </div>
+                <div class="crono-body" style="padding: 25px;">
+                    <h4 class="crono-title" style="font-size: 17px; font-weight: 800; color: #1e293b; margin-bottom: 15px;">{{ item.titulo }}</h4>
+                    {% if item.tipo == 'texto' %}
+                    <p style="font-size: 14px; color: #64748b; line-height: 1.7; margin-bottom: 0;">{{ item.conteudo }}</p>
+                    {% else %}
+                    <a href="{{ url_for('serve_uploads', filename=item.caminho_arquivo) }}" target="_blank" class="btn-view-doc" style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; color: #8b5cf6; text-decoration: none; padding: 14px; background: #f5f3ff; border-radius: 12px; transition: 0.2s; justify-content: center; border: 1px solid rgba(139, 92, 246, 0.1);">
+                        <i class='bx bx-file' style="font-size: 20px;"></i> Ver Documento Anexo
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 100px 40px; background: white; border-radius: 24px; border: 2px dashed #e2e8f0; color: #94a3b8;">
+                <i class='bx bx-calendar-x' style="font-size: 50px; margin-bottom: 15px; display: block; opacity: 0.4;"></i>
+                <p style="font-weight: 600;">Nenhum cronograma publicado ainda.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

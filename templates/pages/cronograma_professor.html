@@ -42,11 +42,11 @@
         <div class="crono-arquivo">
           {% set ext = item.caminho_arquivo.split('.')[-1]|lower %}
           {% if ext in ['jpg', 'jpeg', 'png', 'gif', 'webp'] %}
-            <img src="{{ url_for('static', filename=item.caminho_arquivo) }}" alt="{{ item.titulo }}">
+            <img src="{{ url_for('serve_uploads', filename=item.caminho_arquivo) }}" alt="{{ item.titulo }}">
           {% elif ext == 'pdf' %}
-            <iframe src="{{ url_for('static', filename=item.caminho_arquivo) }}#toolbar=0&navpanes=0"></iframe>
+            <iframe src="{{ url_for('serve_uploads', filename=item.caminho_arquivo) }}#toolbar=0&navpanes=0"></iframe>
           {% else %}
-            <a href="{{ url_for('static', filename=item.caminho_arquivo) }}" target="_blank" class="crono-download" style="display: inline-flex; align-items: center; gap: 8px; color: #3b82f6; font-weight: 600; margin-top: 10px; text-decoration: none; padding: 10px 20px; background: #eff6ff; border-radius: 10px;">
+            <a href="{{ url_for('serve_uploads', filename=item.caminho_arquivo) }}" target="_blank" class="crono-download" style="display: inline-flex; align-items: center; gap: 8px; color: #3b82f6; font-weight: 600; margin-top: 10px; text-decoration: none; padding: 10px 20px; background: #eff6ff; border-radius: 10px;">
               <i class='bx bx-download'></i> Baixar arquivo
             </a>
           {% endif %}

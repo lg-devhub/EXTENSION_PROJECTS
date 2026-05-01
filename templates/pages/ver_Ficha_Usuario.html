@@ -179,7 +179,7 @@
                                 {% elif doc.status == 'pendencia' %}Pendente
                                 {% endif %}
                             </span>
-                            <a href="{{ url_for('static', filename=doc.caminho_arquivo) if not doc.caminho_arquivo.startswith('http') else doc.caminho_arquivo }}" target="_blank" style="font-size: 11px; color: #2563eb; font-weight: 700; text-decoration: none;">Ver Arquivo</a>
+                            <a href="{{ url_for('serve_uploads', filename=doc.caminho_arquivo) if not doc.caminho_arquivo.startswith('http') else doc.caminho_arquivo }}" target="_blank" style="font-size: 11px; color: #2563eb; font-weight: 700; text-decoration: none;">Ver Arquivo</a>
                         </div>
                     </div>
                 </div>

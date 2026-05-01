@@ -169,7 +169,7 @@
                     </div>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group" id="container-eucaristia">
                     <label>Cópia da Lembrança da 1ª Eucaristia</label>
                     <div class="file-box">
                         <button type="button" onclick="upload('eucaristia')">Escolher arquivo</button>
@@ -242,13 +242,24 @@ function validarIdadeCrisma() {
 
 function toggleBatismo() {
     const batizado = document.getElementById('batizado').value;
-    const container = document.getElementById('container-batismo');
+    const containerBatismo = document.getElementById('container-batismo');
+    const containerEucaristia = document.getElementById('container-eucaristia');
+    
     if (batizado === 'Não') {
-        container.style.display = 'none';
-        document.getElementById('batismo').value = ''; 
+        if (containerBatismo) containerBatismo.style.display = 'none';
+        if (containerEucaristia) containerEucaristia.style.display = 'none';
+        
+        // Limpa os campos para não enviar arquivos por engano
+        const inputBatismo = document.getElementById('batismo');
+        const inputEucaristia = document.getElementById('eucaristia');
+        if (inputBatismo) inputBatismo.value = '';
+        if (inputEucaristia) inputEucaristia.value = '';
+        
         document.getElementById('nome-batismo').innerText = 'Nenhum arquivo escolhido';
+        document.getElementById('nome-eucaristia').innerText = 'Nenhum arquivo escolhido';
     } else {
-        container.style.display = 'block';
+        if (containerBatismo) containerBatismo.style.display = 'block';
+        if (containerEucaristia) containerEucaristia.style.display = 'block';
     }
 }
 

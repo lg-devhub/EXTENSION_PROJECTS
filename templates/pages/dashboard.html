@@ -95,7 +95,7 @@
             {% endfor %}
         </div>
         
-        <a href="#" class="see-all">Ver todos os comunicados ></a>
+        <a href="{{ url_for('user.mural_usuario', tab='comunicados') }}" class="see-all">Ver todos os comunicados ></a>
     </div>
 
     <!-- Cronograma -->
@@ -123,7 +123,7 @@
             {% endfor %}
         </div>
 
-        <a href="#" class="see-all">Ver todo o cronograma ></a>
+        <a href="{{ url_for('user.mural_usuario', tab='cronograma') }}" class="see-all">Ver todo o cronograma ></a>
     </div>
 
 </div>

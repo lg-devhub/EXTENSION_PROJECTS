@@ -116,6 +116,7 @@ class Comunicado(database.Model):
     __tablename__ = 'comunicados'
     id = database.Column(database.Integer, primary_key=True)
     tipo = database.Column(database.String(50), nullable=False) # 'aviso' ou 'noticia'
+    destinatario = database.Column(database.String(50), nullable=False, default='todos') # 'usuarios', 'professores', 'todos'
     titulo = database.Column(database.String(200), nullable=False)
     conteudo = database.Column(database.Text, nullable=False)
     data_publicacao = database.Column(database.DateTime, default=datetime.utcnow)
@@ -128,6 +129,7 @@ class Cronograma(database.Model):
     __tablename__ = 'cronogramas'
     id = database.Column(database.Integer, primary_key=True)
     curso = database.Column(database.String(50), nullable=False) 
+    destinatario = database.Column(database.String(50), nullable=False, default='todos') # 'usuarios', 'professores', 'todos'
     titulo = database.Column(database.String(200), nullable=False)
     tipo = database.Column(database.String(20), nullable=False) # 'texto' ou 'arquivo'
     conteudo = database.Column(database.Text, nullable=True)     

@@ -167,14 +167,14 @@
                         </div>
 
                         <div style="display: flex; gap: 20px; align-items: center;">
-                            <a href="{{ url_for('static', filename=doc_obj.caminho_arquivo) if doc_obj else '#' }}" target="_blank" class="doc-preview-box" style="width: 80px; height: 80px; border-radius: 8px; border: 2px dashed #cbd5e1; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #f8fafc; flex-shrink: 0; text-decoration: none; cursor: {{ 'pointer' if doc_obj else 'default' }};">
+                            <a href="{{ url_for('serve_uploads', filename=doc_obj.caminho_arquivo) if doc_obj else '#' }}" target="_blank" class="doc-preview-box" style="width: 80px; height: 80px; border-radius: 8px; border: 2px dashed #cbd5e1; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #f8fafc; flex-shrink: 0; text-decoration: none; cursor: {{ 'pointer' if doc_obj else 'default' }};">
                                 {% if doc_obj %}
                                     {% if doc_obj.caminho_arquivo.endswith('.pdf') %}
                                         <i class='bx bxs-file-pdf' style="font-size: 32px; color: #ef4444;"></i>
                                     {% elif doc_obj.caminho_arquivo.startswith('http') %}
-                                        <i class='bx bxl-google-cloud' style="font-size: 32px; color: #4285f4;"></i>
+                                        <img src="{{ doc_obj.caminho_arquivo }}" style="width: 100%; height: 100%; object-fit: cover;">
                                     {% else %}
-                                        <img src="{{ url_for('static', filename=doc_obj.caminho_arquivo) }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                        <img src="{{ url_for('serve_uploads', filename=doc_obj.caminho_arquivo) }}" style="width: 100%; height: 100%; object-fit: cover;">
                                     {% endif %}
                                 {% else %}
                                     <i class='bx bx-image-add' style="font-size: 32px; color: #94a3b8;"></i>
@@ -269,16 +269,19 @@ function showFile(input, spanId){
 
 function toggleBatismo() {
     const batizado = document.getElementById('batizado').value;
-    // Tenta encontrar o container do batismo tanto para Eucaristia (batismo) quanto para Crisma (batismo_cert)
-    const containerEuc = document.getElementById('container-batismo');
-    const containerCri = document.getElementById('container-batismo_cert');
+    // Tenta encontrar os containers de documentos de sacramentos
+    const containerEuc = document.getElementById('container-batismo'); // Eucaristia (Certidão)
+    const containerCri = document.getElementById('container-batismo_cert'); // Crisma (Certidão)
+    const containerLem = document.getElementById('container-eucaristia'); // Crisma (Lembrança)
     
     if (batizado === 'Não') {
         if (containerEuc) containerEuc.style.display = 'none';
         if (containerCri) containerCri.style.display = 'none';
+        if (containerLem) containerLem.style.display = 'none';
     } else {
         if (containerEuc) containerEuc.style.display = 'block';
         if (containerCri) containerCri.style.display = 'block';
+        if (containerLem) containerLem.style.display = 'block';
     }
 }
 
