@@ -92,17 +92,16 @@ def unauthorized(e):
 # ==========================================
 
 def setup_admin():  
-    """Cria a conta administrativa principal se ela não existir no banco."""
-    # Prioriza .env, mas usa o padrão solicitado pelo usuário se não houver
+    """Cria ou força a atualização da conta administrativa principal baseada nas variáveis de ambiente."""
     admin_email = os.getenv('ADMIN_EMAIL', 'sistemacatequese@gmail.com')
     admin_username = os.getenv('ADMIN_USERNAME', 'Elen')
     admin_password = os.getenv('ADMIN_PASSWORD', 'Catequese963!')
     
-    admin_exists = Usuario.query.filter(
-            (Usuario.email == admin_email) | (Usuario.codigo == "1111") | (Usuario.nome == admin_username)
-        ).first()
+    # Busca por e-mail OU pelo código fixo "1111" para evitar duplicidade ou bloqueios
+    admin = Usuario.query.filter((Usuario.email == admin_email) | (Usuario.codigo == "1111")).first()
     
-    if not admin_exists:
+    if not admin:
+        # Se não existe em nenhum lugar, cria do zero
         admin = Usuario(
             nome=admin_username, 
             email=admin_email, 
@@ -111,12 +110,21 @@ def setup_admin():
             nivel=2
         )
         database.session.add(admin)
-        try:
-            database.session.commit()
-            print("Conta Admin inicializada com sucesso.")
-        except Exception as e:
-            database.session.rollback()
-            print(f"Erro ao criar admin padrão: {e}")
+        print(f">>> SETUP: Criando nova conta admin mestre: {admin_email}")
+    else:
+        # Se encontrou (pelo e-mail ou código), reseta TUDO para os valores do ambiente
+        admin.nome = admin_username
+        admin.email = admin_email
+        admin.codigo = "1111"
+        admin.nivel = 2
+        admin.senha = generate_password_hash(admin_password)
+        print(f">>> SETUP: Credenciais do admin {admin_email} sincronizadas/resetadas.")
+    
+    try:
+        database.session.commit()
+    except Exception as e:
+        database.session.rollback()
+        print(f">>> SETUP ERRO: Falha ao configurar admin: {e}")
 
 # Inicialização do Banco de Dados (Garante criação de tabelas no Render/Produção)
 with app.app_context():
