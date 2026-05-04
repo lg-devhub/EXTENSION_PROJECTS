@@ -384,9 +384,18 @@ def dashboard():
 @login_required_nivel(2)
 def mural():
     """Página unificada para gerenciar comunicados e cronogramas."""
-    comunicados = Comunicado.query.order_by(Comunicado.data_publicacao.desc()).all()
-    cronogramas = Cronograma.query.order_by(Cronograma.data_publicacao.desc()).all()
-    return render_template('pages/admin_mural.html', comunicados=comunicados, cronogramas=cronogramas)
+    try:
+        comunicados = Comunicado.query.order_by(Comunicado.data_publicacao.desc()).all()
+        cronogramas = Cronograma.query.order_by(Cronograma.data_publicacao.desc()).all()
+        return render_template('pages/admin_mural.html', comunicados=comunicados, cronogramas=cronogramas)
+    except Exception as e:
+        import traceback
+        return f"""
+        <div style="font-family: sans-serif; padding: 40px; background: #fff1f2; color: #9f1239; border: 1px solid #fda4af; border-radius: 12px; margin: 20px;">
+            <h1 style="margin-top: 0;">❌ Erro no Mural (Depuração)</h1>
+            <pre style="background: #1e293b; color: #f8fafc; padding: 15px; border-radius: 8px; overflow-x: auto; font-size: 13px;">{traceback.format_exc()}</pre>
+        </div>
+        """
 
 @admin_bp.route('/admin/mural/post', methods=['POST'])
 @login_required_nivel(2)
