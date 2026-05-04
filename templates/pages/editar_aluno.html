@@ -32,7 +32,7 @@
             {% endif %}
 
             <div class="section">
-                <h3>Dados do Aluno</h3>
+                <h3>Dados do Inscrito</h3>
                 <div class="form-group">
                     <label>Nome Completo *</label>
                     <input id="nome" name="nome" type="text" value="{{ aluno.nome }}" required>
@@ -72,7 +72,7 @@
                 </div>
                 {% if aluno.curso == 'Crisma' %}
                 <div class="form-group">
-                    <label>Telefone do Aluno</label>
+                    <label>Telefone do Inscrito</label>
                     <input id="telefone_aluno" name="telefone_aluno" type="text" value="{{ aluno.telefone_aluno or '' }}" placeholder="(00) 00000-0000">
                 </div>
                 {% endif %}
@@ -167,14 +167,20 @@
                         </div>
 
                         <div style="display: flex; gap: 20px; align-items: center;">
-                            <a href="{{ url_for('serve_uploads', filename=doc_obj.caminho_arquivo) if doc_obj else '#' }}" target="_blank" class="doc-preview-box" style="width: 80px; height: 80px; border-radius: 8px; border: 2px dashed #cbd5e1; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #f8fafc; flex-shrink: 0; text-decoration: none; cursor: {{ 'pointer' if doc_obj else 'default' }};">
+                            <a href="{{ url_for('serve_uploads', filename=doc_obj.caminho_arquivo.replace('uploads/', '', 1) if doc_obj.caminho_arquivo.startswith('uploads/') else doc_obj.caminho_arquivo) if doc_obj and not doc_obj.caminho_arquivo.startswith('http') else doc_obj.caminho_arquivo if doc_obj else '#' }}" target="_blank" class="doc-preview-box" style="width: 80px; height: 80px; border-radius: 8px; border: 2px dashed #cbd5e1; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #f8fafc; flex-shrink: 0; text-decoration: none; cursor: {{ 'pointer' if doc_obj else 'default' }};">
                                 {% if doc_obj %}
                                     {% if doc_obj.caminho_arquivo.endswith('.pdf') %}
                                         <i class='bx bxs-file-pdf' style="font-size: 32px; color: #ef4444;"></i>
                                     {% elif doc_obj.caminho_arquivo.startswith('http') %}
-                                        <img src="{{ doc_obj.caminho_arquivo }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                        {% if 'drive.google.com' in doc_obj.caminho_arquivo %}
+                                            {% set file_id = doc_obj.caminho_arquivo.split('/file/d/')[1].split('/')[0] if '/file/d/' in doc_obj.caminho_arquivo else '' %}
+                                            <img src="https://drive.google.com/uc?id={{ file_id }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                        {% else %}
+                                            <img src="{{ doc_obj.caminho_arquivo }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                        {% endif %}
                                     {% else %}
-                                        <img src="{{ url_for('serve_uploads', filename=doc_obj.caminho_arquivo) }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                        {% set clean_path = doc_obj.caminho_arquivo.replace('uploads/', '', 1) if doc_obj.caminho_arquivo.startswith('uploads/') else doc_obj.caminho_arquivo %}
+                                        <img src="{{ url_for('serve_uploads', filename=clean_path) }}" style="width: 100%; height: 100%; object-fit: cover;">
                                     {% endif %}
                                 {% else %}
                                     <i class='bx bx-image-add' style="font-size: 32px; color: #94a3b8;"></i>
@@ -198,12 +204,12 @@
 
                 {% if aluno.curso == 'Eucaristia' %}
                     {{ render_doc_input('batismo', 'Certidão de Batismo', 'Cópia legível da certidão emitida pela igreja.') }}
-                    {{ render_doc_input('doc_id', 'Identidade do Aluno', 'Cópia do RG ou Certidão de Nascimento.') }}
-                    {{ render_doc_input('foto', 'Foto 3x4', 'Foto recente para a ficha cadastral.') }}
+                    {{ render_doc_input('doc_id', 'Identidade do Inscrito', 'Cópia do RG ou Certidão de Nascimento.') }}
+                    {{ render_doc_input('foto', 'Foto do Inscrito', 'Foto recente para a ficha cadastral.') }}
                     {{ render_doc_input('comprovante', 'Comprovante de Endereço', 'Conta de luz, água ou telefone recente.') }}
                 {% else %}
-                    {{ render_doc_input('foto', 'Foto do Aluno', 'Foto recente do crismando.') }}
-                    {{ render_doc_input('certidao_nascimento', 'Identidade do Aluno', 'Cópia do RG ou Certidão de Nascimento.') }}
+                    {{ render_doc_input('foto', 'Foto do Inscrito', 'Foto recente do crismando.') }}
+                    {{ render_doc_input('certidao_nascimento', 'Identidade do Inscrito', 'Cópia do RG ou Certidão de Nascimento.') }}
                     {{ render_doc_input('comprovante', 'Comprovante de Endereço', 'Conta de luz, água ou telefone recente.') }}
                     {{ render_doc_input('eucaristia', 'Lembrança da 1ª Eucaristia', 'Comprovante de realização da primeira comunhão.') }}
                     {{ render_doc_input('batismo_cert', 'Certidão de Batismo', 'Cópia legível da certidão de batismo.') }}

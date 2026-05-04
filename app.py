@@ -22,7 +22,7 @@ from routes.chat import chat_bp
 # ==========================================
 
 app = Flask(__name__)
-app.secret_key = os.getenv('SECRET_KEY', 'fallback-dev-key')
+app.secret_key = os.getenv('SECRET_KEY', 'catequese-secret-key-super-safe-123')
 
 uri = os.getenv("DATABASE_URL")
 if uri:
@@ -30,7 +30,7 @@ if uri:
         uri = uri.replace("postgres://", "postgresql://", 1)
     app.config['SQLALCHEMY_DATABASE_URI'] = uri
 else:
-    app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:@localhost/database_igreja'
+    app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv("DATABASE_URL", 'mysql+pymysql://root:@localhost/database_igreja')
 
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
@@ -93,9 +93,10 @@ def unauthorized(e):
 
 def setup_admin():  
     """Cria a conta administrativa principal se ela não existir no banco."""
-    admin_email = os.getenv('ADMIN_EMAIL', 'admin@gmail.com')
-    admin_username = os.getenv('ADMIN_USERNAME', 'admin')
-    admin_password = os.getenv('ADMIN_PASSWORD', 'admin')
+    # Prioriza .env, mas usa o padrão solicitado pelo usuário se não houver
+    admin_email = os.getenv('ADMIN_EMAIL', 'sistemacatequese@gmail.com')
+    admin_username = os.getenv('ADMIN_USERNAME', 'Elen')
+    admin_password = os.getenv('ADMIN_PASSWORD', 'Catequese963!')
     
     admin_exists = Usuario.query.filter(
             (Usuario.email == admin_email) | (Usuario.codigo == "1111") | (Usuario.nome == admin_username)

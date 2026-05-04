@@ -6,7 +6,7 @@
 <style>
     .ficha-grid { display: grid; grid-template-columns: 350px 1fr; gap: 30px; align-items: start; }
     .profile-card { background: white; border-radius: 24px; padding: 40px; text-align: center; border: 1px solid #f1f5f9; box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
-    .avatar-large { width: 120px; height: 120px; border-radius: 30px; background: linear-gradient(135deg, #2563eb, #7c3aed); margin: 0 auto 25px; display: flex; align-items: center; justify-content: center; font-size: 48px; color: white; font-weight: 800; box-shadow: 0 10px 25px rgba(37, 99, 235, 0.2); }
+    .avatar-large { width: 120px; height: 120px; border-radius: 30px; background: linear-gradient(135deg, #2563eb, #7c3aed); margin: 0 auto 25px; display: flex; align-items: center; justify-content: center; font-size: 48px; color: white; font-weight: 800; box-shadow: 0 10px 25px rgba(37, 99, 235, 0.2); overflow: hidden; }
     .info-card { background: white; border-radius: 24px; padding: 40px; border: 1px solid #f1f5f9; box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
     .info-section { margin-bottom: 40px; }
     .info-section h3 { font-size: 14px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 25px; display: flex; align-items: center; gap: 10px; }
@@ -42,7 +42,14 @@
 {% block content %}
 <div class="ficha-grid">
     <div class="profile-card">
-        <div class="avatar-large">{{ aluno.nome[0]|upper }}</div>
+        <div class="avatar-large">
+            {% set foto_perfil = aluno.get_foto_url() %}
+            {% if foto_perfil %}
+                <img src="{{ url_for('serve_uploads', filename=foto_perfil) if not foto_perfil.startswith('http') else foto_perfil }}" style="width: 100%; height: 100%; object-fit: cover;">
+            {% else %}
+                {{ aluno.nome[0]|upper }}
+            {% endif %}
+        </div>
         <h2 style="font-size: 24px; color: #0f172a; margin-bottom: 10px;">{{ aluno.nome }}</h2>
         <span style="display: inline-block; padding: 6px 15px; background: #eff6ff; color: #2563eb; border-radius: 20px; font-size: 13px; font-weight: 800; text-transform: uppercase;">{{ aluno.curso }}</span>
         
@@ -69,7 +76,7 @@
     <div class="info-card">
         <!-- Dados do Aluno -->
         <div class="info-section">
-            <h3><i class='bx bx-id-card'></i> Dados do Aluno</h3>
+            <h3><i class='bx bx-id-card'></i> Dados do Inscrito</h3>
             <div class="details-grid">
                 <div class="detail-item"><label>Data de Nascimento</label><span>{{ aluno.idade }}</span></div>
                 <div class="detail-item"><label>CPF</label><span>{{ aluno.cpf or '—' }}</span></div>
@@ -78,7 +85,7 @@
                 <div class="detail-item"><label>Escola</label><span>{{ aluno.instituicao_ensino or '—' }}</span></div>
                 <div class="detail-item"><label>Série/Ano</label><span>{{ aluno.serie_ano_grau or '—' }}</span></div>
                 {% if aluno.curso == 'Crisma' %}
-                <div class="detail-item"><label>Telefone Aluno</label><span>{{ aluno.telefone_aluno or '—' }}</span></div>
+                <div class="detail-item"><label>Telefone Inscrito</label><span>{{ aluno.telefone_aluno or '—' }}</span></div>
                 {% endif %}
             </div>
             {% if aluno.observacoes %}

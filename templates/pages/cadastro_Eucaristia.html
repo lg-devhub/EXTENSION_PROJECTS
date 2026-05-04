@@ -30,7 +30,7 @@
 
 {% block welcome_header %}
 <h1>Cadastro - Eucaristia</h1>
-<p>Preencha os dados do aluno para a Primeira Eucaristia.</p>
+<p>Preencha os dados do inscrito para a Primeira Eucaristia.</p>
 {% endblock %}
 
 {% block content %}
@@ -46,12 +46,12 @@
             </div>
             {% else %}
 
-            <!-- ===== SEÇÃO 1: DADOS DO ALUNO ===== -->
-            <div class="section" id="secao-dados-aluno">
-                <h3><i class='bx bx-user' style="font-size: 1.2em;"></i> Dados do Aluno</h3>
+            <!-- ===== SEÇÃO 1: DADOS DO INSCRITO ===== -->
+            <div class="section" id="secao-dados-inscrito">
+                <h3><i class='bx bx-user' style="font-size: 1.2em;"></i> Dados do Inscrito</h3>
                 <div class="form-group">
                     <label>Nome Completo *</label>
-                    <input id="nome" name="nome" type="text" placeholder="Nome completo do aluno" required>
+                    <input id="nome" name="nome" type="text" placeholder="Nome completo do inscrito" required>
                 </div>
                 <div class="row">
                     <div class="form-group">
@@ -182,40 +182,43 @@
                 <!-- ===== SEÇÃO 4: DOCUMENTOS ===== -->
                 <div class="section">
                     <h3><i class='bx bx-file' style="font-size: 1.2em;"></i> Documentos Necessários</h3>
+                    <p style="font-size: 13px; color: #64748b; margin-top: -15px; margin-bottom: 20px;">
+                        <i class='bx bx-info-circle'></i> Envie fotos nítidas ou arquivos em PDF. Formatos aceitos: <strong>JPG, PNG ou PDF</strong>.
+                    </p>
+
+                    <div class="form-group">
+                        <label>Foto do Inscrito *</label>
+                        <div class="file-box">
+                            <button type="button" onclick="upload('foto')">Escolher arquivo</button>
+                            <span class="file-name" id="nome-foto">Nenhum arquivo escolhido</span>
+                            <input id="foto" name="foto" type="file" style="display:none" onchange="showFile(this,'nome-foto')" accept=".jpg,.jpeg,.png,.pdf" required>
+                        </div>
+                    </div>
 
                     <div class="form-group" id="container-batismo">
                         <label>Cópia da Certidão de Batismo</label>
                         <div class="file-box">
                             <button type="button" onclick="upload('batismo')">Escolher arquivo</button>
                             <span class="file-name" id="nome-batismo">Nenhum arquivo escolhido</span>
-                            <input id="batismo" name="batismo" type="file" style="display:none" onchange="showFile(this,'nome-batismo')">
+                            <input id="batismo" name="batismo" type="file" style="display:none" onchange="showFile(this,'nome-batismo')" accept=".jpg,.jpeg,.png,.pdf">
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label>Cópia da Certidão de Nascimento ou RG</label>
+                        <label>Cópia da Certidão de Nascimento ou RG do Inscrito *</label>
                         <div class="file-box">
                             <button type="button" onclick="upload('doc_id')">Escolher arquivo</button>
                             <span class="file-name" id="nome-doc_id">Nenhum arquivo escolhido</span>
-                            <input id="doc_id" name="doc_id" type="file" style="display:none" onchange="showFile(this,'nome-doc_id')">
+                            <input id="doc_id" name="doc_id" type="file" style="display:none" onchange="showFile(this,'nome-doc_id')" accept=".jpg,.jpeg,.png,.pdf" required>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label>1 Foto 3x4 Recente</label>
-                        <div class="file-box">
-                            <button type="button" onclick="upload('foto')">Escolher arquivo</button>
-                            <span class="file-name" id="nome-foto">Nenhum arquivo escolhido</span>
-                            <input id="foto" name="foto" type="file" style="display:none" onchange="showFile(this,'nome-foto')">
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Cópia do Comprovante de Endereço</label>
+                        <label>Cópia do Comprovante de Endereço *</label>
                         <div class="file-box">
                             <button type="button" onclick="upload('comprovante')">Escolher arquivo</button>
                             <span class="file-name" id="nome-comprovante">Nenhum arquivo escolhido</span>
-                            <input id="comprovante" name="comprovante" type="file" style="display:none" onchange="showFile(this,'nome-comprovante')">
+                            <input id="comprovante" name="comprovante" type="file" style="display:none" onchange="showFile(this,'nome-comprovante')" accept=".jpg,.jpeg,.png,.pdf" required>
                         </div>
                     </div>
 

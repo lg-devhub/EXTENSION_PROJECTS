@@ -78,6 +78,43 @@ class Catequisando(database.Model):
     usuario_criador = database.relationship('Usuario', backref=database.backref('catequisandos', lazy=True))
     turma = database.relationship('Turma', backref=database.backref('alunos', lazy=True))
 
+    def get_foto_url(self):
+        """Retorna o caminho ou link da foto de perfil se existir."""
+        import os
+        for doc in self.documentos:
+            if doc.tipo_documento == 'foto':
+                # Prioridade 1: Arquivo local (se existir fisicamente)
+                path_local = doc.caminho_arquivo
+                if path_local and not path_local.startswith('http'):
+                    # Remove prefixo se houver
+                    clean_path = path_local.replace('uploads/', '', 1) if path_local.startswith('uploads/') else path_local
+                    
+                    # Verifica se o arquivo existe na pasta static/uploads
+                    # (Ajuste o caminho conforme a estrutura real do projeto)
+                    from flask import current_app
+                    try:
+                        full_path = os.path.join(current_app.root_path, 'static', 'uploads', clean_path)
+                        if os.path.exists(full_path):
+                            return clean_path
+                    except:
+                        # Se falhar o current_app (ex: fora de contexto), tenta caminho relativo básico
+                        if os.path.exists(os.path.join('static', 'uploads', clean_path)):
+                            return clean_path
+
+                # Prioridade 2: Link do Google Drive
+                link_drive = getattr(doc, 'link_drive', None) or (doc.caminho_arquivo if doc.caminho_arquivo.startswith('http') else None)
+                if link_drive:
+                    if 'drive.google.com' in link_drive:
+                        import re
+                        match = re.search(r'/d/([a-zA-Z0-9_-]+)', link_drive)
+                        if match:
+                            return f"https://drive.google.com/uc?id={match.group(1)}"
+                    return link_drive
+                
+                # Prioridade 3: Caminho original (fallback)
+                return path_local
+        return None
+
 # ==========================================
 # MODELO DE DOCUMENTO
 # ==========================================
@@ -89,6 +126,7 @@ class Documento(database.Model):
     nome_documento = database.Column(database.String(200)) 
     tipo_documento = database.Column(database.String(200)) 
     caminho_arquivo = database.Column(database.String(200)) 
+    link_drive = database.Column(database.String(500)) 
     status = database.Column(database.String(50), default="analise") 
     data_entrega = database.Column(database.Date, default=datetime.utcnow)
 

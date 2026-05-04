@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 
-{% block title %}Gerenciar Alunos Eucaristia - Paróquia Sagrada Família{% endblock %}
+{% block title %}Gerenciar Inscritos - Paróquia Sagrada Família{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -26,7 +26,7 @@
     <div class="filters-row">
         <div class="search-input">
             <i class='bx bx-search'></i>
-            <input type="text" id="searchInput" placeholder="Buscar por nome do aluno..." onkeyup="filtrar()">
+            <input type="text" id="searchInput" placeholder="Buscar por nome do inscrito..." onkeyup="filtrar()">
         </div>
         <div class="status-filter">
             <div class="filter-chip active" onclick="setFilter('todos', this)">Todos</div>
@@ -41,7 +41,12 @@
         <div class="list-item aluno-card" data-status="{{ aluno.status }}" style="padding: 20px; border: 1px solid #f1f5f9; margin-bottom: 10px; border-radius: 12px;">
             <div class="item-info">
                 <div class="item-icon blue">
-                    <img src="https://ui-avatars.com/api/?name={{ aluno.nome|urlencode }}&background=eff6ff&color=2563eb&bold=true" style="width: 100%; border-radius: 50%;">
+                    {% set foto_perfil = aluno.get_foto_url() %}
+                    {% if foto_perfil %}
+                        <img src="{{ url_for('serve_uploads', filename=foto_perfil) if not foto_perfil.startswith('http') else foto_perfil }}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                    {% else %}
+                        <img src="https://ui-avatars.com/api/?name={{ aluno.nome|urlencode }}&background=eff6ff&color=2563eb&bold=true" style="width: 100%; border-radius: 50%;">
+                    {% endif %}
                 </div>
                 <div class="item-text">
                     <h3 class="aluno-nome">{{ aluno.nome }}</h3>

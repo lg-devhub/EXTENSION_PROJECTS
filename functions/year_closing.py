@@ -5,82 +5,56 @@ Módulo responsável pelo processo de encerramento do ano letivo.
 
 Fluxo:
 1. Para cada catequisando com status 'Aprovado':
-   - Gera um arquivo .txt com a ficha completa de dados.
-   - Faz o upload para a mesma pasta do Google Drive onde seus documentos já estão.
-2. Após todos os uploads, apaga do banco:
+   - Coleta os dados para a planilha consolidada do curso.
+2. Gera uma planilha .csv consolidada para Eucaristia e outra para Crisma.
+3. Faz o upload das planilhas para as pastas correspondentes no Google Drive.
+4. Após todos os uploads, apaga do banco:
    - Mensagens, Documentos, Catequisandos, Turmas, Comunicados, Cronogramas.
    - Mantém: Usuários (admins e professores) e Configurações.
 """
 
 import os
 import tempfile
+import csv
 from datetime import datetime
 from functions.google_drive import buscar_ou_criar_pasta, upload_arquivo, PASTA_EUCARISTIA_ID, PASTA_CRISMA_ID
 from functions.eucaristia_Cadastro import formatar_nome_arquivo
 
 
-def gerar_ficha_txt(aluno, responsavel, endereco, documentos, ano):
+def gerar_csv_alunos(alunos_com_dados, curso, ano):
     """
-    Gera o conteúdo da ficha do aluno como texto formatado.
-    Retorna uma string com o conteúdo completo.
+    Gera um arquivo CSV consolidado com todos os alunos de um determinado curso.
+    Retorna o caminho do arquivo temporário gerado.
     """
-    linhas = []
-    sep = "=" * 55
+    header = [
+        'ID', 'Nome', 'Data Nasc.', 'CPF', 'RG', 'Curso', 'Batizado', 
+        'Instituição', 'Série/Ano', 'Telefone Aluno', 'Observações',
+        'Responsável', 'CPF Responsável', 'Telefone Responsável', 'Email Responsável',
+        'Endereço', 'Bairro', 'Cidade', 'Estado', 'CEP'
+    ]
 
-    linhas.append(sep)
-    linhas.append(f"  FICHA DE CADASTRO — ANO LETIVO {ano}")
-    linhas.append(f"  Paróquia Sagrada Família")
-    linhas.append(sep)
-    linhas.append("")
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.csv', delete=False, encoding='utf-8-sig', newline='') as f:
+        writer = csv.writer(f, delimiter=';')
+        writer.writerow(header)
 
-    # Dados do Aluno
-    linhas.append("[ DADOS DO CATEQUIZANDO ]")
-    linhas.append(f"  Nome Completo    : {aluno.nome}")
-    linhas.append(f"  Data Nasc.       : {aluno.idade}")
-    linhas.append(f"  CPF              : {aluno.cpf or '—'}")
-    linhas.append(f"  RG               : {aluno.rg or '—'}")
-    linhas.append(f"  Curso            : {aluno.curso}")
-    linhas.append(f"  Batizado         : {aluno.batizado or '—'}")
-    linhas.append(f"  Instituição      : {aluno.instituicao_ensino or '—'}")
-    linhas.append(f"  Série/Ano        : {aluno.serie_ano_grau or '—'}")
-    if aluno.telefone_aluno:
-        linhas.append(f"  Telefone (aluno) : {aluno.telefone_aluno}")
-    if aluno.observacoes:
-        linhas.append(f"  Observações      : {aluno.observacoes}")
-    linhas.append("")
+        for item in alunos_com_dados:
+            aluno = item['aluno']
+            resp = item['responsavel']
+            end = item['endereco']
 
-    # Dados do Responsável
-    if responsavel:
-        linhas.append("[ RESPONSÁVEL ]")
-        linhas.append(f"  Nome      : {responsavel.nome_responsavel}")
-        linhas.append(f"  CPF       : {responsavel.cpf_responsavel}")
-        linhas.append(f"  Telefone  : {responsavel.telefone_responsavel}")
-        linhas.append(f"  E-mail    : {responsavel.email_responsavel}")
-        linhas.append("")
+            if aluno.curso != curso:
+                continue
 
-    # Endereço
-    if endereco:
-        linhas.append("[ ENDEREÇO ]")
-        linhas.append(f"  Logradouro : {endereco.endereco}")
-        linhas.append(f"  Bairro     : {endereco.bairro}")
-        linhas.append(f"  Cidade     : {endereco.cidade} / {endereco.estado}")
-        linhas.append(f"  CEP        : {endereco.cep}")
-        linhas.append("")
-
-    # Documentos
-    if documentos:
-        linhas.append("[ DOCUMENTOS ENVIADOS ]")
-        for i, doc in enumerate(documentos, 1):
-            status_label = doc.status or "—"
-            linhas.append(f"  {i}. {doc.tipo_documento or doc.nome_documento} — Status: {status_label}")
-        linhas.append("")
-
-    # Rodapé
-    linhas.append(sep)
-    linhas.append(f"  Arquivado em: {datetime.now().strftime('%d/%m/%Y às %H:%M')}")
-    linhas.append(sep)
-
-    return "\n".join(linhas)
+            writer.writerow([
+                aluno.id, aluno.nome, aluno.idade, aluno.cpf or '', aluno.rg or '', aluno.curso, aluno.batizado or '',
+                aluno.instituicao_ensino or '', aluno.serie_ano_grau or '', aluno.telefone_aluno or '', aluno.observacoes or '',
+                resp.nome_responsavel if resp else '', resp.cpf_responsavel if resp else '', 
+                resp.telefone_responsavel if resp else '', resp.email_responsavel if resp else '',
+                end.endereco if end else '', end.bairro if end else '', 
+                end.cidade if end else '', end.estado if end else '', end.cep if end else ''
+            ])
+        
+        return f.name
 
 
 def arquivar_ano(ano, alunos_aprovados_com_dados):
@@ -96,61 +70,57 @@ def arquivar_ano(ano, alunos_aprovados_com_dados):
         dict: { 'sucesso': int, 'erros': list[str], 'total': int }
     """
     resultado = {'sucesso': 0, 'erros': [], 'total': len(alunos_aprovados_com_dados)}
+    
+    # IDs de pastas de ano para upload consolidado do CSV
+    pastas_ano = {'Eucaristia': None, 'Crisma': None}
 
+    resultado = {'sucesso': 0, 'erros': [], 'total': len(alunos_aprovados_com_dados)}
+    
+    # IDs de pastas de ano para upload consolidado do CSV
+    pastas_ano = {'Eucaristia': None, 'Crisma': None}
+
+    # Passo 1: Localiza ou cria as pastas de ano para cada curso presente
     for item in alunos_aprovados_com_dados:
         aluno = item['aluno']
-        responsavel = item['responsavel']
-        endereco = item['endereco']
-        documentos = item['documentos']
-
         try:
-            # Determina pasta raiz (Eucaristia ou Crisma)
             pasta_raiz_id = PASTA_EUCARISTIA_ID if aluno.curso == 'Eucaristia' else PASTA_CRISMA_ID
-
-            # Navega/cria a hierarquia: raiz > ano > pasta individual do aluno
             pasta_ano_id = buscar_ou_criar_pasta(str(ano), pasta_raiz_id)
-            if not pasta_ano_id:
-                raise Exception(f"Falha ao acessar pasta do ano {ano} no Drive.")
-
-            nome_pasta_aluno = f"{aluno.id}_{formatar_nome_arquivo(aluno.nome)}"
-            pasta_aluno_id = buscar_ou_criar_pasta(nome_pasta_aluno, pasta_ano_id)
-            if not pasta_aluno_id:
-                raise Exception(f"Falha ao acessar pasta do aluno '{aluno.nome}' no Drive.")
-
-            # Gera conteúdo do .txt
-            conteudo_txt = gerar_ficha_txt(aluno, responsavel, endereco, documentos, ano)
-
-            # Salva temporariamente em disco para fazer upload
-            with tempfile.NamedTemporaryFile(
-                mode='w', suffix='.txt', delete=False,
-                encoding='utf-8', prefix=f"ficha_{aluno.id}_"
-            ) as f:
-                f.write(conteudo_txt)
-                caminho_temp = f.name
-
-            # Nome do arquivo no Drive
-            nome_drive = f"FICHA_{formatar_nome_arquivo(aluno.nome).upper()}_{ano}.txt"
-
-            # Faz o upload para a pasta do aluno
-            res = upload_arquivo(caminho_temp, nome_drive, pasta_aluno_id)
-
-            # Limpa arquivo temporário independente do resultado
-            try:
-                os.remove(caminho_temp)
-            except Exception:
-                pass
-
-            if not res:
-                raise Exception(f"Upload da ficha de '{aluno.nome}' retornou vazio.")
-
-            resultado['sucesso'] += 1
-            print(f"[OK] Ficha de '{aluno.nome}' arquivada no Drive.")
-
+            if pasta_ano_id:
+                pastas_ano[aluno.curso] = pasta_ano_id
         except Exception as e:
-            msg = f"Erro ao arquivar '{aluno.nome}': {str(e)}"
-            resultado['erros'].append(msg)
-            print(f"[ERRO] {msg}")
+            print(f"Erro ao preparar pastas para {aluno.curso}: {e}")
 
+    # Passo 2: GERAÇÃO E UPLOAD DAS PLANILHAS CONSOLIDADAS (O Coração do Arquivamento agora)
+    for curso, pasta_id in pastas_ano.items():
+        if not pasta_id:
+            continue
+        
+        try:
+            print(f"Gerando planilha consolidada para {curso}...")
+            caminho_csv = gerar_csv_alunos(alunos_aprovados_com_dados, curso, ano)
+            nome_csv_drive = f"Relatorio_Geral_{curso}_{ano}.csv"
+            
+            res_csv = upload_arquivo(caminho_csv, nome_csv_drive, pasta_id)
+            
+            try: os.remove(caminho_csv)
+            except: pass
+            
+            if res_csv:
+                print(f"[OK] Planilha {nome_csv_drive} enviada ao Drive.")
+                # Como agora não há mais fichas individuais, contamos o sucesso baseado na planilha
+                resultado['sucesso'] += 1 
+            else:
+                print(f"[!] Falha ao enviar planilha {nome_csv_drive}.")
+                resultado['erros'].append(f"Falha ao enviar planilha consolidada de {curso}")
+                
+        except Exception as e:
+            msg = f"Erro ao processar planilha de {curso}: {e}"
+            print(f"[!] {msg}")
+            resultado['erros'].append(msg)
+
+    # Ajusta o total para refletir que agora o objetivo são as planilhas consolidadas
+    resultado['total'] = sum(1 for p in pastas_ano.values() if p)
+    
     return resultado
 
 

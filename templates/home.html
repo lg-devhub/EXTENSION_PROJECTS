@@ -3,76 +3,145 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login Catequese</title>
+  <title>Login | Catequese Sagrada Família</title>
 
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome para Ícones -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
   <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
-
 </head>
 <body>
 
 <div class="container">
 
+  <!-- LADO ESQUERDO: VISUAL (Header no Mobile) -->
   <div class="left">
-    <div>
-      <h1>Catequese</h1>
-      <p>Preparação para a Primeira Eucaristia</p>
+    <div class="brand">
+      <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Logo">
+      <span>Paróquia Sagrada Família</span>
+    </div>
+
+    <div class="center-content">
+      <div class="bg-text">JESUS</div>
+      <div class="main-info">
+        <h1>Catequese</h1>
+        <p>Preparação para a Primeira Eucaristia</p>
+      </div>
+    </div>
+
+    <!-- Features visíveis apenas no Desktop aqui -->
+    <div class="features desktop-only">
+      <div class="feature-item">
+        <i class="fas fa-shield-alt"></i>
+        <span>Seguro e Confiável</span>
+        <p>Seus dados protegidos com segurança avançada.</p>
+      </div>
+      <div class="feature-item">
+        <i class="fas fa-users"></i>
+        <span>Feito para a Comunidade</span>
+        <p>Acompanhe o catequese de forma simples e organizada.</p>
+      </div>
+      <div class="feature-item">
+        <i class="fas fa-heart"></i>
+        <span>Caminhando na Fé</span>
+        <p>Um espaço para crescer, aprender e se aproximar de Deus.</p>
+      </div>
     </div>
   </div>
 
+  <!-- LADO DIREITO: LOGIN -->
   <div class="right">
     <div class="box">
-
-      <div class="top">
-        <img src="https://cdn-icons-png.flaticon.com/512/3176/3176363.png">
-        <span>Paróquia Sagrada Família</span>
+      <!-- Ícone flutuante no mobile -->
+      <div class="mobile-card-icon">
+        <i class="fas fa-church"></i>
       </div>
 
-      <h2>Bem-vindo</h2>
+      <h2>Bem-vindo!</h2>
       <p class="desc">Entre com suas credenciais para acessar o sistema de catequese</p>
 
+      {% if erro %}
+      <div class="error-msg">
+        <i class="fas fa-exclamation-circle"></i> {{ erro }}
+      </div>
+      {% endif %}
 
-      
+      <form action="{{ url_for('auth.home') }}" method="POST">
+        <div class="input-group">
+          <label for="email">E-mail ou Usuário</label>
+          <div class="input-field">
+            <i class="fas fa-user"></i>
+            <input type="text" name="email" id="email" placeholder="E-mail ou nome de usuário" required>
+          </div>
+        </div>
 
-{% if erro %}
-<div style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:0.92rem;">
-  ⚠️ {{ erro }}
-</div>
-{% endif %}
+        <div class="input-group password">
+          <label for="senha">Senha</label>
+          <div class="input-field">
+            <i class="fas fa-lock"></i>
+            <input type="password" name="senha" id="senha" placeholder="Sua senha" required>
+            <span class="eye" onclick="toggleSenha()">
+              <i class="fas fa-eye" id="eyeIcon"></i>
+            </span>
+          </div>
+        </div>
 
-<form action="{{ url_for('auth.home') }}" method="POST">
+        <div class="options">
+          <label><input type="checkbox"> Lembrar de mim</label>
+          <a href="#">Esqueceu a senha?</a>
+        </div>
 
-      <div class="input-group">
-        <label>E-mail ou Usuário</label>
-        <input type="text" name="email" id="email" placeholder="E-mail ou nome de usuário">
+        <button type="submit" class="btn primary">
+          <i class="fas fa-sign-in-alt"></i> Entrar
+        </button>
+      </form>
+
+      <div class="divider">
+        <span>Primeiro acesso?</span>
       </div>
 
-      <div class="input-group password">
-        <label>Senha</label>
-        <input type="password" name="senha" id="senha" placeholder="••••••••">
-        <span class="eye" onclick="toggleSenha()">👁</span>
+      <a href="{{ url_for('auth.rota_registrar') }}" style="width: 100%; text-decoration: none;">
+        <button class="btn outline">
+          <i class="fas fa-user-plus"></i> Criar Nova Conta
+        </button>
+      </a>
+
+      <!-- Features visíveis apenas no Mobile dentro do card -->
+      <div class="features-mobile mobile-only">
+        <div class="feature-item">
+          <i class="fas fa-shield-alt"></i>
+          <div class="feat-text">
+            <span>Seguro e Confiável</span>
+            <p>Seus dados protegidos com segurança avançada.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <i class="fas fa-users"></i>
+          <div class="feat-text">
+            <span>Feito para a Comunidade</span>
+            <p>Acompanhe de forma simples e organizada.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <i class="fas fa-heart"></i>
+          <div class="feat-text">
+            <span>Caminhando na Fé</span>
+            <p>Um espaço para crescer e se aproximar de Deus.</p>
+          </div>
+        </div>
       </div>
 
-      <div class="options">
-        <label><input type="checkbox"> Lembrar de mim</label>
-        <a href="#">Esqueceu a senha?</a>
+      <div class="contact-info">
+        <div><i class="fas fa-envelope"></i> contato@paroquiasagradafamilia.com.br</div>
+        <div><i class="fas fa-phone"></i> (11) 99999-9999</div>
+        <div><i class="fas fa-map-marker-alt"></i> Rua Exemplo, 123 - Centro, Cidade - SP</div>
+        <div><i class="fas fa-camera"></i> @paroquiasagradafamilia</div>
       </div>
 
-    <input type="submit" value="Entrar" class="btn primary">
-</form>
-
-      <div class="divider"><span>Primeiro acesso?</span></div>
-
-      <a style="color: #000" href="{{ url_for('auth.rota_registrar') }}"><button class="btn outline">Criar Nova Conta</button></a>
-
-
-      <div class="contact">
-        <div>📧 contato@paroquiasagradafamilia.com.br</div>
-        <div>📞 (11) 99999-9999</div>
-        <div>📍 Rua Exemplo, 123 - Centro, Cidade - SP</div>
-        <div>📸 @paroquiasagradafamilia</div>
-      </div>
-
+      <p class="footer-text">© 2026 Paróquia Sagrada Família. <br>Todos os direitos reservados.</p>
     </div>
   </div>
 
@@ -81,7 +150,16 @@
 <script>
 function toggleSenha(){
   const input = document.getElementById('senha');
-  input.type = input.type === 'password' ? 'text' : 'password';
+  const icon = document.getElementById('eyeIcon');
+  if(input.type === 'password'){
+    input.type = 'text';
+    icon.classList.remove('fa-eye');
+    icon.classList.add('fa-eye-slash');
+  } else {
+    input.type = 'password';
+    icon.classList.remove('fa-eye-slash');
+    icon.classList.add('fa-eye');
+  }
 }
 </script>
 

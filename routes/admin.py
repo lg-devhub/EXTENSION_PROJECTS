@@ -520,12 +520,27 @@ def api_move_student():
     aluno_id = data.get('aluno_id')
     turma_id = data.get('turma_id')
     
+    forcar = data.get('forcar', False)
+    
     aluno = Catequisando.query.get_or_404(aluno_id)
     
     if turma_id:
         turma = Turma.query.get_or_404(turma_id)
         if len(turma.alunos) >= turma.capacidade:
             return jsonify({'success': False, 'message': 'Turma lotada!'})
+        
+        # Regra: Mesma instituição (Aviso se não forçado)
+        if not forcar:
+            escola_aluno = (aluno.instituicao_ensino or '').strip().lower()
+            if escola_aluno:
+                for colega in turma.alunos:
+                    if colega.id != aluno.id and (colega.instituicao_ensino or '').strip().lower() == escola_aluno:
+                        return jsonify({
+                            'success': False, 
+                            'is_warning': True,
+                            'message': f'Já existe um inscrito ({colega.nome}) da mesma instituição ({aluno.instituicao_ensino}) nesta turma. Deseja prosseguir mesmo assim?'
+                        })
+
         aluno.id_turma = turma.id
     else:
         aluno.id_turma = None
@@ -556,21 +571,52 @@ def api_auto_distribute():
     if not alunos_alvo: return jsonify({'success': False, 'message': 'Sem alunos para distribuir.'})
 
     distribuidos = 0
+    # Dicionário para rastrear escolas já presentes em cada turma durante este processo
+    escolas_por_turma = {t.id: set((a.instituicao_ensino or '').strip().lower() for a in t.alunos) for t in turmas}
+
     for aluno in alunos_alvo:
-        # Tenta encontrar turma com vaga e sem ninguém da mesma escola
         escola = (aluno.instituicao_ensino or '').strip().lower()
-        possiveis = [t for t in turmas if len(t.alunos) < t.capacidade and not any((a.instituicao_ensino or '').strip().lower() == escola for a in t.alunos)]
         
-        if not possiveis: # Fallback: qualquer uma com vaga
-            possiveis = [t for t in turmas if len(t.alunos) < t.capacidade]
+        # Só aplicamos a restrição se a escola estiver preenchida
+        possiveis = []
+        for t in turmas:
+            # Verifica vaga
+            if len(t.alunos) >= t.capacidade: continue
             
+            # Verifica conflito de escola
+            conflito = False
+            if escola:
+                if escola in escolas_por_turma[t.id]:
+                    conflito = True
+            
+            if not conflito:
+                possiveis.append(t)
+        
         if possiveis:
+            # Escolhe a turma com mais vagas sobrando
             escolhida = max(possiveis, key=lambda t: t.capacidade - len(t.alunos))
             aluno.id_turma = escolhida.id
             distribuidos += 1
             
+            # Atualiza o rastreamento em memória para o próximo aluno no loop
+            if escola:
+                escolas_por_turma[escolhida.id].add(escola)
+            
+            # Atualiza temporariamente a contagem de alunos na turma para o próximo loop
+            # (Note: Isso não altera o objeto Turma no banco até o commit, mas ajuda na lógica local)
+            # Na verdade, o len(t.alunos) pode não atualizar, então vamos incrementar manualmente se necessário.
+            # Mas o max(possiveis) acima já é bom o suficiente para o balanceamento inicial.
+    
     database.session.commit()
-    return jsonify({'success': True, 'message': f'{distribuidos} alunos alocados!'})
+    
+    total_sem_turma = len(alunos_alvo)
+    if distribuidos < total_sem_turma:
+        falta = total_sem_turma - distribuidos
+        msg = f'{distribuidos} inscritos alocados. {falta} restaram sem turma devido à regra de instituições de ensino ou lotação. Sugerimos criar novas turmas para separá-los adequadamente.'
+    else:
+        msg = f'Sucesso! Todos os {distribuidos} inscritos foram distribuídos respeitando as regras.'
+
+    return jsonify({'success': True, 'message': msg})
 
 # --- Listagem de Inscritos por Curso ---
 

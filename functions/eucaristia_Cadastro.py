@@ -83,8 +83,8 @@ def eucaristia_Cadastro():
             # 4. Processamento de Documentos (Salvamento Local Temporário)
             documentos_campos = {
                 'batismo': 'Certidão de Batismo',
-                'doc_id': 'Documento de Identidade',
-                'foto': 'Foto 3x4',
+                'doc_id': 'Identidade do Inscrito',
+                'foto': 'Foto do Inscrito',
                 'comprovante': 'Comprovante de Endereço'
             }
 
@@ -108,8 +108,9 @@ def eucaristia_Cadastro():
                     caminho_local = os.path.join(upload_folder, nome_final)
                     file.save(caminho_local)
 
-                    # --- Upload Imediato para Google Drive (Evita perda de arquivos no Render) ---
-                    caminho_db = f"uploads/{novo_Catequisando.id}/{nome_final}"
+                    # --- Upload Imediato para Google Drive ---
+                    caminho_local_db = f"uploads/{novo_Catequisando.id}/{nome_final}"
+                    link_drive = None
                     try:
                         from functions.google_drive import buscar_ou_criar_pasta, upload_arquivo, PASTA_EUCARISTIA_ID
                         from datetime import datetime
@@ -122,7 +123,7 @@ def eucaristia_Cadastro():
                         if p_aluno:
                             res = upload_arquivo(caminho_local, nome_final, p_aluno)
                             if res:
-                                caminho_db = res.get('webViewLink')
+                                link_drive = res.get('webViewLink')
                     except Exception as drive_err:
                         error_msg = f"Erro no upload Drive (Cadastro): {drive_err}\n"
                         print(error_msg)
@@ -133,7 +134,8 @@ def eucaristia_Cadastro():
                         id_catequisando=novo_Catequisando.id,
                         nome_documento=label,
                         tipo_documento=campo,
-                        caminho_arquivo=caminho_db,
+                        caminho_arquivo=caminho_local_db,
+                        link_drive=link_drive,
                         status='analise'
                     )
                     database.session.add(novo_doc)

@@ -14,8 +14,8 @@ CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")
 REFRESH_TOKEN = os.getenv("GOOGLE_REFRESH_TOKEN", "")
 
 # IDs de Pastas Raiz (Google Drive)
-PASTA_EUCARISTIA_ID = "1jr5m6ZiM7TClaVaJe-E5rXBYen1bKKRO"
-PASTA_CRISMA_ID = "1Bwxf2w-Ohb8o8kB6cklSj1wMTILLehGm"
+PASTA_EUCARISTIA_ID = os.getenv("PASTA_EUCARISTIA_ID", "1jr5m6ZiM7TClaVaJe-E5rXBYen1bKKRO")
+PASTA_CRISMA_ID = os.getenv("PASTA_CRISMA_ID", "1Bwxf2w-Ohb8o8kB6cklSj1wMTILLehGm")
 
 def get_drive_service():
     """

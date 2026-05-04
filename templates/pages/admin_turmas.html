@@ -125,11 +125,24 @@
                     </div>
 
                     <div style="border-top: 1px solid #f1f5f9; padding-top: 15px;">
-                        <h5 style="margin: 0 0 10px 0; font-size: 12px; color: #64748b; text-transform: uppercase;">Alunos Alocados</h5>
+                        <h5 style="margin: 0 0 10px 0; font-size: 12px; color: #64748b; text-transform: uppercase;">Inscritos Alocados</h5>
                         {% for aluno in turma.alunos %}
-                        <div class="student-item">
-                            <span style="font-size: 13px; font-weight: 600;">{{ aluno.nome }}</span>
-                            <button onclick="removerAluno({{ aluno.id }}, {{ turma.id }})" style="border: none; background: none; color: #ef4444; cursor: pointer;"><i class='bx bx-x'></i></button>
+                        <div class="student-item" style="flex-direction: column; align-items: flex-start; gap: 2px;">
+                            <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    {% set foto_perfil = aluno.get_foto_url() %}
+                                    <div style="width: 24px; height: 24px; border-radius: 50%; overflow: hidden; background: #e2e8f0; flex-shrink: 0;">
+                                        {% if foto_perfil %}
+                                            <img src="{{ url_for('serve_uploads', filename=foto_perfil) if not foto_perfil.startswith('http') else foto_perfil }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                        {% else %}
+                                            <img src="https://ui-avatars.com/api/?name={{ aluno.nome|urlencode }}&size=24" style="width: 100%;">
+                                        {% endif %}
+                                    </div>
+                                    <span style="font-size: 13px; font-weight: 600;">{{ aluno.nome }}</span>
+                                </div>
+                                <button onclick="removerAluno({{ aluno.id }}, {{ turma.id }})" style="border: none; background: none; color: #ef4444; cursor: pointer;"><i class='bx bx-x'></i></button>
+                            </div>
+                            <small style="font-size: 10px; color: #64748b; font-weight: 500;">{{ aluno.instituicao_ensino or 'Escola não informada' }}</small>
                         </div>
                         {% else %}
                         <p style="text-align: center; color: #94a3b8; font-size: 12px; padding: 10px;">Vazia</p>
@@ -144,12 +157,22 @@
     <aside class="sidebar-students">
         <div class="sidebar-header">
             <h3>Sem Turma</h3>
-            <p>{{ alunos_sem_turma|length }} catequistas aguardando</p>
+            <p>{{ alunos_sem_turma|length }} inscritos aguardando</p>
         </div>
         <div class="sidebar-content">
             {% for aluno in alunos_sem_turma %}
             <div class="unassigned-student">
-                <span style="font-size: 13px; font-weight: 700;">{{ aluno.nome }}</span>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    {% set foto_perfil = aluno.get_foto_url() %}
+                    <div style="width: 28px; height: 28px; border-radius: 50%; overflow: hidden; background: #e2e8f0; flex-shrink: 0;">
+                        {% if foto_perfil %}
+                            <img src="{{ url_for('serve_uploads', filename=foto_perfil) if not foto_perfil.startswith('http') else foto_perfil }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        {% else %}
+                            <img src="https://ui-avatars.com/api/?name={{ aluno.nome|urlencode }}&size=28" style="width: 100%;">
+                        {% endif %}
+                    </div>
+                    <span style="font-size: 13px; font-weight: 700;">{{ aluno.nome }}</span>
+                </div>
                 <small style="font-size: 11px; color: #64748b;">{{ aluno.instituicao_ensino or 'Escola não inf.' }}</small>
                 <button class="btn-assign" onclick="alocarAluno({{ aluno.id }})">Alocar aqui</button>
             </div>
@@ -190,6 +213,33 @@
     </div>
 </div>
 
+<!-- Modal de Aviso Customizado -->
+<div class="modal-overlay" id="modal-aviso">
+    <div class="modal" style="border-top: 4px solid #f59e0b;">
+        <div style="text-align: center; margin-bottom: 20px;">
+            <i class='bx bx-error-circle' style="font-size: 48px; color: #f59e0b;"></i>
+            <h3 style="margin-top: 10px;">Aviso do Sistema</h3>
+        </div>
+        <p id="msg-aviso" style="font-size: 14px; color: #475569; line-height: 1.6; text-align: center; margin-bottom: 25px;"></p>
+        <button class="btn-auto-dist" style="width: 100%;" onclick="fecharAviso()">Entendido</button>
+    </div>
+</div>
+
+<!-- Modal de Confirmação para Alocação Manual -->
+<div class="modal-overlay" id="modal-confirmacao">
+    <div class="modal" style="border-top: 4px solid #3b82f6;">
+        <div style="text-align: center; margin-bottom: 20px;">
+            <i class='bx bx-help-circle' style="font-size: 48px; color: #3b82f6;"></i>
+            <h3 style="margin-top: 10px;">Confirmar Alocação</h3>
+        </div>
+        <p id="msg-confirmacao" style="font-size: 14px; color: #475569; line-height: 1.6; text-align: center; margin-bottom: 25px;"></p>
+        <div style="display: flex; gap: 10px;">
+            <button class="btn-logout" style="flex: 1;" onclick="fecharConfirmacao()">Cancelar</button>
+            <button id="btn-confirmar-acao" class="btn-auto-dist" style="flex: 1;">Sim, Prosseguir</button>
+        </div>
+    </div>
+</div>
+
 <div id="toast"></div>
 {% endblock %}
 
@@ -202,7 +252,7 @@ function showToast(msg, ok = true) {
     t.innerText = msg;
     t.style.backgroundColor = ok ? '#0f172a' : '#ef4444';
     t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 3000);
+    setTimeout(() => t.classList.remove('show'), 5000);
 }
 
 function toggleCard(id) {
@@ -214,6 +264,35 @@ function toggleCard(id) {
 
 function abrirModal() { document.getElementById('modal-overlay').classList.add('open'); }
 function fecharModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+function mostrarAviso(msg) {
+    document.getElementById('msg-aviso').innerText = msg;
+    document.getElementById('modal-aviso').classList.add('open');
+}
+function fecharAviso() {
+    document.getElementById('modal-aviso').classList.remove('open');
+    location.reload();
+}
+
+let pendenciaAlocacao = null;
+function mostrarConfirmacao(msg, aluno_id, turma_id) {
+    document.getElementById('msg-confirmacao').innerText = msg;
+    document.getElementById('modal-confirmacao').classList.add('open');
+    document.getElementById('btn-confirmar-acao').onclick = () => {
+        executarAlocacaoForcada(aluno_id, turma_id);
+    };
+}
+function fecharConfirmacao() {
+    document.getElementById('modal-confirmacao').classList.remove('open');
+}
+
+function executarAlocacaoForcada(aluno_id, turma_id) {
+    fetch("{{ url_for('admin.api_move_student') }}", {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ aluno_id: aluno_id, turma_id: turma_id, forcar: true })
+    }).then(r => r.json()).then(res => res.success ? location.reload() : showToast(res.message, false));
+}
 
 function criarTurma() {
     const nome = document.getElementById('new-nome').value.trim();
@@ -264,7 +343,15 @@ function alocarAluno(aluno_id) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ aluno_id: aluno_id, turma_id: turma_id })
-    }).then(r => r.json()).then(res => res.success ? location.reload() : showToast(res.message, false));
+    }).then(r => r.json()).then(res => {
+        if (res.success) {
+            location.reload();
+        } else if (res.is_warning) {
+            mostrarConfirmacao(res.message, aluno_id, turma_id);
+        } else {
+            showToast(res.message, false);
+        }
+    });
 }
 
 function distribuirAutomatico() {
@@ -274,8 +361,16 @@ function distribuirAutomatico() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ curso: cursoAtual })
         }).then(r => r.json()).then(res => {
-            showToast(res.message, res.success);
-            if (res.success) setTimeout(() => location.reload(), 1000);
+            if (res.success) {
+                if (res.message.includes('restaram sem turma')) {
+                    mostrarAviso(res.message);
+                } else {
+                    showToast(res.message, true);
+                    setTimeout(() => location.reload(), 1500);
+                }
+            } else {
+                showToast(res.message, false);
+            }
         });
     }
 }

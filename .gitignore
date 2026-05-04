@@ -48,5 +48,8 @@ static/cronogramas/*
 .DS_Store
 Thumbs.db
 
-# Pasta de scripts de manutenção
+# Pasta de scripts de manutenção e temporários
 scripts/__pycache__/
+scratch/
+drive_error_log.txt
+*.log
