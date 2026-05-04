@@ -32,7 +32,9 @@ def get_drive_service():
         )
         return build('drive', 'v3', credentials=creds)
     except Exception as e:
-        print(f"ERRO DE AUTENTICAÇÃO NO DRIVE: {e}")
+        error_msg = f"ERRO DE AUTENTICAÇÃO NO DRIVE: {e}\n"
+        print(error_msg)
+        with open("drive_error_log.txt", "a", encoding="utf-8") as f: f.write(error_msg)
         return None
 
 def buscar_ou_criar_pasta(nome, parent_id=None):
@@ -67,7 +69,9 @@ def buscar_ou_criar_pasta(nome, parent_id=None):
         pasta = service.files().create(body=metadata, fields='id').execute()
         return pasta.get('id')
     except Exception as e:
-        print(f"ERRO AO GERENCIAR PASTA '{nome}': {e}")
+        error_msg = f"ERRO AO GERENCIAR PASTA '{nome}': {e}\n"
+        print(error_msg)
+        with open("drive_error_log.txt", "a", encoding="utf-8") as f: f.write(error_msg)
         return None
 
 def upload_arquivo(caminho_local, nome_drive, pasta_id):
@@ -107,5 +111,7 @@ def upload_arquivo(caminho_local, nome_drive, pasta_id):
         
         return arquivo
     except Exception as e:
-        print(f"FALHA NO UPLOAD DO ARQUIVO: {traceback.format_exc()}")
+        error_msg = f"ERRO GERAL NO UPLOAD DO ARQUIVO '{nome_drive}': {e}\n"
+        print(error_msg)
+        with open("drive_error_log.txt", "a", encoding="utf-8") as f: f.write(error_msg)
         return None

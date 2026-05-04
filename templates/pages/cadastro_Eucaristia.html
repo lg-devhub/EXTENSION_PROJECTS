@@ -5,8 +5,26 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_Catequese.css') }}">
 <style>
-    /* Ajustes específicos */
     .card { margin: 0 !important; }
+
+    /* Seletor de nível de ensino */
+    .nivel-ensino-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 5px; }
+    .nivel-btn { padding: 14px 10px; border-radius: 12px; border: 1.5px solid #e2e8f0; background: white; color: #64748b; font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.2s; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .nivel-btn:hover { border-color: #2563eb; color: #2563eb; background: #f0f7ff; }
+    .nivel-btn.selected { border-color: #2563eb; color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+    .nivel-btn.sem-escola.selected { border-color: #64748b; color: #64748b; background: #f8fafc; box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.1); }
+
+    /* Autocomplete */
+    .autocomplete-wrap { position: relative; }
+    .autocomplete-list { position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1.5px solid #e2e8f0; border-top: none; border-radius: 0 0 12px 12px; max-height: 200px; overflow-y: auto; z-index: 100; box-shadow: 0 8px 20px rgba(0,0,0,0.08); display: none; }
+    .autocomplete-list li { padding: 12px 16px; cursor: pointer; font-size: 14px; color: #334155; list-style: none; border-bottom: 1px solid #f1f5f9; }
+    .autocomplete-list li:hover { background: #f0f7ff; color: #2563eb; font-weight: 600; }
+    .autocomplete-list li:last-child { border-bottom: none; border-radius: 0 0 10px 10px; }
+
+    /* Bloqueio de form por erro */
+    .form-blocked { opacity: 0.4; pointer-events: none; user-select: none; filter: blur(1px); }
+    .bloqueio-aviso { background: #fff1f2; border: 1.5px solid #fda4af; border-radius: 14px; padding: 20px; text-align: center; margin: 20px 0; display: none; }
+    .bloqueio-aviso i { font-size: 36px; color: #ef4444; display: block; margin-bottom: 8px; }
 </style>
 {% endblock %}
 
@@ -28,7 +46,8 @@
             </div>
             {% else %}
 
-            <div class="section">
+            <!-- ===== SEÇÃO 1: DADOS DO ALUNO ===== -->
+            <div class="section" id="secao-dados-aluno">
                 <h3><i class='bx bx-user' style="font-size: 1.2em;"></i> Dados do Aluno</h3>
                 <div class="form-group">
                     <label>Nome Completo *</label>
@@ -59,127 +78,168 @@
                         </select>
                     </div>
                 </div>
-                <div class="row">
+
+                <!-- Nível de ensino -->
+                <div class="form-group">
+                    <label>Nível de Ensino *</label>
+                    <input type="hidden" id="nivel_ensino" name="nivel_ensino" value="">
+                    <div class="nivel-ensino-grid">
+                        <button type="button" class="nivel-btn" data-nivel="Fundamental" onclick="selecionarNivel(this)">
+                            <i class='bx bx-book'></i> Fundamental
+                        </button>
+                        <button type="button" class="nivel-btn" data-nivel="Ensino Médio" onclick="selecionarNivel(this)">
+                            <i class='bx bx-book-open'></i> Ensino Médio
+                        </button>
+                        <button type="button" class="nivel-btn" data-nivel="Ensino Superior" onclick="selecionarNivel(this)">
+                            <i class='bx bx-buildings'></i> Ensino Superior
+                        </button>
+                        <button type="button" class="nivel-btn sem-escola" data-nivel="Nenhuma" onclick="selecionarNivel(this)">
+                            <i class='bx bx-minus-circle'></i> Não estou em nenhuma
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Campos de instituição (visíveis apenas se escolher um nível) -->
+                <div class="row" id="grupo-escola" style="display: none;">
                     <div class="form-group">
                         <label>Instituição de Ensino *</label>
-                        <input id="instituicao_ensino" name="instituicao_ensino" type="text" placeholder="Nome da escola" required>
+                        <div class="autocomplete-wrap">
+                            <input id="instituicao_ensino" name="instituicao_ensino" type="text"
+                                placeholder="Digite o nome da escola..." autocomplete="off"
+                                oninput="filtrarEscola(this.value)">
+                            <ul class="autocomplete-list" id="lista-escolas"></ul>
+                        </div>
                     </div>
                     <div class="form-group">
-                        <label>Série/ano/grau *</label>
-                        <input id="serie_ano_grau" name="serie_ano_grau" type="text" placeholder="Ex: 5º Ano do Ens. Fundamental" required>
+                        <label>Série / Ano / Grau *</label>
+                        <input id="serie_ano_grau" name="serie_ano_grau" type="text" placeholder="Ex: 5º Ano">
                     </div>
                 </div>
             </div>
 
-            <div class="section">
-                <h3><i class='bx bx-group' style="font-size: 1.2em;"></i> Dados do Responsável</h3>
-                <div class="form-group">
-                    <label>Nome do Responsável *</label>
-                    <input id="nome_responsavel" name="nome_responsavel" type="text" placeholder="Nome completo" required>
-                </div>
-                <div class="row">
-                    <div class="form-group">
-                        <label>CPF do Responsável *</label>
-                        <input id="cpf_responsavel" name="cpf_responsavel" type="text" placeholder="000.000.000-00" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Telefone *</label>
-                        <input id="telefone_responsavel" name="telefone_responsavel" type="text" placeholder="(00) 00000-0000" required>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>E-mail *</label>
-                    <input id="email_responsavel" name="email_responsavel" type="email" placeholder="exemplo@email.com" required>
-                </div>
+            <!-- Aviso de bloqueio por erro de validação -->
+            <div class="bloqueio-aviso" id="aviso-bloqueio">
+                <i class='bx bx-lock-alt'></i>
+                <p style="font-weight: 700; color: #9f1239; margin: 0;">Corrija os erros acima para continuar o preenchimento.</p>
             </div>
 
-            <div class="section">
-                <h3><i class='bx bx-map' style="font-size: 1.2em;"></i> Endereço</h3>
-                <div class="form-group">
-                    <label>CEP *</label>
-                    <input id="cep" name="cep" type="text" placeholder="00000-000" maxlength="9" onblur="buscarCEP()" required>
-                    <div id="cep-erro" style="display: none; background: #fff1f2; border: 1px solid #fda4af; color: #9f1239; padding: 15px; border-radius: 10px; margin-top: 10px; font-size: 0.9em; line-height: 1.5;"></div>
-                </div>
-                <div class="form-group">
-                    <label>Logradouro *</label>
-                    <input id="endereco" name="endereco" type="text" placeholder="Rua, número, complemento" required>
-                </div>
-                <div class="row">
+            <!-- Demais seções (serão bloqueadas em caso de erro) -->
+            <div id="corpo-formulario">
+
+                <!-- ===== SEÇÃO 2: DADOS DO RESPONSÁVEL ===== -->
+                <div class="section">
+                    <h3><i class='bx bx-group' style="font-size: 1.2em;"></i> Dados do Responsável</h3>
                     <div class="form-group">
-                        <label>Bairro *</label>
-                        <input id="bairro" name="bairro" type="text" placeholder="Seu bairro" required>
+                        <label>Nome do Responsável *</label>
+                        <input id="nome_responsavel" name="nome_responsavel" type="text" placeholder="Nome completo" required>
+                    </div>
+                    <div class="row">
+                        <div class="form-group">
+                            <label>CPF do Responsável *</label>
+                            <input id="cpf_responsavel" name="cpf_responsavel" type="text" placeholder="000.000.000-00" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Telefone *</label>
+                            <input id="telefone_responsavel" name="telefone_responsavel" type="text" placeholder="(00) 00000-0000" required>
+                        </div>
                     </div>
                     <div class="form-group">
-                        <label>Cidade *</label>
-                        <input id="cidade" name="cidade" type="text" placeholder="Sua cidade" required readonly>
+                        <label>E-mail *</label>
+                        <input id="email_responsavel" name="email_responsavel" type="email" placeholder="exemplo@email.com" required>
                     </div>
                 </div>
-                <div class="row">
+
+                <!-- ===== SEÇÃO 3: ENDEREÇO ===== -->
+                <div class="section">
+                    <h3><i class='bx bx-map' style="font-size: 1.2em;"></i> Endereço</h3>
                     <div class="form-group">
-                        <label>Estado *</label>
-                        <input id="estado" name="estado" type="text" placeholder="UF" required readonly>
+                        <label>CEP *</label>
+                        <input id="cep" name="cep" type="text" placeholder="00000-000" maxlength="9" required>
+                        <div id="cep-erro" style="display: none; background: #fff1f2; border: 1px solid #fda4af; color: #9f1239; padding: 15px; border-radius: 10px; margin-top: 10px; font-size: 0.9em; line-height: 1.5;"></div>
                     </div>
-                </div>
-            </div>
-
-            <div class="section">
-                <h3><i class='bx bx-file' style="font-size: 1.2em;"></i> Documentos Necessários</h3>
-
-                <div class="form-group" id="container-batismo">
-                    <label>Cópia da Certidão de Batismo</label>
-                    <div class="file-box">
-                        <button type="button" onclick="upload('batismo')">Escolher arquivo</button>
-                        <span class="file-name" id="nome-batismo">Nenhum arquivo escolhido</span>
-                        <input id="batismo" name="batismo" type="file" style="display:none" onchange="showFile(this,'nome-batismo')">
+                    <div class="form-group">
+                        <label>Logradouro *</label>
+                        <input id="endereco" name="endereco" type="text" placeholder="Rua, número, complemento" required>
                     </div>
-                </div>
-
-                <div class="form-group">
-                    <label>Cópia da Certidão de Nascimento ou RG</label>
-                    <div class="file-box">
-                        <button type="button" onclick="upload('doc_id')">Escolher arquivo</button>
-                        <span class="file-name" id="nome-doc_id">Nenhum arquivo escolhido</span>
-                        <input id="doc_id" name="doc_id" type="file" style="display:none" onchange="showFile(this,'nome-doc_id')">
+                    <div class="row">
+                        <div class="form-group">
+                            <label>Bairro *</label>
+                            <input id="bairro" name="bairro" type="text" placeholder="Seu bairro" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Cidade *</label>
+                            <input id="cidade" name="cidade" type="text" placeholder="Sua cidade" required readonly>
+                        </div>
                     </div>
-                </div>
-
-                <div class="form-group">
-                    <label>1 Foto 3x4 Recente</label>
-                    <div class="file-box">
-                        <button type="button" onclick="upload('foto')">Escolher arquivo</button>
-                        <span class="file-name" id="nome-foto">Nenhum arquivo escolhido</span>
-                        <input id="foto" name="foto" type="file" style="display:none" onchange="showFile(this,'nome-foto')">
+                    <div class="row">
+                        <div class="form-group">
+                            <label>Estado *</label>
+                            <input id="estado" name="estado" type="text" placeholder="UF" required readonly>
+                        </div>
                     </div>
                 </div>
 
-                <div class="form-group">
-                    <label>Cópia do Comprovante de Endereço</label>
-                    <div class="file-box">
-                        <button type="button" onclick="upload('comprovante')">Escolher arquivo</button>
-                        <span class="file-name" id="nome-comprovante">Nenhum arquivo escolhido</span>
-                        <input id="comprovante" name="comprovante" type="file" style="display:none" onchange="showFile(this,'nome-comprovante')">
+                <!-- ===== SEÇÃO 4: DOCUMENTOS ===== -->
+                <div class="section">
+                    <h3><i class='bx bx-file' style="font-size: 1.2em;"></i> Documentos Necessários</h3>
+
+                    <div class="form-group" id="container-batismo">
+                        <label>Cópia da Certidão de Batismo</label>
+                        <div class="file-box">
+                            <button type="button" onclick="upload('batismo')">Escolher arquivo</button>
+                            <span class="file-name" id="nome-batismo">Nenhum arquivo escolhido</span>
+                            <input id="batismo" name="batismo" type="file" style="display:none" onchange="showFile(this,'nome-batismo')">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Cópia da Certidão de Nascimento ou RG</label>
+                        <div class="file-box">
+                            <button type="button" onclick="upload('doc_id')">Escolher arquivo</button>
+                            <span class="file-name" id="nome-doc_id">Nenhum arquivo escolhido</span>
+                            <input id="doc_id" name="doc_id" type="file" style="display:none" onchange="showFile(this,'nome-doc_id')">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>1 Foto 3x4 Recente</label>
+                        <div class="file-box">
+                            <button type="button" onclick="upload('foto')">Escolher arquivo</button>
+                            <span class="file-name" id="nome-foto">Nenhum arquivo escolhido</span>
+                            <input id="foto" name="foto" type="file" style="display:none" onchange="showFile(this,'nome-foto')">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Cópia do Comprovante de Endereço</label>
+                        <div class="file-box">
+                            <button type="button" onclick="upload('comprovante')">Escolher arquivo</button>
+                            <span class="file-name" id="nome-comprovante">Nenhum arquivo escolhido</span>
+                            <input id="comprovante" name="comprovante" type="file" style="display:none" onchange="showFile(this,'nome-comprovante')">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Observações</label>
+                        <textarea id="observacoes" name="observacoes" placeholder="Informações adicionais (alergias, necessidades especiais, etc.)"></textarea>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 20px; display: flex; align-items: center; gap: 10px; background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                        <input type="checkbox" id="aceite_termos" name="aceite_termos" required style="width: 20px; height: 20px; cursor: pointer;">
+                        <label for="aceite_termos" style="margin: 0; font-size: 0.95em; cursor: pointer; color: #334155;">
+                            Li e aceito os Termos e Condições *
+                        </label>
+                        <a href="{{ url_for('static', filename='TERMOS_E_CONDICOES.pdf') }}" target="_blank" style="margin-left: auto; color: #2563eb; text-decoration: none; font-size: 0.9em; font-weight: 600;">
+                            Visualizar Termos e Condições
+                        </a>
                     </div>
                 </div>
 
-                <div class="form-group">
-                    <label>Observações</label>
-                    <textarea id="observacoes" name="observacoes" placeholder="Informações adicionais (alergias, necessidades especiais, etc.)"></textarea>
+                <div class="buttons">
+                    <button type="submit" class="btn btn-submit" id="btn-submit" style="width: 100%;">Finalizar Cadastro</button>
                 </div>
 
-                <div class="form-group" style="margin-top: 20px; display: flex; align-items: center; gap: 10px; background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0;">
-                    <input type="checkbox" id="aceite_termos" name="aceite_termos" required style="width: 20px; height: 20px; cursor: pointer;">
-                    <label for="aceite_termos" style="margin: 0; font-size: 0.95em; cursor: pointer; color: #334155;">
-                        Li e aceito os Termos e Condições *
-                    </label>
-                    <a href="{{ url_for('static', filename='TERMOS_E_CONDICOES.pdf') }}" target="_blank" style="margin-left: auto; color: #2563eb; text-decoration: none; font-size: 0.9em; font-weight: 600;">
-                        Visualizar Termos e Condições
-                    </a>
-                </div>
-            </div>
-
-            <div class="buttons">
-                <button type="submit" class="btn btn-submit" style="width: 100%;">Finalizar Cadastro</button>
-            </div>
+            </div><!-- fim #corpo-formulario -->
             {% endif %}
         </form>
     </div>
@@ -189,6 +249,25 @@
 {% block extra_js %}
 <script src="{{ url_for('static', filename='js/form_utils.js') }}"></script>
 <script>
+// ─── ESTADO DO FORMULÁRIO ────────────────────────────────────────────────────
+let formBloqueado = false;
+// escolasDoSistema e filtrarEscola() são definidos globalmente em form_utils.js
+
+// ─── BLOQUEIO / DESBLOQUEIO DO FORMULÁRIO ─────────────────────────────────
+function bloquearFormulario(motivo) {
+    formBloqueado = true;
+    document.getElementById('corpo-formulario').classList.add('form-blocked');
+    const aviso = document.getElementById('aviso-bloqueio');
+    aviso.style.display = 'block';
+}
+
+function desbloquearFormulario() {
+    formBloqueado = false;
+    document.getElementById('corpo-formulario').classList.remove('form-blocked');
+    document.getElementById('aviso-bloqueio').style.display = 'none';
+}
+
+// ─── VALIDAÇÃO DE IDADE ────────────────────────────────────────────────────
 function validarIdadeEucaristia() {
     const dataNasc = document.getElementById('data_nascimento').value;
     const erroElement = document.getElementById('idade-erro');
@@ -205,25 +284,89 @@ function validarIdadeEucaristia() {
     if (idade > 12) {
         erroElement.innerHTML = `<strong>Aviso de Idade:</strong><br>Sua idade é superior a 12 anos. Você deve realizar a inscrição diretamente para a <strong>Crisma</strong>.`;
         erroElement.style.display = 'block';
+        bloquearFormulario('idade');
     } else if (idade < 3) {
         erroElement.innerHTML = `<strong>Aviso de Idade:</strong><br>O inscrito ainda não tem idade suficiente para iniciar a Eucaristia (mínimo 3 anos).`;
         erroElement.style.display = 'block';
+        bloquearFormulario('idade');
+    } else {
+        desbloquearFormulario();
     }
 }
 
+// Integra o bloqueio de CEP ao form-blocking
+const _limparErroCEPOriginal = limparErroCEP;
+limparErroCEP = function() {
+    _limparErroCEPOriginal();
+    // Só desbloqueia se a idade também estiver ok
+    const idadeErro = document.getElementById('idade-erro');
+    if (!idadeErro || idadeErro.style.display === 'none') {
+        desbloquearFormulario();
+    }
+};
+const _mostrarErroCEPOriginal = mostrarErroCEP;
+mostrarErroCEP = function(msg, cor) {
+    _mostrarErroCEPOriginal(msg, cor);
+    bloquearFormulario('cep');
+};
+
+// ─── BATISMO ──────────────────────────────────────────────────────────────
 function toggleBatismo() {
     const batizado = document.getElementById('batizado').value;
     const container = document.getElementById('container-batismo');
-    if (batizado === 'Não') {
-        container.style.display = 'none';
-        document.getElementById('batismo').value = ''; 
-        document.getElementById('nome-batismo').innerText = 'Nenhum arquivo escolhido';
-    } else {
+    
+    if (batizado === 'Sim') {
         container.style.display = 'block';
+    } else {
+        container.style.display = 'none';
+        const inputBatismo = document.getElementById('batismo');
+        if (inputBatismo) inputBatismo.value = '';
+        const nomeBatismo = document.getElementById('nome-batismo');
+        if (nomeBatismo) nomeBatismo.innerText = 'Nenhum arquivo escolhido';
     }
 }
 
-// Inicializa o estado
-document.addEventListener('DOMContentLoaded', toggleBatismo);
+// ─── NÍVEL DE ENSINO ──────────────────────────────────────────────────────
+function selecionarNivel(btn) {
+    document.querySelectorAll('.nivel-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    const nivel = btn.dataset.nivel;
+    document.getElementById('nivel_ensino').value = nivel;
+
+    const grupoEscola = document.getElementById('grupo-escola');
+    const inst = document.getElementById('instituicao_ensino');
+    const serie = document.getElementById('serie_ano_grau');
+
+    if (nivel === 'Nenhuma') {
+        grupoEscola.style.display = 'none';
+        if (inst) { inst.required = false; inst.value = ''; }
+        if (serie) { serie.required = false; serie.value = ''; }
+        escolasDoSistema = [];
+    } else {
+        grupoEscola.style.display = 'grid';
+        if (inst) { inst.required = true; inst.value = ''; }
+        if (serie) serie.required = true;
+        // Carrega as escolas do nível selecionado via API
+        buscarEscolasPorNivel(nivel);
+        if (inst) inst.focus();
+    }
+}
+
+
+// ─── INICIALIZAÇÃO ─────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    toggleBatismo();
+    // Previne envio se form estiver bloqueado
+    document.getElementById('form-eucaristia').addEventListener('submit', e => {
+        if (formBloqueado) {
+            e.preventDefault();
+            alert('Corrija os erros indicados antes de finalizar o cadastro.');
+        }
+        if (!document.getElementById('nivel_ensino').value) {
+            e.preventDefault();
+            alert('Selecione o Nível de Ensino do aluno.');
+        }
+    });
+});
 </script>
 {% endblock %}

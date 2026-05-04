@@ -95,6 +95,9 @@ def eucaristia_Cadastro():
             if not os.path.exists(upload_folder):
                 os.makedirs(upload_folder, exist_ok=True)
 
+            p_ano = None
+            p_aluno = None
+
             for campo, label in documentos_campos.items():
                 file = request.files.get(campo)
                 if file and file.filename != '' and arquivo_valido(file.filename):
@@ -111,15 +114,20 @@ def eucaristia_Cadastro():
                         from functions.google_drive import buscar_ou_criar_pasta, upload_arquivo, PASTA_EUCARISTIA_ID
                         from datetime import datetime
                         
-                        # Cria estrutura: Raiz -> Ano -> Aluno
-                        p_ano = buscar_ou_criar_pasta(str(datetime.now().year), PASTA_EUCARISTIA_ID)
-                        p_aluno = buscar_ou_criar_pasta(f"{novo_Catequisando.id}_{nome_limpo}", p_ano)
+                        # Cria estrutura apenas uma vez (Lazy loading)
+                        if p_aluno is None:
+                            p_ano = buscar_ou_criar_pasta(str(datetime.now().year), PASTA_EUCARISTIA_ID)
+                            p_aluno = buscar_ou_criar_pasta(f"{novo_Catequisando.id}_{nome_limpo}", p_ano)
                         
-                        res = upload_arquivo(caminho_local, nome_final, p_aluno)
-                        if res:
-                            caminho_db = res.get('webViewLink')
+                        if p_aluno:
+                            res = upload_arquivo(caminho_local, nome_final, p_aluno)
+                            if res:
+                                caminho_db = res.get('webViewLink')
                     except Exception as drive_err:
-                        print(f"Erro no upload Drive (Cadastro): {drive_err}")
+                        error_msg = f"Erro no upload Drive (Cadastro): {drive_err}\n"
+                        print(error_msg)
+                        with open("drive_error_log.txt", "a", encoding="utf-8") as log_file:
+                            log_file.write(error_msg)
 
                     novo_doc = Documento(
                         id_catequisando=novo_Catequisando.id,

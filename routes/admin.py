@@ -13,6 +13,331 @@ from functions.eucaristia_Cadastro import formatar_nome_arquivo
 admin_bp = Blueprint('admin', __name__)
 
 
+# Cache em memória por nível (dura 24h)
+_cache_escolas_osm = {
+    'fundamental': {'dados': [], 'timestamp': 0},
+    'medio':       {'dados': [], 'timestamp': 0},
+    'superior':    {'dados': [], 'timestamp': 0},
+}
+
+
+# ─── LISTA COMPLETA E DEFINITIVA DE INSTITUIÇÕES DE TAUBATÉ ─────────────────
+# Atualizada com a lista fornecida pelo administrador da paróquia
+_ESCOLAS_ESTATICAS = {
+    'fundamental': [
+        # ── Escolas Estaduais — Fundamental II ───────────────────────────────
+        "EE Adhemar de Barros", "EE Alfredo Guedes", "EE Augusto Christoffel",
+        "EE Barão de Paranapiacaba", "EE Benjamin Constant",
+        "EE Dra. Ruth Ribeiro Martins", "EE Elias Netto", "EE Ernesto Monte",
+        "EE Euclides da Cunha", "EE Frei Galvão", "EE Gov. Mario Covas",
+        "EE Ismael Tavares", "EE João XXIII", "EE José Marciano de Oliveira",
+        "EE Luiz Gonzaga do Nascimento", "EE Mário de Andrade",
+        "EE Moisés de Almeida", "EE Monsenhor Alvim", "EE Orestes Saad",
+        "EE Oswaldo Cruz", "EE Paulo Virginio", "EE Profª Eliza de Carvalho",
+        "EE Profª Rosa Baroni", "EE Rodrigues Alves", "EE Sandoval Villares",
+        "EE Santos Dumont", "EE Souza Aguiar", "EE Tancredo Neves",
+        "Escola Estadual Amácio Mazzaropi",
+        "Escola Estadual Amador Bueno da Veiga",
+        "Escola Estadual Antônio de Moura Abud",
+        "Escola Estadual Antônio Magalhães Bastos",
+        "Escola Estadual Álvaro Ortiz",
+        "Escola Estadual Coronel Félix Guisard",
+        "Escola Estadual Deputado César Costa",
+        "Escola Estadual Dr. Quirino",
+        "Escola Estadual Dr. Urbano Figueira",
+        "Escola Estadual Doutor Emílio Winther",
+        "Escola Estadual Ernesto Quirino",
+        "Escola Estadual Jacques Félix",
+        "Escola Estadual João Alves",
+        "Escola Estadual João Baptista Ortiz Monteiro",
+        "Escola Estadual Joaquim Ferreira da Silva",
+        "Escola Estadual José Ezequiel de Souza",
+        "Escola Estadual José Marcondes de Mattos",
+        "Escola Estadual José Mazella",
+        "Escola Estadual Juvenal da Costa e Silva",
+        "Escola Estadual Madre Cecília",
+        "Escola Estadual Miguel Pistilli",
+        "Escola Estadual Monsenhor João Alves",
+        "Escola Estadual Monteiro Lobato",
+        "Escola Estadual Newton Câmara Leal Barros",
+        "Escola Estadual Prof. Escolástica Maria de Jesus",
+        "Escola Estadual Prof. Gentil de Camargo",
+        "Escola Estadual Prof. Lafayette Rodrigues Pereira",
+        "Escola Estadual Profª Ana dos Reis Signorini",
+        "Escola Estadual Professor Luiz Augusto da Silva",
+        # ── EMEFs / EMEIEFs / EMIEFs / EMEFMs ────────────────────────────────
+        "EMEF Prefeito Álvaro Marcondes de Mattos",
+        "EMEIEF Amedeo Piccini",
+        "EMEF Profª Anita Ribas de Andrade",
+        "EMEF Prof. Antônio Carlos Ribas Branco",
+        "EMEF Frei Arthur Salvatti",
+        "EMIEF Dr. Avedis Victor Nahas",
+        "EMIEF Cônego Benedito Augusto Corrêa",
+        "EMEIEF Benedito José dos Santos",
+        "EMEF Dom Pereira de Barros",
+        "EMEF José Ezequiel de Souza",
+        "EMEFM José Ezequiel de Souza",
+        "EMEF Cívico-Militar Prof. Lafayette Rodrigues Pereira",
+        "EMEF Monsenhor Evaristo Campista César",
+        "EMEF Maria Isabel Pistilli Mendonça",
+        "EMEF Madre Cecília",
+        "EMEF Jardim dos Estados",
+        "EMEF João Alves dos Santos",
+        "EMIEF Emílio Simonetti",
+        "EMEF Walter Thaumaturgo",
+        "EMEF Ramon de Oliveira Ortiz",
+        "EMEF Marlene Miranda",
+        "EMEF Ernani Barros Morgado",
+        "EMEF José Sant'Anna de Souza",
+        "EMEF Prof. Ernesto de Oliveira Filho",
+        "EMEF Sgt. Everton Vendramel de Castro Chagas",
+        "EMEF Dr. Quirino",
+        "EMEF José Benedito Monteiro",
+        "EMEFM Profª Ana dos Reis Signorini",
+        "EMEF Maria Aparecida França",
+        "EMEF José Marcondes de Moura",
+        "EMEF Thereza dos Santos Del Mônaco",
+        "EMIEF Padre Silvino Vicente Kunz",
+        "EMEF Profª Celina Monteiro de Castro",
+        "EMEIEF Profª Ana Silva Paolicchi Ferro",
+        "EMEF Prof. Luiz Augusto da Silva",
+        "EMEF Diácono José Ângelo Victal",
+        "EM Antônio Celso de Novaes", "EM Carmela Zanello Montes", "EM Cesar Prado",
+        "EM César Pedroso Queiroz", "EM Cid Pinheiro Cabral", "EM Dom Epaminondas",
+        "EM Dom José de Camargo Barros", "EM Dr. Arnaldo Rodrigues da Cruz",
+        "EM Eloy Alfaro", "EM Fumiko Taqui", "EM Jardim das Nações",
+        "EM João Benedito Martins Rodrigues", "EM João de Souza Mello e Albuquerque",
+        "EM José de Araújo Queiroz", "EM Leonardo Lopes Costa",
+        "EM Maria Aparecida Galvão", "EM Maria Auxiliadora",
+        "EM Prof. Adilson Coelho", "EM Profª Elisa de Souza Aguiar",
+        "EM Profª Elvira Moreira de Carvalho", "EM Profª Leopoldina Paulino",
+        "EM Profª Neusa de Araújo Ferreira", "EM Prof. Nelson Pereira dos Santos",
+        "EM Prof. Renato Sartori", "EM Waldomiro de Carvalho",
+        "EM Prefeito Edmundo Figueiredo", "EM Benedito Augusto de Camargo",
+        "EM Ruy Barbosa", "EM Senador Flaquer",
+        # ── EMEIs / Creches ───────────────────────────────────────────────────
+        "EMEI Albertina Lindegger", "EMEI Alexandre Gandhi de Souza Lacerda",
+        "EMEI Alice Klier Monteiro", "EMEI Ana Maria Zarzur Donana",
+        "EMEI Antonio Custódio da Silva", "EMEI Antonio de Freitas Malaman",
+        "EMEI Arco-Íris", "EMEI Bem-Me-Quer", "EMEI Branca de Neve",
+        "EMEI Caminho Feliz", "EMEI Cantinho Feliz",
+        "EMEI Carmelita Santos de Oliveira", "EMEI Cecília Mattos Pereira",
+        "EMEI Chapeuzinho Vermelho", "EMEI Criança Feliz", "EMEI Doce Infância",
+        "EMEI Estrela da Manhã", "EMEI Eunice Apparecida Pereira Paulucci",
+        "EMEI Girassol", "EMEI Hilda Silva de Paula", "EMEI Irmã Celeste",
+        "EMEI Iracema de Mattos Vieira", "EMEI José Rubens Waquim",
+        "EMEI Mãe Maria", "EMEI Maria da Glória Ferreira", "EMEI Monteiro Lobato",
+        "EMEI Mundo Encantado", "EMEI Pedacinho do Céu", "EMEI Pequeno Príncipe",
+        "EMEI Pingo de Gente", "EMEI Primavera", "EMEI Profª Célia Regina",
+        "EMEI Prof. José Rubens Waquim", "EMEI Raio de Sol",
+        "EMEI Recanto Infantil", "EMEI Reino da Alegria",
+        "EMEI Sítio do Picapau Amarelo", "EMEI Sonho Meu",
+        "EMEI Vereador Brasil Natalino", "EMEI Vovó Fiuta", "EMEI Alegria do Saber",
+        # ── Particulares — Fundamental ────────────────────────────────────────
+        "Colégio Adventista de Taubaté", "Colégio Anglo Taubaté", "Colégio Ápice",
+        "Colégio Apogeu", "Colégio Ateneu", "Colégio Atual",
+        "Colégio Basic Taubaté", "Colégio Batista",
+        "Colégio CEMI Taubaté - Unidade I (Infantil e Berçário)",
+        "Colégio CEMI Taubaté - Unidade II (Fundamental)",
+        "Colégio COTET", "Colégio Crescer", "Colégio Cristão Carvalho",
+        "Colégio Cultural", "Colégio Dinâmico", "Colégio Dom Bosco",
+        "Colégio EducaMais", "Colégio Educarte", "Colégio Equipe",
+        "Colégio EV", "Colégio Evolução", "Colégio Excelência",
+        "Colégio Fênix", "Colégio Futuro", "Colégio Galileu",
+        "Colégio Gazeta", "Colégio Gênesis", "Colégio Ideia",
+        "Colégio Infantil Pica-Pau", "Colégio Integração",
+        "Colégio Integrado", "Colégio Integrado Taubaté", "Colégio Interativo",
+        "Colégio J.G.", "Colégio Logos", "Colégio Maior", "Colégio Max",
+        "Colégio Militar de Taubaté",
+        "Colégio Objetivo Junior - Taubaté", "Colégio Objetivo Taubaté",
+        "Colégio Ômega", "Colégio Palmares", "Colégio Passaúna",
+        "Colégio Pentágono", "Colégio Pitágoras", "Colégio Polivalente",
+        "Colégio Porto Seguro", "Colégio Prévio", "Colégio Prisma",
+        "Colégio Progressão", "Colégio Renovação", "Colégio Renovar",
+        "Colégio Santa Cecília", "Colégio Santa Cruz", "Colégio Santo Agostinho",
+        "Colégio São José", "Colégio SESI Taubaté", "Colégio Smart",
+        "Colégio Tableau", "Colégio Tableau Taubaté", "Colégio Target",
+        "Colégio Universo", "Colégio Vida Nova", "Colégio Visão",
+        "Escola Anjo Azul", "Escola Classe A", "Escola Crescer",
+        "Escola e Colégio Jardim das Nações", "Escola Mundo Novo", "Escola Progressão",
+    ],
+    'medio': [
+        # ── Escolas Estaduais — Ensino Médio ──────────────────────────────────
+        "EE Adhemar de Barros", "EE Alfredo Guedes", "EE Augusto Christoffel",
+        "EE Barão de Paranapiacaba", "EE Benjamin Constant",
+        "EE Dra. Ruth Ribeiro Martins", "EE Elias Netto", "EE Ernesto Monte",
+        "EE Euclides da Cunha", "EE Frei Galvão", "EE Gov. Mario Covas",
+        "EE Ismael Tavares", "EE João XXIII", "EE José Marciano de Oliveira",
+        "EE Luiz Gonzaga do Nascimento", "EE Mário de Andrade",
+        "EE Moisés de Almeida", "EE Monsenhor Alvim", "EE Orestes Saad",
+        "EE Oswaldo Cruz", "EE Paulo Virginio", "EE Profª Eliza de Carvalho",
+        "EE Profª Rosa Baroni", "EE Rodrigues Alves", "EE Sandoval Villares",
+        "EE Santos Dumont", "EE Souza Aguiar", "EE Tancredo Neves",
+        "Escola Estadual Amácio Mazzaropi", "Escola Estadual Amador Bueno da Veiga",
+        "Escola Estadual Antônio de Moura Abud", "Escola Estadual Antônio Magalhães Bastos",
+        "Escola Estadual Álvaro Ortiz", "Escola Estadual Coronel Félix Guisard",
+        "Escola Estadual Deputado César Costa", "Escola Estadual Dr. Quirino",
+        "Escola Estadual Dr. Urbano Figueira", "Escola Estadual Doutor Emílio Winther",
+        "Escola Estadual Ernesto Quirino", "Escola Estadual Jacques Félix",
+        "Escola Estadual João Alves", "Escola Estadual João Baptista Ortiz Monteiro",
+        "Escola Estadual Joaquim Ferreira da Silva", "Escola Estadual José Ezequiel de Souza",
+        "Escola Estadual José Marcondes de Mattos", "Escola Estadual José Mazella",
+        "Escola Estadual Juvenal da Costa e Silva", "Escola Estadual Madre Cecília",
+        "Escola Estadual Miguel Pistilli", "Escola Estadual Monsenhor João Alves",
+        "Escola Estadual Monteiro Lobato", "Escola Estadual Newton Câmara Leal Barros",
+        "Escola Estadual Prof. Escolástica Maria de Jesus",
+        "Escola Estadual Prof. Gentil de Camargo",
+        "Escola Estadual Prof. Lafayette Rodrigues Pereira",
+        "Escola Estadual Profª Ana dos Reis Signorini",
+        "Escola Estadual Professor Luiz Augusto da Silva",
+        "EMEFM José Ezequiel de Souza", "EMEFM Profª Ana dos Reis Signorini",
+        # ── Técnicas / ETECs / Profissionalizantes ────────────────────────────
+        "ETEC Dra. Ruth Cardoso", "ETEC Doutor Geraldo José Rodrigues Alckmin",
+        "ETEC Estudante Rafael Lopes Costa", "ETEC Presidente Médici", "ETEC Taubaté",
+        "SENAI Félix Guisard", "SENAC Taubaté", "Escola Técnica Alcance",
+        "CEPHAS Taubaté", "Centro Paula Souza Taubaté",
+        "Núcleo de Educação Profissional de Taubaté",
+        "Escola Municipal do Trabalho - Alto do Cristo",
+        "Escola Municipal do Trabalho - Jabuticabeiras",
+        "Escola Municipal do Trabalho - Centro",
+        "Escola Municipal do Trabalho - Areão",
+        "Escola Municipal de Ciências Aeronáuticas (EMCA)",
+        "Colégio SESI Taubaté",
+        # ── Particulares — Ensino Médio ───────────────────────────────────────
+        "Colégio Adventista de Taubaté", "Colégio Anglo Taubaté", "Colégio Ápice",
+        "Colégio Apogeu", "Colégio Ateneu", "Colégio Atual",
+        "Colégio Basic Taubaté", "Colégio Batista", "Colégio COTET",
+        "Colégio Crescer", "Colégio Cristão Carvalho", "Colégio Cultural",
+        "Colégio Dinâmico", "Colégio Dom Bosco", "Colégio EducaMais",
+        "Colégio Educarte", "Colégio Equipe", "Colégio EV",
+        "Colégio Evolução", "Colégio Excelência", "Colégio Fênix",
+        "Colégio Futuro", "Colégio Galileu", "Colégio Gazeta",
+        "Colégio Gênesis", "Colégio Ideia", "Colégio Integração",
+        "Colégio Integrado", "Colégio Integrado Taubaté", "Colégio Interativo",
+        "Colégio J.G.", "Colégio Logos", "Colégio Maior", "Colégio Max",
+        "Colégio Militar de Taubaté", "Colégio Objetivo Taubaté",
+        "Colégio Ômega", "Colégio Palmares", "Colégio Passaúna",
+        "Colégio Pentágono", "Colégio Pitágoras", "Colégio Polivalente",
+        "Colégio Porto Seguro", "Colégio Prévio", "Colégio Prisma",
+        "Colégio Progressão", "Colégio Renovação", "Colégio Renovar",
+        "Colégio Santa Cecília", "Colégio Santa Cruz", "Colégio Santo Agostinho",
+        "Colégio São José", "Colégio Smart", "Colégio Tableau",
+        "Colégio Tableau Taubaté", "Colégio Target", "Colégio Universo",
+        "Colégio Vida Nova", "Colégio Visão",
+        "Escola e Colégio Jardim das Nações", "Escola Progressão",
+    ],
+    'superior': [
+        # ── Públicas ──────────────────────────────────────────────────────────
+        "UNITAU - Universidade de Taubaté", "FATEC Taubaté",
+        "ETEC Dra. Ruth Cardoso", "ETEC Taubaté",
+        "ETEC Doutor Geraldo José Rodrigues Alckmin",
+        "SENAI Félix Guisard", "SENAC Taubaté", "Centro Paula Souza Taubaté",
+        # ── Particulares ──────────────────────────────────────────────────────
+        "Universidade Anhanguera - Unidade Taubaté",
+        "Universidade Paulista (UNIP) - Taubaté",
+        "Faculdade de Direito de Taubaté (FADET)",
+        "Centro Universitário do Vale do Paraíba (UNIVAP)",
+        "Faculdade Anhanguera de Taubaté",
+        "Faculdade de Medicina de Taubaté",
+        "Faculdade de Odontologia de Taubaté",
+        "Instituto de Ensino Superior de Taubaté (IEST)",
+        "Centro de Ensino Superior de Taubaté (CEST)",
+        "Faculdade Estácio Taubaté",
+        "Faculdade Pitágoras Taubaté",
+        "Faculdade São Lucas Taubaté",
+        "CEPHAS Taubaté",
+        "Núcleo de Educação Profissional de Taubaté",
+    ],
+}
+
+# Mapeamento: qual amenity OSM pertence a qual nível
+_OSM_NIVEL_MAP = {
+    'fundamental': ['school'],
+    'medio':       ['school'],
+    'superior':    ['university', 'college'],
+}
+
+
+def _buscar_osm_por_nivel(nivel: str) -> list:
+    """Consulta a Overpass API para um dado nível de ensino e retorna lista de nomes."""
+    import requests as req_lib
+
+    amenities = _OSM_NIVEL_MAP.get(nivel, ['school'])
+    amenity_filter = ''.join(f'nwr["amenity"="{a}"](area.cidade);\n' for a in amenities)
+
+    overpass_query = f"""
+[out:json][timeout:25];
+area["name"="Taubaté"]["admin_level"~"[78]"]->.cidade;
+(
+{amenity_filter}
+);
+out tags;
+"""
+    resp = req_lib.post(
+        'https://overpass-api.de/api/interpreter',
+        data={'data': overpass_query},
+        timeout=30
+    )
+    resp.raise_for_status()
+    elementos = resp.json().get('elements', [])
+
+    nomes = []
+    for el in elementos:
+        tags = el.get('tags', {})
+        nome = tags.get('name') or tags.get('name:pt')
+        if nome and nome.strip():
+            nomes.append(nome.strip())
+    return sorted(set(nomes))
+
+
+@admin_bp.route('/api/instituicoes')
+def api_instituicoes():
+    """
+    Retorna instituições de ensino filtradas por nível para o autocomplete.
+    Parâmetro: ?nivel=fundamental | medio | superior  (padrão: fundamental)
+    Combina: lista estática curada + banco + Overpass OSM (cache 24h)
+    """
+    nivel = request.args.get('nivel', 'fundamental').lower()
+    if nivel not in _ESCOLAS_ESTATICAS:
+        nivel = 'fundamental'
+
+    # ── 1. Lista estática curada ─────────────────────────────────────────────
+    estaticas = _ESCOLAS_ESTATICAS[nivel]
+
+    # ── 2. Banco de dados (todas, sem filtro de nível — o admin decide) ──────
+    registros = database.session.query(Catequisando.instituicao_ensino)\
+        .filter(Catequisando.instituicao_ensino != None)\
+        .filter(Catequisando.instituicao_ensino != '')\
+        .distinct().all()
+    do_banco = [r[0].strip() for r in registros if r[0] and r[0].strip()]
+
+    # ── 3. Overpass (cache 24h por nível) ────────────────────────────────────
+    CACHE_TTL = 86400
+    agora = time.time()
+    cache_nivel = _cache_escolas_osm[nivel]
+
+    if agora - cache_nivel['timestamp'] > CACHE_TTL:
+        try:
+            cache_nivel['dados'] = _buscar_osm_por_nivel(nivel)
+            cache_nivel['timestamp'] = agora
+            print(f"[Overpass/{nivel}] {len(cache_nivel['dados'])} escolas carregadas.")
+        except Exception as e:
+            print(f"[Overpass/{nivel}] Erro: {e}. Usando cache anterior.")
+
+    do_osm = cache_nivel['dados']
+
+    # ── 4. Mescla tudo sem duplicatas, ordena ────────────────────────────────
+    vistos = set()
+    resultado = []
+    for nome in do_banco + estaticas + do_osm:
+        chave = nome.lower().strip()
+        if chave not in vistos:
+            vistos.add(chave)
+            resultado.append(nome)
+
+    return jsonify(sorted(resultado, key=lambda x: x.lower()))
+
+
 @admin_bp.route('/admin/dashboard')
 @login_required_nivel(2)
 def dashboard():
@@ -158,7 +483,11 @@ def turmas():
 @login_required_nivel(2)
 def api_create_turma():
     data = request.json
-    nova = Turma(nome=data.get('nome'), tipo=data.get('tipo'), 
+    tipo_bruto = data.get('tipo')
+    tipo_map = {'eucaristia': 'Eucaristia', 'crisma_jovem': 'Crisma Jovem', 'crisma_adulto': 'Crisma Adulto'}
+    tipo_formatado = tipo_map.get(tipo_bruto, 'Eucaristia')
+    
+    nova = Turma(nome=data.get('nome'), tipo=tipo_formatado, 
                 capacidade=int(data.get('capacidade', 15)), id_professor=data.get('id_professor') or None)
     database.session.add(nova)
     database.session.commit()
@@ -276,6 +605,7 @@ def crismandos():
 @admin_bp.route('/visualizar_ficha/<int:id>')
 @login_required_nivel(2)
 def visualizar_ficha(id):
+    
     aluno = Catequisando.query.get_or_404(id)
     resp = Responsavel.query.filter_by(id_usuario=aluno.id_usuario).first()
     end = Endereco.query.filter_by(id_responsavel=resp.id).first() if resp else None
@@ -396,6 +726,72 @@ def deletar_membro(id):
     database.session.delete(user)
     database.session.commit()
     return jsonify({"success": True})
+
+@admin_bp.route('/admin/fechar_ano', methods=['POST'])
+@login_required_nivel(2)
+def fechar_ano():
+    """
+    Encerra o ano letivo:
+    1. Arquiva a ficha .txt de cada aluno aprovado na pasta Drive existente.
+    2. Reseta o banco (apaga inscritos, turmas, docs, msgs, comunicados, cronogramas).
+    3. Mantém usuários (admins/professores) e configurações.
+    """
+    from functions.year_closing import arquivar_ano, resetar_banco_letivo
+    import models as models_module
+
+    ano = datetime.now().year
+    
+    # Coleta apenas alunos aprovados
+    alunos_aprovados = Catequisando.query.filter_by(status='Aprovado').all()
+
+    if not alunos_aprovados:
+        return jsonify({
+            'success': False,
+            'message': 'Nenhum aluno aprovado encontrado para arquivar.'
+        })
+
+    # Monta lista com todos os dados necessários para gerar a ficha
+    alunos_com_dados = []
+    for aluno in alunos_aprovados:
+        responsavel = Responsavel.query.filter_by(id_usuario=aluno.id_usuario).first()
+        endereco = Endereco.query.filter_by(id_responsavel=responsavel.id).first() if responsavel else None
+        documentos = Documento.query.filter_by(id_catequisando=aluno.id).all()
+        alunos_com_dados.append({
+            'aluno': aluno,
+            'responsavel': responsavel,
+            'endereco': endereco,
+            'documentos': documentos
+        })
+
+    # Etapa 1: Arquiva no Drive
+    resultado = arquivar_ano(ano, alunos_com_dados)
+
+    # Só reseta se pelo menos um upload foi bem-sucedido OU não há erros críticos
+    # (política: arquiva o que der e reseta de qualquer forma após confirmação)
+    if resultado['sucesso'] == 0 and resultado['total'] > 0:
+        return jsonify({
+            'success': False,
+            'message': 'Nenhuma ficha foi arquivada. Verifique a conexão com o Google Drive.',
+            'erros': resultado['erros']
+        })
+
+    # Etapa 2: Reseta o banco
+    try:
+        resetar_banco_letivo(database, models_module)
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'message': f'Fichas arquivadas ({resultado["sucesso"]}/{resultado["total"]}), mas falhou ao resetar o banco: {str(e)}'
+        })
+
+    return jsonify({
+        'success': True,
+        'sucesso': resultado['sucesso'],
+        'total': resultado['total'],
+        'erros': resultado['erros'],
+        'ano': ano,
+        'message': f'Ano {ano} encerrado com sucesso! {resultado["sucesso"]} fichas arquivadas.'
+    })
 
 @admin_bp.route('/admin/reset-banco-secreto')
 @login_required_nivel(2)

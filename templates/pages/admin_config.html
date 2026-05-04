@@ -10,6 +10,9 @@
     .config-card i { font-size: 40px; color: #2563eb; margin-bottom: 15px; display: block; }
     .config-card h3 { font-size: 16px; color: #0f172a; margin-bottom: 8px; }
     .config-card p { font-size: 13px; color: #64748b; }
+    .config-card.danger { border-color: #fee2e2; }
+    .config-card.danger:hover { border-color: #ef4444; box-shadow: 0 10px 20px rgba(239, 68, 68, 0.08); }
+    .config-card.danger i { color: #ef4444; }
     
     .settings-panel { background: white; padding: 30px; border-radius: 16px; border: 1px solid #e2e8f0; margin-top: 20px; display: none; animation: fadeIn 0.4s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -18,6 +21,19 @@
     .form-group label { display: block; font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 8px; }
     .form-input { width: 100%; padding: 12px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 14px; outline: none; transition: 0.2s; }
     .form-input:focus { border-color: #2563eb; }
+
+    /* Modal de Confirmação */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); z-index: 1000; align-items: center; justify-content: center; }
+    .modal-overlay.visible { display: flex; }
+    .modal-box { background: white; border-radius: 24px; padding: 40px; max-width: 560px; width: 90%; box-shadow: 0 25px 50px rgba(0,0,0,0.2); animation: fadeIn 0.3s ease; }
+    .modal-danger-icon { width: 72px; height: 72px; background: #fef2f2; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; }
+    .modal-danger-icon i { font-size: 36px; color: #ef4444; }
+    .step { display: none; }
+    .step.active { display: block; }
+    .confirm-input { width: 100%; padding: 14px; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 16px; font-weight: 700; text-align: center; letter-spacing: 3px; outline: none; transition: 0.2s; }
+    .confirm-input:focus { border-color: #ef4444; }
+    .progress-bar-outer { background: #f1f5f9; border-radius: 20px; height: 10px; margin: 15px 0; overflow: hidden; }
+    .progress-bar-inner { background: linear-gradient(90deg, #2563eb, #38bdf8); height: 100%; border-radius: 20px; width: 0%; transition: width 0.4s ease; }
 </style>
 {% endblock %}
 
@@ -45,6 +61,68 @@
         <h3>Limites de Vagas</h3>
         <p>Definir capacidade máxima por curso.</p>
     </a>
+
+    <a href="javascript:void(0)" class="config-card danger" onclick="abrirModalFechamento()">
+        <i class='bx bx-calendar-x'></i>
+        <h3>Fechar Ano Letivo</h3>
+        <p>Arquiva as fichas no Drive e reinicia o banco para o próximo ano.</p>
+    </a>
+</div>
+
+<!-- Modal de Confirmação do Fechamento de Ano -->
+<div class="modal-overlay" id="modalFechamento">
+    <div class="modal-box">
+        <!-- Passo 1: Aviso -->
+        <div class="step active" id="step1">
+            <div class="modal-danger-icon"><i class='bx bx-error-alt'></i></div>
+            <h2 style="text-align:center; font-size:22px; color:#0f172a; margin-bottom:12px;">Fechar Ano Letivo?</h2>
+            <p style="text-align:center; color:#64748b; font-size:14px; line-height:1.7; margin-bottom:25px;">
+                Esta ação irá <strong>arquivar as fichas de todos os alunos aprovados</strong> no Google Drive
+                e depois <strong>apagar permanentemente</strong> todos os registros do ano atual do banco de dados.
+                <br><br>
+                Professores e configurações serão mantidos.
+            </p>
+            <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:12px; padding:16px; margin-bottom:25px;">
+                <p style="margin:0; font-size:13px; color:#991b1b; font-weight:600;">⚠️ Esta operação não pode ser desfeita. Certifique-se de que o Google Drive está conectado.</p>
+            </div>
+            <div style="display:flex; gap:12px;">
+                <button onclick="fecharModal()" style="flex:1; padding:14px; border-radius:12px; border:1.5px solid #e2e8f0; background:white; color:#64748b; font-weight:700; cursor:pointer; font-size:14px;">Cancelar</button>
+                <button onclick="irParaStep2()" style="flex:1; padding:14px; border-radius:12px; border:none; background:#ef4444; color:white; font-weight:800; cursor:pointer; font-size:14px;">Entendo, Continuar</button>
+            </div>
+        </div>
+
+        <!-- Passo 2: Confirmação por digitação -->
+        <div class="step" id="step2">
+            <div class="modal-danger-icon"><i class='bx bx-keyboard'></i></div>
+            <h2 style="text-align:center; font-size:20px; color:#0f172a; margin-bottom:12px;">Confirme a Ação</h2>
+            <p style="text-align:center; color:#64748b; font-size:14px; margin-bottom:20px;">
+                Para confirmar, digite <strong style="color:#ef4444;">CONFIRMAR</strong> abaixo:
+            </p>
+            <input type="text" id="confirmInput" class="confirm-input" placeholder="CONFIRMAR" oninput="verificarConfirmacao()">
+            <div style="display:flex; gap:12px; margin-top:20px;">
+                <button onclick="irParaStep1()" style="flex:1; padding:14px; border-radius:12px; border:1.5px solid #e2e8f0; background:white; color:#64748b; font-weight:700; cursor:pointer; font-size:14px;">Voltar</button>
+                <button id="btnConfirmarFinal" onclick="executarFechamento()" disabled style="flex:1; padding:14px; border-radius:12px; border:none; background:#cbd5e1; color:white; font-weight:800; cursor:not-allowed; font-size:14px; transition:0.2s;">Fechar o Ano</button>
+            </div>
+        </div>
+
+        <!-- Passo 3: Progresso -->
+        <div class="step" id="step3">
+            <div class="modal-danger-icon" style="background:#eff6ff;"><i class='bx bx-loader-alt bx-spin' style="color:#2563eb;"></i></div>
+            <h2 style="text-align:center; font-size:20px; color:#0f172a; margin-bottom:8px;">Processando...</h2>
+            <p style="text-align:center; color:#64748b; font-size:13px; margin-bottom:20px;" id="statusMsg">Arquivando fichas no Google Drive. Isso pode levar alguns minutos.</p>
+            <div class="progress-bar-outer"><div class="progress-bar-inner" id="progressBar"></div></div>
+            <p style="text-align:center; font-size:12px; color:#94a3b8; margin-top:8px;">Não feche esta janela.</p>
+        </div>
+
+        <!-- Passo 4: Resultado -->
+        <div class="step" id="step4">
+            <div class="modal-danger-icon" id="resultIcon" style="background:#f0fdf4;"><i class='bx bx-check-circle' style="color:#22c55e;"></i></div>
+            <h2 style="text-align:center; font-size:20px; color:#0f172a; margin-bottom:8px;" id="resultTitle">Ano Letivo Encerrado!</h2>
+            <p style="text-align:center; color:#64748b; font-size:14px; margin-bottom:20px;" id="resultMsg"></p>
+            <div id="resultErros" style="display:none; background:#fef2f2; border:1px solid #fecaca; border-radius:12px; padding:16px; margin-bottom:20px; font-size:12px; color:#991b1b;"></div>
+            <button onclick="location.href='/admin/dashboard'" style="width:100%; padding:14px; border-radius:12px; border:none; background:#2563eb; color:white; font-weight:800; cursor:pointer; font-size:14px;">Ir para o Dashboard</button>
+        </div>
+    </div>
 </div>
 
 <!-- Painel Adicionar Professor -->
@@ -157,7 +235,6 @@ function hidePanels() {
 
 function deletarMembro(id) {
     if (!confirm("Tem certeza que deseja remover este professor?")) return;
-    
     fetch(`/admin/deletar_membro/${id}`, { method: 'POST' })
     .then(res => res.json()).then(data => {
         if (data.success) location.reload();
@@ -169,20 +246,14 @@ function salvarMembro() {
     const nome = document.getElementById('membroNome').value;
     const email = document.getElementById('membroEmail').value;
     const senha = document.getElementById('membroSenha').value;
-    
     if (!nome || !email || !senha) return alert("Preencha tudo!");
-
     fetch("{{ url_for('admin.adicionar_membro') }}", {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ nome, email, senha, nivel: 3 })
     }).then(res => res.json()).then(data => {
-        if (data.success) {
-            alert("Professor cadastrado!");
-            location.reload();
-        } else {
-            alert("Erro: " + data.message);
-        }
+        if (data.success) { alert("Professor cadastrado!"); location.reload(); }
+        else alert("Erro: " + data.message);
     });
 }
 
@@ -192,16 +263,101 @@ function salvarLimites() {
         'vagas_crisma_jovens': document.getElementById('vagasCrismaJovens').value || "0",
         'vagas_crisma_adultos': document.getElementById('vagasCrismaAdultos').value || "0"
     };
-    
     fetch('/admin/salvar_limites', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
     }).then(res => res.json()).then(data => {
-        if (data.success) {
-            alert("Limites salvos!");
-            location.reload();
-        }
+        if (data.success) { alert("Limites salvos!"); location.reload(); }
+    });
+}
+
+// ===== FECHAMENTO DE ANO LETIVO =====
+
+function abrirModalFechamento() {
+    hidePanels();
+    document.getElementById('modalFechamento').classList.add('visible');
+    irParaStep1();
+}
+
+function fecharModal() {
+    document.getElementById('modalFechamento').classList.remove('visible');
+    document.getElementById('confirmInput').value = '';
+    document.getElementById('btnConfirmarFinal').disabled = true;
+    document.getElementById('btnConfirmarFinal').style.background = '#cbd5e1';
+    document.getElementById('btnConfirmarFinal').style.cursor = 'not-allowed';
+}
+
+function mostrarStep(n) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('step' + n).classList.add('active');
+}
+
+function irParaStep1() { mostrarStep(1); }
+function irParaStep2() { mostrarStep(2); document.getElementById('confirmInput').focus(); }
+
+function verificarConfirmacao() {
+    const val = document.getElementById('confirmInput').value.trim().toUpperCase();
+    const btn = document.getElementById('btnConfirmarFinal');
+    if (val === 'CONFIRMAR') {
+        btn.disabled = false;
+        btn.style.background = '#ef4444';
+        btn.style.cursor = 'pointer';
+    } else {
+        btn.disabled = true;
+        btn.style.background = '#cbd5e1';
+        btn.style.cursor = 'not-allowed';
+    }
+}
+
+function animarProgress() {
+    let w = 0;
+    const bar = document.getElementById('progressBar');
+    const interval = setInterval(() => {
+        if (w < 85) { w += Math.random() * 3; bar.style.width = w + '%'; }
+        else clearInterval(interval);
+    }, 400);
+    return interval;
+}
+
+function executarFechamento() {
+    mostrarStep(3);
+    const progressInterval = animarProgress();
+
+    fetch('/admin/fechar_ano', { method: 'POST' })
+    .then(res => res.json())
+    .then(data => {
+        clearInterval(progressInterval);
+        document.getElementById('progressBar').style.width = '100%';
+
+        setTimeout(() => {
+            mostrarStep(4);
+            if (data.success) {
+                document.getElementById('resultIcon').innerHTML = "<i class='bx bx-check-circle' style='color:#22c55e; font-size:36px;'></i>";
+                document.getElementById('resultIcon').style.background = '#f0fdf4';
+                document.getElementById('resultTitle').innerText = `Ano ${data.ano} Encerrado!`;
+                document.getElementById('resultMsg').innerText = `${data.sucesso} de ${data.total} fichas foram arquivadas com sucesso no Google Drive.`;
+                if (data.erros && data.erros.length > 0) {
+                    const errosDiv = document.getElementById('resultErros');
+                    errosDiv.style.display = 'block';
+                    errosDiv.innerHTML = '<strong>Erros durante o arquivamento:</strong><br>' + data.erros.join('<br>');
+                }
+            } else {
+                document.getElementById('resultIcon').innerHTML = "<i class='bx bx-x-circle' style='color:#ef4444; font-size:36px;'></i>";
+                document.getElementById('resultIcon').style.background = '#fef2f2';
+                document.getElementById('resultTitle').innerText = 'Processo Cancelado';
+                document.getElementById('resultMsg').innerText = data.message;
+                document.querySelector('#step4 button').innerText = 'Voltar às Configurações';
+                document.querySelector('#step4 button').onclick = () => fecharModal();
+            }
+        }, 500);
+    })
+    .catch(err => {
+        clearInterval(progressInterval);
+        mostrarStep(4);
+        document.getElementById('resultIcon').innerHTML = "<i class='bx bx-x-circle' style='color:#ef4444; font-size:36px;'></i>";
+        document.getElementById('resultTitle').innerText = 'Erro de Conexão';
+        document.getElementById('resultMsg').innerText = 'Não foi possível conectar ao servidor. Nenhum dado foi alterado.';
     });
 }
 </script>

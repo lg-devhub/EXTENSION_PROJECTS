@@ -3,6 +3,7 @@
  * Utilitários compartilhados para os formulários de cadastro.
  * - Máscaras: CPF, telefone, RG, CEP
  * - ViaCEP com validação de cidade (Taubaté) e raio de 3km da Paróquia
+ * - Autocomplete de Instituição de Ensino
  */
 
 // ─── COORDENADAS DA PARÓQUIA SAGRADA FAMÍLIA ────────────────────────────────
@@ -10,6 +11,167 @@
 const PAROQUIA_LAT = -23.0378;
 const PAROQUIA_LNG = -45.5595;
 const RAIO_KM = 3.0;
+
+// ─── LISTA BASE DE ESCOLAS DE TAUBATÉ ───────────────────────────────────────
+// Usada como fallback quando não há escolas cadastradas no banco ainda.
+const ESCOLAS_TAUBATE = [
+    "EE Adhemar de Barros",
+    "EE Alfredo Guedes",
+    "EE Augusto Christoffel",
+    "EE Barão de Paranapiacaba",
+    "EE Benjamin Constant",
+    "EE Dra. Ruth Ribeiro Martins",
+    "EE Elias Netto",
+    "EE Ernesto Monte",
+    "EE Euclides da Cunha",
+    "EE Frei Galvão",
+    "EE Gov. Mario Covas",
+    "EE Ismael Tavares",
+    "EE João XXIII",
+    "EE José Marciano de Oliveira",
+    "EE Luiz Gonzaga do Nascimento",
+    "EE Mário de Andrade",
+    "EE Moisés de Almeida",
+    "EE Monsenhor Alvim",
+    "EE Orestes Saad",
+    "EE Oswaldo Cruz",
+    "EE Paulo Virginio",
+    "EE Profª Eliza de Carvalho",
+    "EE Profª Rosa Baroni",
+    "EE Rodrigues Alves",
+    "EE Sandoval Villares",
+    "EE Santos Dumont",
+    "EE Souza Aguiar",
+    "EE Tancredo Neves",
+    "EE Técnico de Taubaté",
+    "EM Antônio Celso de Novaes",
+    "EM Carmela Zanello Montes",
+    "EM Cesar Prado",
+    "EM César Pedroso Queiroz",
+    "EM Cid Pinheiro Cabral",
+    "EM Dom Epaminondas",
+    "EM Dom José de Camargo",
+    "EM Dr. Arnaldo Rodrigues",
+    "EM Eloy Alfaro",
+    "EM Fumiko Taqui",
+    "EM Jardim das Nações",
+    "EM João Benedito Martins",
+    "EM João de Souza Mello",
+    "EM José de Araújo",
+    "EM Leonardo Lopes Costa",
+    "EM Maria Aparecida Galvão",
+    "EM Maria Auxiliadora",
+    "EM Prof. Adilson Coelho",
+    "EM Profª Elisa de Souza Aguiar",
+    "EM Profª Elvira Moreira",
+    "EM Profª Leopoldina Paulino",
+    "EM Profª Neusa de Araújo",
+    "EM Prof. Nelson Pereira",
+    "EM Prof. Renato Sartori",
+    "EM Waldomiro de Carvalho",
+    "ETEC Dra. Ruth Cardoso",
+    "ETEC Estudante Rafael Lopes Costa",
+    "ETEC Taubaté",
+    "Colégio Apogeu",
+    "Colégio Atual",
+    "Colégio Dom Bosco",
+    "Colégio Equipe",
+    "Colégio EV",
+    "Colégio Gazeta",
+    "Colégio Ideia",
+    "Colégio Integrado",
+    "Colégio J.G.",
+    "Colégio Logos",
+    "Colégio Maior",
+    "Colégio Militar de Taubaté",
+    "Colégio Objetivo Taubaté",
+    "Colégio Palmares",
+    "Colégio Passaúna",
+    "Colégio Pentágono",
+    "Colégio Pitágoras",
+    "Colégio Polivalente",
+    "Colégio Porto Seguro",
+    "Colégio Prévio",
+    "Colégio Santa Cecília",
+    "Colégio Santa Cruz",
+    "Colégio Santo Agostinho",
+    "Colégio São José",
+    "Colégio Sesi Taubaté",
+    "Colégio Tableau",
+    "Colégio Target",
+    "Colégio Visão",
+    "Faculdade de Direito de Taubaté",
+    "FATEC Taubaté",
+    "Unitau - Universidade de Taubaté",
+    "Universidade Anhanguera Taubaté",
+    "Universidade Paulista (UNIP) Taubaté",
+];
+
+// ─── AUTOCOMPLETE COMPARTILHADO ──────────────────────────────────────────────
+// escolasDoSistema: lista ativa para o nível selecionado
+let escolasDoSistema = [];
+
+/**
+ * Busca escolas do servidor filtradas pelo nível de ensino.
+ * Chamada sempre que o usuário clica em um botão de nível.
+ * @param {string} nivel - valor do data-nivel do botão ('Fundamental', 'Ensino Médio', 'Ensino Superior')
+ */
+function buscarEscolasPorNivel(nivel) {
+    const nivelMap = {
+        'Fundamental':     'fundamental',
+        'Ensino Médio':    'medio',
+        'Ensino Superior': 'superior',
+    };
+    const nivelParam = nivelMap[nivel];
+    if (!nivelParam) { escolasDoSistema = []; return; }
+
+    fetch(`/api/instituicoes?nivel=${nivelParam}`)
+        .then(r => r.json())
+        .then(data => { escolasDoSistema = data; })
+        .catch(() => {
+            // Fallback: filtra a lista estática local pelo nível
+            escolasDoSistema = ESCOLAS_TAUBATE;
+        });
+}
+
+// Filtra e exibe sugestões no input de instituição
+function filtrarEscola(valor) {
+    const lista = document.getElementById('lista-escolas');
+    if (!lista) return;
+    lista.innerHTML = '';
+
+    const termos = valor.trim().toLowerCase();
+    if (!termos) { lista.style.display = 'none'; return; }
+
+    // Primeiro: começa com o termo; depois: contém o termo
+    const comecam = escolasDoSistema.filter(e => e.toLowerCase().startsWith(termos));
+    const contem  = escolasDoSistema.filter(e => !e.toLowerCase().startsWith(termos) && e.toLowerCase().includes(termos));
+    const resultado = [...comecam, ...contem].slice(0, 8);
+
+    if (resultado.length === 0) { lista.style.display = 'none'; return; }
+
+    resultado.forEach(nome => {
+        const li = document.createElement('li');
+        const regex = new RegExp(`(${termos.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+        li.innerHTML = nome.replace(regex, '<strong>$1</strong>');
+        li.onclick = () => {
+            const input = document.getElementById('instituicao_ensino');
+            if (input) input.value = nome;
+            lista.style.display = 'none';
+        };
+        lista.appendChild(li);
+    });
+    lista.style.display = 'block';
+}
+
+// Fecha o dropdown ao clicar fora
+document.addEventListener('click', e => {
+    if (!e.target.closest('.autocomplete-wrap')) {
+        const lista = document.getElementById('lista-escolas');
+        if (lista) lista.style.display = 'none';
+    }
+});
+
 
 // ─── FÓRMULA DE HAVERSINE ────────────────────────────────────────────────────
 function haversineKm(lat1, lng1, lat2, lng2) {
