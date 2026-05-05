@@ -15,16 +15,41 @@
     <!-- Overlay para Mobile -->
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-    <!-- Mobile Header -->
-    <header class="mobile-header">
-        <div style="display: flex; align-items: center; gap: 10px;">
-            <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Logo" style="width: 32px;">
-            <h2 style="font-size: 14px; font-weight: 800;">Portal Catequese</h2>
+    <!-- Mobile Header Premium -->
+    <header class="mobile-header-premium">
+        <div class="mhp-left">
+            <button class="mhp-menu-btn" id="menuToggle"><i class='bx bx-menu'></i></button>
+            <div class="mhp-brand">
+                <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Logo">
+                <div>
+                    <strong>Paróquia Sagrada Família</strong>
+                    <span>Portal do Responsável</span>
+                </div>
+            </div>
         </div>
-        <button class="menu-toggle" id="menuToggle">
-            <i class='bx bx-menu'></i>
-        </button>
+        <a href="{{ url_for('auth.logout') }}" class="mhp-logout">
+            <i class='bx bx-log-out'></i> Sair
+        </a>
     </header>
+
+    <!-- Bottom Nav -->
+    <nav class="adm-bottom-nav">
+        <a href="{{ url_for('user.principalPage') }}" class="abn-item {% if request.endpoint == 'user.principalPage' %}active{% endif %}">
+            <i class='bx bxs-home-alt-2'></i><span>Início</span>
+        </a>
+        <a href="{{ url_for('user.selecionar_Catequese') }}" class="abn-item {% if 'selecionar_Catequese' in request.path %}active{% endif %}">
+            <i class='bx bx-user-plus'></i><span>Inscrição</span>
+        </a>
+        <a href="{{ url_for('user.verificar_situacao') }}" class="abn-item {% if 'verificar_situacao' in request.path %}active{% endif %}">
+            <i class='bx bx-list-ul'></i><span>Status</span>
+        </a>
+        <a href="{{ url_for('user.mural_usuario') }}" class="abn-item {% if 'mural' in request.path %}active{% endif %}">
+            <i class='bx bxs-megaphone'></i><span>Mural</span>
+        </a>
+        <a href="{{ url_for('chat.usuario_comunicacao') }}" class="abn-item {% if 'usuario_comunicacao' in request.path %}active{% endif %}">
+            <i class='bx bxs-message-square-dots'></i><span>Chat</span>
+        </a>
+    </nav>
 
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">

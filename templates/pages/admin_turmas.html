@@ -81,7 +81,7 @@
 
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
     <h2 style="font-size: 18px; color: #0f172a;">Turmas de {{ curso.replace('_', ' ').title() }} ({{ turmas|length }})</h2>
-    <button class="btn-logout" onclick="abrirModal()" style="background: #2563eb; color: white; border: none; padding: 10px 20px;">
+    <button onclick="abrirModal()" style="background: #2563eb; color: white; border: none; padding: 10px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 13px;">
         <i class='bx bx-plus'></i> Nova Turma
     </button>
 </div>
@@ -121,7 +121,7 @@
                     
                     <div style="display: flex; gap: 10px; margin-bottom: 20px;">
                         <button class="btn-auto-dist" style="padding: 8px; font-size: 12px; flex: 1;" onclick="salvarTurma({{ turma.id }})">Salvar</button>
-                        <button class="btn-logout" style="padding: 8px; font-size: 12px; flex: 1; border-color: #ef4444; color: #ef4444;" onclick="deletarTurma({{ turma.id }})">Excluir</button>
+                        <button style="padding: 8px; font-size: 12px; flex: 1; border: 1.5px solid #ef4444; color: #ef4444; background: #fff; border-radius: 8px; font-weight: 700; cursor: pointer;" onclick="deletarTurma({{ turma.id }})">Excluir</button>
                     </div>
 
                     <div style="border-top: 1px solid #f1f5f9; padding-top: 15px;">
@@ -207,7 +207,7 @@
             </select>
         </div>
         <div style="display: flex; gap: 10px;">
-            <button class="btn-logout" style="flex: 1;" onclick="fecharModal()">Cancelar</button>
+            <button style="flex: 1; padding: 10px; border: 1.5px solid #e2e8f0; background: #fff; border-radius: 10px; font-weight: 700; cursor: pointer; color: #475569;" onclick="fecharModal()">Cancelar</button>
             <button class="btn-auto-dist" style="flex: 1;" onclick="criarTurma()">Criar</button>
         </div>
     </div>
@@ -234,7 +234,7 @@
         </div>
         <p id="msg-confirmacao" style="font-size: 14px; color: #475569; line-height: 1.6; text-align: center; margin-bottom: 25px;"></p>
         <div style="display: flex; gap: 10px;">
-            <button class="btn-logout" style="flex: 1;" onclick="fecharConfirmacao()">Cancelar</button>
+            <button style="flex: 1; padding: 10px; border: 1.5px solid #e2e8f0; background: #fff; border-radius: 10px; font-weight: 700; cursor: pointer; color: #475569;" onclick="fecharConfirmacao()">Cancelar</button>
             <button id="btn-confirmar-acao" class="btn-auto-dist" style="flex: 1;">Sim, Prosseguir</button>
         </div>
     </div>

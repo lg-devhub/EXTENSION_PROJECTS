@@ -654,7 +654,7 @@ body {
   inset: 0;
   background: rgba(15, 23, 42, 0.5);
   backdrop-filter: blur(4px);
-  z-index: 998;
+  z-index: 1200;
   opacity: 0;
   transition: 0.3s;
 }
@@ -666,10 +666,10 @@ body {
     top: 0;
     bottom: 0;
     transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    z-index: 1000;
+    z-index: 1300;
     border-radius: 0;
     padding: 0;
-    background-color: #ffffff; /* Opaque white for mobile */
+    background-color: #ffffff;
     box-shadow: 10px 0 30px rgba(0,0,0,0.1);
     overflow-y: auto;
   }
@@ -721,21 +721,29 @@ body {
 
   .main-content {
     margin-left: 0;
-    padding: 20px;
+    padding: 20px 16px 90px;
   }
 
-  .mobile-header {
-    display: flex;
-  }
-
+  /* Título da página: mantém visível, apenas ajusta estilo no mobile */
   .top-header {
     flex-direction: column;
-    gap: 15px;
-    margin-bottom: 25px;
+    align-items: flex-start;
+    gap: 5px;
+    margin-bottom: 18px;
   }
 
   .btn-logout {
     display: none !important;
+  }
+
+  .welcome-text h1 {
+    font-size: 22px;
+    margin-bottom: 4px;
+  }
+
+  .welcome-text p {
+    font-size: 13px;
+    color: #64748b;
   }
 
   .mobile-only {
@@ -746,13 +754,22 @@ body {
     grid-template-columns: 1fr;
   }
 
+  /* Cards de estatísticas: grid 2x2 no mobile */
   .stats-row {
-    flex-direction: column;
-    gap: 15px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
   }
 
   .stat-card {
-    padding: 20px;
+    padding: 14px 12px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .stat-card:hover {
+    transform: none;
   }
 
   .selection-container {
@@ -801,5 +818,691 @@ body {
   .nav-item {
     padding: 12px;
     font-size: 13px;
+  }
+}
+
+/* ================================================
+   MOBILE HEADER PREMIUM + BOTTOM NAV
+   Ocultos no desktop, ativados em telas <= 1024px
+   ================================================ */
+
+.mobile-header-premium {
+  display: none;
+}
+
+.adm-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+
+  /* --- Cabeçalho Mobile Premium --- */
+  .mobile-header-premium {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    background: #ffffff;
+    position: sticky;
+    top: 0;
+    z-index: 1100;
+    border-bottom: 1px solid #f1f5f9;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+  }
+
+  .mhp-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .mhp-menu-btn {
+    background: none;
+    border: none;
+    font-size: 26px;
+    color: #334155;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+  }
+
+  .mhp-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .mhp-brand img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+  }
+
+  .mhp-brand strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.2;
+  }
+
+  .mhp-brand span {
+    display: block;
+    font-size: 10px;
+    color: #94a3b8;
+    font-weight: 500;
+  }
+
+  .mhp-logout {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 1.5px solid #fecaca;
+    border-radius: 10px;
+    color: #ef4444;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    background: #fff;
+  }
+
+  /* --- Bottom Navigation --- */
+  .adm-bottom-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 68px;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid #f1f5f9;
+    z-index: 1100;
+    justify-content: space-around;
+    align-items: center;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .abn-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 4px 10px;
+    transition: color 0.2s;
+  }
+
+  .abn-item i {
+    font-size: 24px;
+    line-height: 1;
+  }
+
+  .abn-item.active {
+    color: #2563eb;
+  }
+
+  /* Módulos: grid vira lista vertical com seta no mobile */
+  .content-grid > .panel > div[style*="grid"] {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+  }
+
+  .content-grid > .panel > div[style*="grid"] > a {
+    border-radius: 0 !important;
+    border: none !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    padding: 14px 4px !important;
+    background: transparent !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 14px !important;
+    transform: none !important;
+  }
+
+  .content-grid > .panel > div[style*="grid"] > a::after {
+    content: "\203A";
+    margin-left: auto;
+    font-size: 22px;
+    color: #cbd5e1;
+  }
+
+  .content-grid > .panel > div[style*="grid"] > a:last-child {
+    border-bottom: none !important;
+  }
+
+  .content-grid > .panel > div[style*="grid"] > a i {
+    margin-bottom: 0 !important;
+    font-size: 20px !important;
+    width: 38px !important;
+    height: 38px !important;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .content-grid > .panel > div[style*="grid"] > a h4 {
+    font-size: 14px !important;
+    color: #1e293b !important;
+    margin-bottom: 2px !important;
+  }
+
+  .content-grid > .panel > div[style*="grid"] > a p {
+    font-size: 11px !important;
+    color: #94a3b8 !important;
+  }
+
+  /* stat-content: layout da referência */
+  .stat-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .stat-title {
+    font-size: 9px !important;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    font-size: 26px !important;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-desc {
+    font-size: 10px;
+    color: #94a3b8;
+  }
+
+  .stat-icon {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 10px !important;
+    font-size: 20px !important;
+    flex-shrink: 0;
+  }
+
+  /* ---- Página de Inscritos (Eucaristia/Crismandos) ---- */
+
+  /* Filtros: empilhar busca e chips */
+  .filters-row {
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  .search-input input {
+    font-size: 14px !important;
+  }
+
+  /* Chips: scroll horizontal com wrap */
+  .status-filter {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  .filter-chip {
+    font-size: 12px !important;
+    padding: 7px 14px !important;
+  }
+
+  /* Card do aluno: empilhar verticalmente */
+  .aluno-card {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    padding: 16px !important;
+  }
+
+  .aluno-card .item-info {
+    width: 100%;
+  }
+
+  .aluno-card .item-text h3 {
+    font-size: 15px;
+  }
+
+  .aluno-card .item-text p {
+    font-size: 12px;
+  }
+
+  /* Meta: badge + botão lado a lado no mobile */
+  .aluno-card .item-meta {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .aluno-card .item-meta .badge {
+    margin-bottom: 0 !important;
+  }
+
+  .aluno-card .item-meta .btn-ficha {
+    margin-left: auto;
+  }
+
+  /* ---- Página Ver Ficha (Análise de Cadastro) ---- */
+
+  /* Grid principal: perfil em cima, dados embaixo */
+  .ficha-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  .profile-card {
+    padding: 24px !important;
+    border-radius: 18px !important;
+  }
+
+  .avatar-large {
+    width: 90px !important;
+    height: 90px !important;
+    border-radius: 22px !important;
+    font-size: 36px !important;
+    margin-bottom: 16px !important;
+  }
+
+  .info-card {
+    padding: 20px !important;
+    border-radius: 18px !important;
+  }
+
+  .info-section {
+    margin-bottom: 28px !important;
+  }
+
+  /* Detalhes: 1 coluna no mobile */
+  .details-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  .details-grid .detail-item[style*="grid-column"] {
+    grid-column: auto !important;
+  }
+
+  .detail-item span {
+    font-size: 14px !important;
+    word-break: break-word;
+  }
+
+  /* Documentos: 1 coluna */
+  .info-section > div[style*="grid-template-columns: 1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  .doc-card {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+  }
+
+  /* Botões de parecer: empilhar verticalmente */
+  div[style*="grid-template-columns: 1fr 1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  /* ---- Página Gerenciar Turmas ---- */
+
+  /* Container principal: empilhar */
+  .admin-container {
+    flex-direction: column !important;
+  }
+
+  /* Sidebar de alunos sem turma: largura total, não sticky */
+  .sidebar-students {
+    width: 100% !important;
+    position: relative !important;
+    top: auto !important;
+    max-height: none !important;
+    order: -1; /* Aparece antes das turmas no mobile */
+  }
+
+  .sidebar-content {
+    max-height: 250px;
+    overflow-y: auto;
+  }
+
+  /* Tabs: scroll horizontal */
+  .admin-tabs {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    padding-bottom: 12px !important;
+  }
+
+  .tab-item {
+    white-space: nowrap;
+    font-size: 13px !important;
+    padding: 8px 16px !important;
+  }
+
+  /* Grid de turmas: 1 coluna */
+  .turmas-grid {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  /* Edit grid dentro do card de turma */
+  .edit-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .edit-grid > div[style*="grid-column"] {
+    grid-column: auto !important;
+  }
+
+  /* Modal responsivo */
+  .modal {
+    width: calc(100vw - 40px) !important;
+    max-width: 400px;
+    padding: 24px !important;
+    border-radius: 16px !important;
+  }
+
+  /* Toast */
+  #toast {
+    left: 20px !important;
+    right: 20px !important;
+    bottom: 80px !important;
+    text-align: center;
+  }
+
+  /* Ajuste para o FAB de chat não sobrepor a bottom nav */
+  .fab-chat {
+    bottom: 85px !important;
+    right: 20px !important;
+    padding: 12px 20px !important;
+    font-size: 13px !important;
+  }
+
+  .see-all {
+    text-align: center !important;
+    padding: 12px !important;
+    background: #f8fafc;
+    border-radius: 10px;
+    margin-top: 15px;
+    display: block;
+  }
+
+  /* ---- Página Mural / Cronograma ---- */
+
+  /* Grid principal: form em cima, lista embaixo */
+  .mural-container {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+  }
+
+  /* Form panel: não sticky, padding reduzido */
+  .form-panel {
+    position: relative !important;
+    top: auto !important;
+    padding: 20px !important;
+    border-radius: 18px !important;
+  }
+
+  /* Tabs principais: embaixo do título, largura total */
+  .main-tabs {
+    width: 100% !important;
+    margin-top: 12px;
+  }
+
+  .main-tab-btn {
+    flex: 1;
+    text-align: center;
+    padding: 10px 16px !important;
+    font-size: 13px !important;
+  }
+
+  /* Seletor de público */
+  .audience-selector {
+    flex-direction: row;
+  }
+
+  .audience-btn {
+    padding: 10px 8px !important;
+    font-size: 12px !important;
+  }
+
+  /* Cards de comunicado */
+  .item-card {
+    border-radius: 16px !important;
+  }
+
+  .item-header {
+    padding: 16px !important;
+    flex-direction: column !important;
+    gap: 10px;
+  }
+
+  .item-header > div:last-child {
+    text-align: left !important;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .item-body {
+    padding: 16px !important;
+    font-size: 14px !important;
+  }
+
+  /* Upload box */
+  .upload-box {
+    padding: 20px !important;
+  }
+
+  /* Inputs do formulário */
+  .form-input, .form-textarea, .form-select {
+    padding: 12px 14px !important;
+    font-size: 14px !important;
+  }
+
+  /* Type toggle (texto/arquivo) */
+  .type-toggle {
+    flex-direction: row;
+  }
+
+  .type-btn {
+    padding: 10px !important;
+    font-size: 12px !important;
+  }
+
+  /* ---- Portal do Usuário (Específicos) ---- */
+
+  /* Página Verificar Situação */
+  .filters-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .student-card {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 16px !important;
+    padding: 20px !important;
+  }
+
+  .student-info {
+    gap: 12px !important;
+  }
+
+  .student-avatar img {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 12px !important;
+  }
+
+  .student-name {
+    font-size: 16px !important;
+  }
+
+  .student-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    margin-top: 10px;
+    border-top: 1px solid #f1f5f9;
+    padding-top: 15px;
+  }
+
+  .status-badge {
+    padding: 4px 10px !important;
+    font-size: 10px !important;
+  }
+
+  /* Legenda de status */
+  .legend-items {
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+
+  /* Mural do Usuário (Grids) */
+  .card-list[style*="grid-template-columns"] {
+    grid-template-columns: 1fr !important;
+    gap: 15px !important;
+  }
+
+  .com-card {
+    padding: 20px !important;
+  }
+
+  .com-title {
+    font-size: 17px !important;
+  }
+
+  .crono-head {
+    padding: 12px 18px !important;
+  }
+
+  .crono-body {
+    padding: 18px !important;
+  }
+
+  /* Botão Voltar no header */
+  .btn-back {
+    margin-bottom: 15px !important;
+    display: inline-flex !important;
+  }
+
+  /* ---- Portal do Professor (Específicos) ---- */
+
+  /* Grid de Turmas do Professor */
+  .turmas-grid {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+  }
+
+  .turma-card {
+    padding: 20px !important;
+    border-radius: 20px !important;
+  }
+
+  .turma-title {
+    font-size: 18px !important;
+  }
+
+  /* Detalhes da Turma */
+  .panel-header[style*="display: flex; justify-content: space-between"] {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 15px !important;
+    padding: 20px !important;
+  }
+
+  .search-box {
+    width: 100% !important;
+  }
+
+  .student-table th, .student-table td {
+    padding: 12px 15px !important;
+    white-space: nowrap;
+  }
+
+  /* Estado vazio */
+  .empty-state {
+    padding: 40px 20px !important;
+  }
+
+  .empty-state i {
+    font-size: 40px !important;
+  }
+
+  /* ---- Página de Configurações Administrativas ---- */
+
+  .config-grid {
+    grid-template-columns: 1fr !important;
+    gap: 15px !important;
+  }
+
+  .config-card {
+    padding: 24px !important;
+    border-radius: 20px !important;
+  }
+
+  .settings-panel {
+    padding: 20px !important;
+    border-radius: 18px !important;
+  }
+
+  /* Grids de formulário dentro dos painéis */
+  .settings-panel div[style*="display: grid; grid-template-columns: repeat(3, 1fr)"] {
+    grid-template-columns: 1fr !important;
+    gap: 15px !important;
+  }
+
+  /* Botões nos painéis */
+  .settings-panel div[style*="display: flex; gap: 10px"] {
+    flex-direction: column !important;
+  }
+
+  .settings-panel div[style*="display: flex; gap: 10px"] button {
+    width: 100% !important;
+  }
+
+  /* Tabela de professores */
+  #listaProfessores > div {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #listaProfessores table {
+    min-width: 500px;
+  }
+
+  /* Modais de configuração */
+  .modal-box {
+    width: calc(100vw - 30px) !important;
+    padding: 24px !important;
+    border-radius: 20px !important;
+  }
+
+  .modal-box div[style*="display:flex; gap:12px"] {
+    flex-direction: column !important;
+  }
+
+  .modal-box div[style*="display:flex; gap:12px"] button {
+    width: 100% !important;
   }
 }

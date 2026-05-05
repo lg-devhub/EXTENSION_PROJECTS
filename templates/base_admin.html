@@ -15,16 +15,41 @@
     <!-- Overlay para Mobile -->
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-    <!-- Mobile Header -->
-    <header class="mobile-header">
-        <div style="display: flex; align-items: center; gap: 10px;">
-            <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Logo" style="width: 32px;">
-            <h2 style="font-size: 14px; font-weight: 800;">Portal Admin</h2>
+    <!-- Mobile Header Premium (só aparece em telas <= 1024px via CSS) -->
+    <header class="mobile-header-premium">
+        <div class="mhp-left">
+            <button class="mhp-menu-btn" id="menuToggle"><i class='bx bx-menu'></i></button>
+            <div class="mhp-brand">
+                <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Logo">
+                <div>
+                    <strong>Paróquia Sagrada Família</strong>
+                    <span>Painel Administrativo</span>
+                </div>
+            </div>
         </div>
-        <button class="menu-toggle" id="menuToggle">
-            <i class='bx bx-menu'></i>
-        </button>
+        <a href="{{ url_for('auth.logout') }}" class="mhp-logout">
+            <i class='bx bx-log-out'></i> Sair
+        </a>
     </header>
+
+    <!-- Bottom Nav (só aparece em telas <= 1024px via CSS) -->
+    <nav class="adm-bottom-nav">
+        <a href="{{ url_for('admin.dashboard') }}" class="abn-item {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+            <i class='bx bxs-home-alt-2'></i><span>Início</span>
+        </a>
+        <a href="{{ url_for('admin.alunos_catequese') }}" class="abn-item {% if 'alunos_catequese' in request.path %}active{% endif %}">
+            <i class='bx bxs-book-heart'></i><span>Eucaristia</span>
+        </a>
+        <a href="{{ url_for('admin.crismandos') }}" class="abn-item {% if 'crismandos' in request.path %}active{% endif %}">
+            <i class='bx bxs-sun'></i><span>Crismandos</span>
+        </a>
+        <a href="{{ url_for('admin.turmas') }}" class="abn-item {% if 'turmas' in request.path %}active{% endif %}">
+            <i class='bx bxs-group'></i><span>Turmas</span>
+        </a>
+        <a href="{{ url_for('admin.configuracoes') }}" class="abn-item {% if 'configuracoes' in request.path %}active{% endif %}">
+            <i class='bx bxs-grid-alt'></i><span>Mais</span>
+        </a>
+    </nav>
 
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
