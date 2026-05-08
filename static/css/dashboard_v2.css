@@ -620,6 +620,230 @@ body {
   box-shadow: 0 15px 30px rgba(59, 130, 246, 0.5);
 }
 
+/* ==========================================
+   RESPONSIVIDADE (NOTEBOOKS 13"-15.6")
+   ========================================== */
+@media (min-width: 1025px) and (max-width: 1440px) {
+  /* Sidebar mais compacta */
+  .sidebar {
+    width: 220px;
+    padding: 24px 14px;
+  }
+
+  .sidebar-logo {
+    margin-bottom: 30px;
+    padding: 0 6px;
+  }
+
+  .sidebar-logo img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .sidebar-logo-text h2 {
+    font-size: 12px;
+  }
+
+  .sidebar-logo-text span {
+    font-size: 9px;
+  }
+
+  .nav-item {
+    padding: 12px 14px;
+    font-size: 13px;
+    gap: 10px;
+  }
+
+  .nav-item i {
+    font-size: 18px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .sidebar-profile {
+    padding: 12px;
+  }
+
+  .profile-avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+
+  .profile-name {
+    font-size: 12px;
+  }
+
+  .profile-role {
+    font-size: 10px;
+  }
+
+  /* Main content ajustado */
+  .main-content {
+    margin-left: 220px;
+    padding: 28px 32px;
+  }
+
+  /* Header */
+  .top-header {
+    margin-bottom: 22px;
+  }
+
+  .welcome-text h1 {
+    font-size: 24px;
+  }
+
+  .welcome-text p {
+    font-size: 13px;
+  }
+
+  .btn-logout {
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+
+  /* Stats */
+  .stats-row {
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    padding: 20px;
+    border-radius: 14px;
+  }
+
+  .stat-value {
+    font-size: 26px;
+  }
+
+  .stat-title {
+    font-size: 10px;
+  }
+
+  .stat-desc {
+    font-size: 11px;
+  }
+
+  .stat-icon {
+    width: 46px;
+    height: 46px;
+    font-size: 20px;
+    border-radius: 13px;
+  }
+
+  /* Content Grid */
+  .content-grid {
+    gap: 18px;
+  }
+
+  .panel {
+    padding: 20px;
+    border-radius: 14px;
+  }
+
+  .panel h2 {
+    font-size: 15px;
+  }
+
+  .panel-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+
+  /* Lists */
+  .list-item {
+    padding: 14px 0;
+  }
+
+  .item-text h3 {
+    font-size: 13px;
+  }
+
+  .item-text p {
+    font-size: 11px;
+  }
+
+  .item-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+
+  /* Agenda */
+  .agenda-date .day {
+    font-size: 16px;
+  }
+
+  .agenda-content h3 {
+    font-size: 13px;
+  }
+
+  /* See All & FAB */
+  .see-all {
+    font-size: 12px;
+  }
+
+  .fab-chat {
+    padding: 12px 20px;
+    font-size: 13px;
+  }
+
+  /* Badge */
+  .badge {
+    font-size: 9px;
+    padding: 3px 8px;
+  }
+
+  /* Btn Back */
+  .btn-back {
+    font-size: 13px;
+    padding: 6px 10px;
+  }
+
+  /* ---- Página Ver Ficha (Notebook) ---- */
+  .ficha-grid {
+    gap: 22px;
+  }
+
+  .profile-card {
+    padding: 30px;
+  }
+
+  .avatar-large {
+    width: 100px;
+    height: 100px;
+    font-size: 40px;
+  }
+
+  .info-card {
+    padding: 30px;
+  }
+
+  .details-grid {
+    gap: 20px;
+  }
+
+  .detail-item span {
+    font-size: 14px;
+  }
+
+  /* ---- Página Verificar Situação (Notebook) ---- */
+  .container {
+    padding: 30px 16px;
+  }
+
+  /* ---- Mural do Usuário (Notebook) ---- */
+  .mural-grid {
+    gap: 22px;
+  }
+
+  .com-card {
+    padding: 22px;
+  }
+}
+
 /* Responsive & Mobile Optimization */
 .mobile-header {
   display: none;

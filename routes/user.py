@@ -1,7 +1,8 @@
 import os
 from datetime import datetime
-from flask import Blueprint, render_template, abort, request, redirect, url_for
+from flask import Blueprint, render_template, abort, request, redirect, url_for, jsonify
 from flask_login import login_required, current_user
+import requests
 from database import database
 from models import Usuario, Catequisando, Responsavel, Endereco, Documento, Configuracao, Turma, Cronograma, Comunicado
 from routes.utils import login_required_nivel, calcular_status_inscricao
@@ -9,6 +10,65 @@ from functions.eucaristia_Cadastro import eucaristia_Cadastro, arquivo_valido, f
 from functions.crisma_Cadastro import crisma_Cadastro
 
 user_bp = Blueprint('user', __name__)
+
+@user_bp.route('/api/check_cep/<cep>')
+@login_required
+def check_cep(cep):
+    """Endpoint para buscar CEP, auto-preencher e validar prioridade."""
+    cep = cep.replace('-', '').replace('.', '').strip()
+    if len(cep) != 8:
+        return jsonify({"error": "CEP inválido"}), 400
+        
+    try:
+        # Busca dados no ViaCEP (Auto-preenchimento)
+        response = requests.get(f"https://viacep.com.br/ws/{cep}/json/", timeout=5)
+        data = response.json()
+        if "erro" in data:
+            return jsonify({"error": "CEP não encontrado"}), 404
+            
+        cidade = data.get('localidade', '').upper()
+        bairro = data.get('bairro', '').upper()
+        
+        # 1. Validação de Cidade (Taubaté)
+        # Faixa: 12000-000 a 12119-999
+        is_taubate = (cidade == 'TAUBATÉ' or cidade == 'TAUBATE')
+        
+        # 2. Validação de Prioridade (Lista de Bairros Autorizados)
+        priority_neighborhoods = [
+            'JARDIM DAS NAÇÕES', 'JARDIM DAS NACOES',
+            'INDEPENDÊNCIA', 'INDEPENDENCIA',
+            'CENTRO',
+            'VILA JABOTICABEIRA',
+            'JARDIM SANTA CLARA',
+            'JARDIM MARIA AUGUSTA',
+            'JARDIM ANA ROSA',
+            'VILA SÃO GERALDO', 'VILA SAO GERALDO',
+            'VILA SÃO JOSÉ', 'VILA SAO JOSE',
+            'JARDIM EULÁLIA', 'JARDIM EULALIA',
+            'VILA EDMUNDO',
+            'JARDIM BARONESA',
+            'JARDIM DAS MONÇÕES', 'JARDIM DAS MONCOES',
+            'CAMPOS ELÍSEOS', 'CAMPOS ELISEOS',
+            'ESTIVA'
+        ]
+        
+        is_priority = False
+        if is_taubate:
+            # Verifica se o bairro é prioritário
+            if any(p in bairro for p in priority_neighborhoods):
+                is_priority = True
+        
+        return jsonify({
+            "cep": data.get('cep'),
+            "logradouro": data.get('logradouro'),
+            "bairro": data.get('bairro'),
+            "cidade": data.get('localidade'),
+            "uf": data.get('uf'),
+            "is_priority": is_priority,
+            "is_taubate": is_taubate
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
 @user_bp.route('/dashboard.html')
 @login_required_nivel([1, 3]) # Usuários e Professores

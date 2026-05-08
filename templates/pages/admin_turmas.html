@@ -64,6 +64,30 @@
     .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
     .modal-overlay.open { display: flex; }
     .modal { background: white; border-radius: 20px; padding: 30px; width: 450px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); }
+
+    /* Notebook */
+    @media (min-width: 1025px) and (max-width: 1440px) {
+        .admin-container { gap: 15px; }
+        .sidebar-students { width: 260px; }
+        .sidebar-header { padding: 15px; }
+        .sidebar-header h3 { font-size: 14px; }
+        .sidebar-content { padding: 10px; gap: 8px; }
+        
+        .turmas-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 15px; }
+        .turma-card-header { padding: 15px; }
+        .turma-card-header h4 { font-size: 14px; }
+        .turma-card-body { padding: 15px; }
+        
+        .edit-grid { gap: 10px; }
+        .edit-input, .edit-select { padding: 8px; font-size: 13px; }
+        
+        .student-item { padding: 8px 12px; }
+        .student-item span { font-size: 12px; }
+        
+        .unassigned-student { padding: 10px; gap: 6px; }
+        .unassigned-student span { font-size: 12px; }
+        .btn-assign { padding: 6px; font-size: 11px; }
+    }
 </style>
 {% endblock %}
 

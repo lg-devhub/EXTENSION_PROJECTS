@@ -31,6 +31,20 @@
     .btn-view-doc { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #2563eb; text-decoration: none; padding: 10px; background: #f0f7ff; border-radius: 10px; transition: 0.2s; justify-content: center; }
     .btn-view-doc:hover { background: #2563eb; color: white; }
 
+    /* Notebook */
+    @media (min-width: 1025px) and (max-width: 1440px) {
+        .mural-grid { grid-template-columns: 1fr 320px; gap: 22px; }
+        .section-title { font-size: 18px; }
+        .com-card { padding: 20px; border-radius: 16px; }
+        .com-title { font-size: 16px; }
+        .com-body { font-size: 13px; }
+        .com-date { font-size: 11px; }
+        .crono-card { border-radius: 16px; }
+        .crono-head { padding: 12px 18px; }
+        .crono-body { padding: 16px; }
+        .crono-title { font-size: 14px; }
+    }
+
     @media (max-width: 1024px) {
         .mural-grid { grid-template-columns: 1fr; }
     }

@@ -358,6 +358,116 @@ body {
 .mobile-only { display: none; }
 
 /* ==========================================
+   RESPONSIVIDADE (NOTEBOOKS 13"-15.6")
+   ========================================== */
+@media (min-width: 951px) and (max-width: 1440px) {
+  .left {
+    flex: 1;
+    padding: 3% 3%;
+  }
+
+  .left .brand img {
+    width: 50px;
+  }
+
+  .left .brand span {
+    font-size: 1.15rem;
+  }
+
+  .left .bg-text {
+    font-size: clamp(5rem, 10vw, 8rem);
+    letter-spacing: 10px;
+  }
+
+  .left .main-info h1 {
+    font-size: clamp(2rem, 3.5vw, 2.8rem);
+  }
+
+  .left .main-info p {
+    font-size: clamp(0.85rem, 1.2vw, 1rem);
+    max-width: 380px;
+  }
+
+  .features {
+    padding: 20px;
+    gap: 16px;
+    border-radius: 18px;
+  }
+
+  .feature-item i {
+    font-size: 1.4rem;
+  }
+
+  .feature-item span {
+    font-size: 0.82rem;
+  }
+
+  .feature-item p {
+    font-size: 0.72rem;
+  }
+
+  .right {
+    flex: 1;
+    padding: 24px;
+  }
+
+  .box {
+    max-width: 420px;
+    padding: 36px 32px;
+  }
+
+  .box h2 {
+    font-size: 1.75rem;
+    margin-bottom: 8px;
+  }
+
+  .box .desc {
+    font-size: 0.88rem;
+    margin-bottom: 24px;
+  }
+
+  .input-field input {
+    padding: 12px 14px 12px 42px;
+    font-size: 0.92rem;
+  }
+
+  .input-group {
+    margin-bottom: 16px;
+  }
+
+  .input-group label {
+    font-size: 0.82rem;
+    margin-bottom: 6px;
+  }
+
+  .options {
+    margin-bottom: 20px;
+    font-size: 0.82rem;
+  }
+
+  .btn {
+    padding: 13px;
+    font-size: 0.92rem;
+  }
+
+  .divider {
+    margin: 24px 0;
+  }
+
+  .contact-info {
+    margin-top: 24px;
+    padding: 18px;
+    font-size: 0.8rem;
+    gap: 8px;
+  }
+
+  .footer-text {
+    margin-top: 20px;
+    font-size: 0.75rem;
+  }
+}
+
+/* ==========================================
    RESPONSIVIDADE (MOBILE)
    ========================================== */
 @media (max-width: 950px) {

@@ -1,0 +1,126 @@
+<!-- Theme Toggle Button -->
+<button class="theme-toggle" id="themeToggle" title="Alternar tema" aria-label="Alternar modo escuro">
+    <i class='bx bx-moon' id="themeIcon"></i>
+    <span id="themeLabel">Modo Noturno</span>
+</button>
+
+<style>
+/* Theme Toggle Button */
+.theme-toggle {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    height: 48px;
+    padding: 0 22px;
+    border-radius: 30px;
+    border: none;
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    color: #fbbf24;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.35);
+    z-index: 1050;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    font-family: 'Inter', sans-serif;
+}
+
+.theme-toggle span {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+
+.theme-toggle:hover {
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.45);
+}
+
+.theme-toggle:active {
+    transform: scale(0.97);
+}
+
+.theme-toggle i {
+    font-size: 20px;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* When dark mode is active, invert button style */
+html[data-theme="dark"] .theme-toggle {
+    background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+    color: #f59e0b;
+    box-shadow: 0 6px 20px rgba(248, 250, 252, 0.2);
+}
+
+html[data-theme="dark"] .theme-toggle span {
+    color: #0f172a;
+}
+
+html[data-theme="dark"] .theme-toggle:hover {
+    box-shadow: 0 10px 30px rgba(248, 250, 252, 0.3);
+}
+
+/* Mobile: position above bottom nav */
+@media (max-width: 1024px) {
+    .theme-toggle {
+        bottom: 82px;
+        right: 16px;
+        height: 42px;
+        padding: 0 16px;
+        font-size: 14px;
+    }
+
+    .theme-toggle span {
+        font-size: 12px;
+    }
+
+    .theme-toggle i {
+        font-size: 18px;
+    }
+}
+</style>
+
+<script>
+(function() {
+    // Apply saved theme BEFORE paint (prevents flash)
+    const saved = localStorage.getItem('theme');
+    if (saved === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+    }
+
+    // Toggle logic
+    document.addEventListener('DOMContentLoaded', function() {
+        const toggle = document.getElementById('themeToggle');
+        const icon = document.getElementById('themeIcon');
+        const label = document.getElementById('themeLabel');
+
+        function updateIcon() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            icon.className = isDark ? 'bx bx-sun' : 'bx bx-moon';
+            label.textContent = isDark ? 'Modo Claro' : 'Modo Noturno';
+            // Spin animation
+            icon.style.transform = 'rotate(360deg)';
+            setTimeout(() => icon.style.transform = 'rotate(0deg)', 500);
+        }
+
+        // Set initial icon
+        updateIcon();
+
+        toggle.addEventListener('click', function() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            if (isDark) {
+                document.documentElement.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+            }
+            updateIcon();
+        });
+    });
+})();
+</script>

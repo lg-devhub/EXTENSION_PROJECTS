@@ -25,6 +25,14 @@
     .form-blocked { opacity: 0.4; pointer-events: none; user-select: none; filter: blur(1px); }
     .bloqueio-aviso { background: #fff1f2; border: 1.5px solid #fda4af; border-radius: 14px; padding: 20px; text-align: center; margin: 20px 0; display: none; }
     .bloqueio-aviso i { font-size: 36px; color: #ef4444; display: block; margin-bottom: 8px; }
+
+    /* Notebook */
+    @media (min-width: 1025px) and (max-width: 1440px) {
+        .nivel-btn { padding: 10px 8px; font-size: 11px; border-radius: 10px; }
+        .autocomplete-list li { padding: 10px 14px; font-size: 13px; }
+        .bloqueio-aviso { padding: 16px; margin: 15px 0; }
+        .bloqueio-aviso i { font-size: 28px; }
+    }
 </style>
 {% endblock %}
 
@@ -296,23 +304,15 @@ function bloquearFormulario() {
 }
 
 function desbloquearFormulario() {
-    // Só desbloqueia se não há nenhum erro ativo
+    // Só desbloqueia se não há nenhum erro ativo (idade)
     const idadeErro = document.getElementById('idade-erro');
-    const cepErro = document.getElementById('cep-erro');
     const idadeOk = !idadeErro || idadeErro.style.display === 'none';
-    const cepOk = !cepErro || cepErro.style.display === 'none';
-    if (idadeOk && cepOk) {
+    if (idadeOk) {
         formBloqueado = false;
         document.getElementById('corpo-formulario').classList.remove('form-blocked');
         document.getElementById('aviso-bloqueio').style.display = 'none';
     }
 }
-
-// Sobrescreve funções do form_utils para integrar com o bloqueio
-const _limparErroCEPOriginal = limparErroCEP;
-limparErroCEP = function() { _limparErroCEPOriginal(); desbloquearFormulario(); };
-const _mostrarErroCEPOriginal = mostrarErroCEP;
-mostrarErroCEP = function(msg, cor) { _mostrarErroCEPOriginal(msg, cor); bloquearFormulario(); };
 
 // ─── VALIDAÇÃO DE IDADE ────────────────────────────────────────────────────
 function validarIdadeCrisma() {

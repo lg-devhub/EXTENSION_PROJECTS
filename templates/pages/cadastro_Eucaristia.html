@@ -25,6 +25,14 @@
     .form-blocked { opacity: 0.4; pointer-events: none; user-select: none; filter: blur(1px); }
     .bloqueio-aviso { background: #fff1f2; border: 1.5px solid #fda4af; border-radius: 14px; padding: 20px; text-align: center; margin: 20px 0; display: none; }
     .bloqueio-aviso i { font-size: 36px; color: #ef4444; display: block; margin-bottom: 8px; }
+
+    /* Notebook */
+    @media (min-width: 1025px) and (max-width: 1440px) {
+        .nivel-btn { padding: 10px 8px; font-size: 11px; border-radius: 10px; }
+        .autocomplete-list li { padding: 10px 14px; font-size: 13px; }
+        .bloqueio-aviso { padding: 16px; margin: 15px 0; }
+        .bloqueio-aviso i { font-size: 28px; }
+    }
 </style>
 {% endblock %}
 
@@ -288,30 +296,14 @@ function validarIdadeEucaristia() {
         erroElement.innerHTML = `<strong>Aviso de Idade:</strong><br>Sua idade é superior a 12 anos. Você deve realizar a inscrição diretamente para a <strong>Crisma</strong>.`;
         erroElement.style.display = 'block';
         bloquearFormulario('idade');
-    } else if (idade < 3) {
-        erroElement.innerHTML = `<strong>Aviso de Idade:</strong><br>O inscrito ainda não tem idade suficiente para iniciar a Eucaristia (mínimo 3 anos).`;
+    } else if (idade < 10) {
+        erroElement.innerHTML = `<strong>Aviso de Idade:</strong><br>O inscrito ainda não tem idade suficiente para iniciar a Eucaristia (mínimo 10 anos).`;
         erroElement.style.display = 'block';
         bloquearFormulario('idade');
     } else {
         desbloquearFormulario();
     }
 }
-
-// Integra o bloqueio de CEP ao form-blocking
-const _limparErroCEPOriginal = limparErroCEP;
-limparErroCEP = function() {
-    _limparErroCEPOriginal();
-    // Só desbloqueia se a idade também estiver ok
-    const idadeErro = document.getElementById('idade-erro');
-    if (!idadeErro || idadeErro.style.display === 'none') {
-        desbloquearFormulario();
-    }
-};
-const _mostrarErroCEPOriginal = mostrarErroCEP;
-mostrarErroCEP = function(msg, cor) {
-    _mostrarErroCEPOriginal(msg, cor);
-    bloquearFormulario('cep');
-};
 
 // ─── BATISMO ──────────────────────────────────────────────────────────────
 function toggleBatismo() {

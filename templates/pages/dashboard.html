@@ -2,6 +2,33 @@
 
 {% block title %}Painel do Usuário - Paróquia Sagrada Família{% endblock %}
 
+{% block extra_css %}
+<style>
+    /* Notebook */
+    @media (min-width: 1025px) and (max-width: 1440px) {
+        .content-grid { gap: 15px; }
+        .panel { padding: 18px; }
+        .panel-header { margin-bottom: 15px; }
+        
+        /* Grid Acesso Rápido */
+        .panel > div[style*="display: grid"] { 
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) !important; 
+            gap: 15px !important; 
+        }
+        .panel a[style*="padding: 20px"] { padding: 15px !important; }
+        .panel h4 { font-size: 14px; }
+        .panel p { font-size: 11px; }
+        
+        .list-item { padding: 12px; }
+        .item-text h3 { font-size: 14px; }
+        .item-text p { font-size: 12px; }
+        
+        .agenda-item { padding: 12px; }
+        .agenda-content h3 { font-size: 14px; }
+    }
+</style>
+{% endblock %}
+
 {% block welcome_header %}
 <h1>Olá, {{ current_user.nome.split()[0] }}!</h1>
 <p>Seja bem-vindo ao portal da catequese. Acompanhe suas inscrições e avisos.</p>

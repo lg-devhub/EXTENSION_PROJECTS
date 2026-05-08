@@ -13,6 +13,16 @@
     .status-filter { display: flex; gap: 10px; }
     .filter-chip { padding: 8px 16px; border-radius: 20px; background: #fff; border: 1.5px solid #e2e8f0; color: #64748b; font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s; }
     .filter-chip.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+    /* Notebook */
+    @media (min-width: 1025px) and (max-width: 1440px) {
+        .filters-row { gap: 15px; margin-bottom: 20px; }
+        .search-input input { padding: 10px 15px 10px 40px; font-size: 13px; }
+        .filter-chip { padding: 6px 12px; font-size: 12px; }
+        .aluno-card { padding: 15px !important; }
+        .item-text h3 { font-size: 15px; }
+        .item-text p { font-size: 12px; }
+    }
 </style>
 {% endblock %}
 

@@ -14,6 +14,22 @@
     .config-card.danger:hover { border-color: #ef4444; box-shadow: 0 10px 20px rgba(239, 68, 68, 0.08); }
     .config-card.danger i { color: #ef4444; }
     
+    /* Access Toggle Styles */
+    .access-toggle { transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden; }
+    .access-open { border-color: #10b981; background: #f0fdf4; }
+    .access-open i { color: #10b981; transform: rotate(0deg); }
+    .access-open:hover { border-color: #059669; box-shadow: 0 10px 25px rgba(16, 185, 129, 0.1); }
+    
+    .access-closed { border-color: #f59e0b; background: #fffbeb; }
+    .access-closed i { color: #f59e0b; transform: rotate(-15deg); }
+    .access-closed:hover { border-color: #d97706; box-shadow: 0 10px 25px rgba(245, 158, 11, 0.1); }
+    
+    .toggle-icon-container { width: 60px; height: 60px; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: 0.5s; }
+    .access-open .toggle-icon-container { background: #d1fae5; }
+    .access-closed .toggle-icon-container { background: #fef3c7; }
+    
+    .access-toggle i { font-size: 32px; transition: 0.5s; }
+    
     .settings-panel { background: white; padding: 30px; border-radius: 16px; border: 1px solid #e2e8f0; margin-top: 20px; display: none; animation: fadeIn 0.4s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     
@@ -34,6 +50,22 @@
     .confirm-input:focus { border-color: #ef4444; }
     .progress-bar-outer { background: #f1f5f9; border-radius: 20px; height: 10px; margin: 15px 0; overflow: hidden; }
     .progress-bar-inner { background: linear-gradient(90deg, #2563eb, #38bdf8); height: 100%; border-radius: 20px; width: 0%; transition: width 0.4s ease; }
+
+    /* Notebook */
+    @media (min-width: 1025px) and (max-width: 1440px) {
+        .config-grid { gap: 15px; }
+        .config-card { padding: 20px; }
+        .config-card i { font-size: 32px; margin-bottom: 10px; }
+        .config-card h3 { font-size: 14px; }
+        .config-card p { font-size: 12px; }
+        
+        .settings-panel { padding: 20px; }
+        .form-input { padding: 10px; font-size: 13px; }
+        
+        .modal-box { padding: 30px; max-width: 500px; }
+        .modal-danger-icon { width: 60px; height: 60px; }
+        .modal-danger-icon i { font-size: 28px; }
+    }
 </style>
 {% endblock %}
 
@@ -60,6 +92,15 @@
         <i class='bx bx-slider-alt'></i>
         <h3>Limites de Vagas</h3>
         <p>Definir capacidade máxima por curso.</p>
+    </a>
+
+    {% set acesso = limites.get('acesso_liberado', 'false') == 'true' %}
+    <a href="javascript:void(0)" class="config-card access-toggle {{ 'access-open' if acesso else 'access-closed' }}" id="btnToggleAcesso" onclick="configurarAcesso('{{ 'false' if acesso else 'true' }}')">
+        <div class="toggle-icon-container">
+            <i class='bx {{ 'bx-lock-open-alt' if acesso else 'bx-lock-alt' }}'></i>
+        </div>
+        <h3 id="toggleTitle">{{ 'Bloquear Inscrições' if acesso else 'Liberar Inscrições' }}</h3>
+        <p id="toggleDesc">{{ 'O portal está aberto para novos cadastros.' if acesso else 'O portal está fechado para novos cadastros.' }}</p>
     </a>
 
     <a href="javascript:void(0)" class="config-card danger" onclick="abrirModalFechamento()">
@@ -121,6 +162,23 @@
             <p style="text-align:center; color:#64748b; font-size:14px; margin-bottom:20px;" id="resultMsg"></p>
             <div id="resultErros" style="display:none; background:#fef2f2; border:1px solid #fecaca; border-radius:12px; padding:16px; margin-bottom:20px; font-size:12px; color:#991b1b;"></div>
             <button onclick="location.href='/admin/dashboard'" style="width:100%; padding:14px; border-radius:12px; border:none; background:#2563eb; color:white; font-weight:800; cursor:pointer; font-size:14px;">Ir para o Dashboard</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Confirmação de Acesso (Liberar/Fechar) -->
+<div class="modal-overlay" id="modalConfirmacaoAcesso">
+    <div class="modal-box" style="max-width: 450px;">
+        <div id="accessModalIcon" class="modal-danger-icon" style="background: #ecfdf5;">
+            <i class='bx bx-check-shield' style="color: #10b981;"></i>
+        </div>
+        <h2 id="accessModalTitle" style="text-align:center; font-size:22px; color:#0f172a; margin-bottom:12px;">Confirmar Ação</h2>
+        <p id="accessModalMsg" style="text-align:center; color:#64748b; font-size:14px; line-height:1.7; margin-bottom:25px;">
+            Deseja realmente alterar o status de acesso às inscrições?
+        </p>
+        <div style="display:flex; gap:12px;">
+            <button onclick="fecharModalAcesso()" style="flex:1; padding:14px; border-radius:12px; border:1.5px solid #e2e8f0; background:white; color:#64748b; font-weight:700; cursor:pointer; font-size:14px;">Cancelar</button>
+            <button id="btnConfirmarAcessoFinal" style="flex:1; padding:14px; border-radius:12px; border:none; background:#10b981; color:white; font-weight:800; cursor:pointer; font-size:14px;">Confirmar</button>
         </div>
     </div>
 </div>
@@ -270,6 +328,55 @@ function salvarLimites() {
     }).then(res => res.json()).then(data => {
         if (data.success) { alert("Limites salvos!"); location.reload(); }
     });
+}
+
+function configurarAcesso(status) {
+    const isLiberar = status === 'true';
+    const modal = document.getElementById('modalConfirmacaoAcesso');
+    const btnConfirm = document.getElementById('btnConfirmarAcessoFinal');
+    
+    // Configura o modal
+    document.getElementById('accessModalTitle').innerText = isLiberar ? "Liberar Inscrições?" : "Bloquear Inscrições?";
+    document.getElementById('accessModalMsg').innerText = isLiberar 
+        ? "Isso permitirá que novos usuários criem contas e realizem o login no sistema normalmente." 
+        : "Isso impedirá que usuários comuns acessem o portal. Um aviso será exibido na tela de login informando que as inscrições estão fechadas.";
+    
+    document.getElementById('accessModalIcon').style.background = isLiberar ? "#ecfdf5" : "#fff7ed";
+    document.getElementById('accessModalIcon').innerHTML = isLiberar 
+        ? "<i class='bx bx-check-shield' style='color: #10b981;'></i>" 
+        : "<i class='bx bx-lock-alt' style='color: #f59e0b;'></i>";
+        
+    btnConfirm.style.background = isLiberar ? "#10b981" : "#f59e0b";
+    
+    // Define a ação do botão confirmar
+    btnConfirm.onclick = () => {
+        btnConfirm.disabled = true;
+        btnConfirm.innerHTML = "<i class='bx bx-loader-alt bx-spin'></i> Processando...";
+        
+        fetch('/admin/configurar_acesso', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: status })
+        }).then(res => res.json()).then(data => {
+            if (data.success) {
+                // Animação de saída antes do reload
+                document.getElementById('btnToggleAcesso').style.opacity = '0.5';
+                document.getElementById('btnToggleAcesso').style.transform = 'scale(0.95)';
+                setTimeout(() => location.reload(), 300);
+            } else {
+                alert("Erro ao configurar acesso: " + data.message);
+                fecharModalAcesso();
+                btnConfirm.disabled = false;
+                btnConfirm.innerText = "Confirmar";
+            }
+        });
+    };
+
+    modal.classList.add('visible');
+}
+
+function fecharModalAcesso() {
+    document.getElementById('modalConfirmacaoAcesso').classList.remove('visible');
 }
 
 // ===== FECHAMENTO DE ANO LETIVO =====

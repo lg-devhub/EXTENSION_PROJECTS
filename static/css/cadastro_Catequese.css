@@ -371,3 +371,51 @@ textarea {
 .status-analise { background: #e0f2fe; color: #0369a1; }
 .status-pendencia { background: #fef3c7; color: #92400e; }
 .status-desaprovado { background: #fee2e2; color: #991b1b; }
+
+/* ===== RESPONSIVE (NOTEBOOK) ===== */
+@media (min-width: 1025px) and (max-width: 1440px) {
+    .header { padding: 0 24px; height: 64px; }
+    .logo-area img { width: 38px; height: 38px; }
+    .header-text h1 { font-size: 14px; }
+    .header-text span { font-size: 10px; }
+
+    .container { padding: 28px 16px; }
+    .card { max-width: 720px; padding: 30px; }
+
+    .title { font-size: 20px; }
+    .subtitle { font-size: 13px; margin-bottom: 28px; }
+
+    .section { margin-top: 24px; }
+    .section h3 { font-size: 12px; margin-bottom: 16px; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label { font-size: 12px; margin-bottom: 6px; }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="date"],
+    input[type="tel"],
+    select,
+    textarea {
+        padding: 10px 14px;
+        font-size: 13px;
+    }
+
+    .row { gap: 16px; }
+
+    .buttons { margin-top: 30px; }
+    .btn { padding: 12px 24px; font-size: 14px; }
+
+    .file-box { padding: 8px; gap: 10px; }
+    .file-box button { padding: 7px 14px; font-size: 12px; }
+    .file-name { font-size: 12px; }
+
+    .info-label { font-size: 10px; }
+    .info-value { font-size: 14px; }
+
+    .doc-item { padding: 12px; gap: 12px; }
+    .doc-preview { width: 50px; height: 50px; }
+    .doc-status-badge { font-size: 10px; }
+
+    .status-geral-box { padding: 16px; font-size: 13px; }
+}

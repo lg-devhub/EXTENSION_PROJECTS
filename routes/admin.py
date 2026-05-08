@@ -757,6 +757,23 @@ def salvar_limites():
     database.session.commit()
     return jsonify({"success": True})
 
+@admin_bp.route('/admin/configurar_acesso', methods=['POST'])
+@login_required_nivel(2)
+def configurar_acesso():
+    data = request.get_json()
+    status = data.get('status') # "true" ou "false"
+    
+    config = Configuracao.query.filter_by(chave='acesso_liberado').first()
+    if config:
+        config.valor = status
+    else:
+        config = Configuracao(chave='acesso_liberado', valor=status)
+        database.session.add(config)
+    
+    database.session.commit()
+    msg = "Acesso LIBERADO para novos usuários." if status == 'true' else "Acesso FECHADO para novos usuários."
+    return jsonify({"success": True, "message": msg})
+
 @admin_bp.route('/admin/adicionar_membro', methods=['POST'])
 @login_required_nivel(2)
 def adicionar_membro():

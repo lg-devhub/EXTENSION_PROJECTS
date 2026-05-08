@@ -26,6 +26,22 @@
     .status-desaprovado { background: #fee2e2; color: #991b1b; }
 
     @media print { .sidebar, .top-header, .no-print { display: none !important; } .main-content { margin: 0 !important; padding: 0 !important; } .ficha-grid { grid-template-columns: 1fr; } .profile-card, .info-card { border: none; box-shadow: none; } }
+
+    /* Notebook */
+    @media (min-width: 1025px) and (max-width: 1440px) {
+        .ficha-grid { grid-template-columns: 300px 1fr; gap: 22px; }
+        .profile-card { padding: 28px; border-radius: 20px; }
+        .avatar-large { width: 90px; height: 90px; border-radius: 24px; font-size: 38px; margin-bottom: 18px; }
+        .info-card { padding: 28px; border-radius: 20px; }
+        .info-section { margin-bottom: 30px; }
+        .info-section h3 { font-size: 12px; margin-bottom: 18px; }
+        .info-section h3 i { font-size: 18px; }
+        .details-grid { gap: 18px; }
+        .detail-item label { font-size: 10px; }
+        .detail-item span { font-size: 14px; }
+        .doc-card { padding: 12px; gap: 12px; }
+        .doc-icon { width: 38px; height: 38px; font-size: 20px; }
+    }
 </style>
 {% endblock %}
 

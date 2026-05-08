@@ -115,6 +115,24 @@
         align-items: center;
         border: 1px solid #e2e8f0;
     }
+
+    /* Notebook */
+    @media (min-width: 1025px) and (max-width: 1440px) {
+        .ficha-grid { grid-template-columns: 280px 1fr; gap: 20px; }
+        .profile-card, .info-card { padding: 25px; border-radius: 18px; }
+        .avatar-large { width: 90px; height: 90px; border-radius: 20px; font-size: 36px; margin-bottom: 15px; }
+        .profile-card h2 { font-size: 20px; }
+        
+        .info-section { margin-bottom: 30px; }
+        .info-section h3 { margin-bottom: 15px; font-size: 13px; }
+        .details-grid { gap: 15px; }
+        .detail-item span { font-size: 14px; }
+        
+        .action-panel { padding: 15px 20px; }
+        .action-panel h4 { font-size: 14px; }
+        .action-panel p { font-size: 12px; }
+        .action-panel a { padding: 10px 20px; font-size: 13px; }
+    }
 </style>
 {% endblock %}
 

@@ -6,6 +6,7 @@
     <title>{% block title %}Paróquia Sagrada Família{% endblock %}</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_v2.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dark_mode.css') }}">
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
     {% block extra_css %}{% endblock %}
 </head>
@@ -124,11 +125,7 @@
         {% block content %}{% endblock %}
     </main>
 
-    {% if tem_chat_liberado %}
-    <a href="{{ url_for('chat.usuario_comunicacao') }}" class="fab-chat">
-        <i class='bx bxs-message-dots'></i> Falar com a secretaria
-    </a>
-    {% endif %}
+
 
 </div>
 
@@ -147,6 +144,7 @@
     if (closeSidebar) closeSidebar.addEventListener('click', toggleMenu);
     if (overlay) overlay.addEventListener('click', toggleMenu);
 </script>
+{% include "partials/theme_toggle.html" %}
 {% block extra_js %}{% endblock %}
 </body>
 </html>

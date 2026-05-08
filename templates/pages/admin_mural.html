@@ -50,6 +50,24 @@
     .upload-box:hover { border-color: #2563eb; background: #eff6ff; }
     .upload-box i { font-size: 40px; color: #94a3b8; display: block; margin-bottom: 12px; transition: 0.3s; }
     .upload-box:hover i { color: #2563eb; transform: translateY(-5px); }
+
+    /* Notebook */
+    @media (min-width: 1025px) and (max-width: 1440px) {
+        .mural-container { grid-template-columns: 360px 1fr; gap: 25px; }
+        .main-tab-btn { padding: 10px 20px; font-size: 13px; }
+        .form-panel { padding: 25px; }
+        .form-panel h3 { font-size: 16px; }
+        .form-group { margin-bottom: 15px; }
+        .form-input, .form-textarea, .form-select { padding: 10px 14px; font-size: 14px; }
+        .btn-publish { padding: 12px; font-size: 13px; }
+        
+        .item-header { padding: 15px 20px; }
+        .item-header h4 { font-size: 15px; }
+        .item-body { padding: 15px 20px; font-size: 14px; }
+        .badge-audience { padding: 4px 10px; font-size: 9px; }
+        .upload-box { padding: 20px; }
+        .upload-box i { font-size: 32px; }
+    }
 </style>
 {% endblock %}
 

@@ -28,6 +28,13 @@ def home():
 
         # Validacao de senha com hash seguro
         if user and check_password_hash(user.senha, senha_plana):
+            # Se for usuario comum (nivel 1), verifica se o acesso esta liberado
+            if user.nivel == 1:
+                from models import Configuracao
+                config = Configuracao.query.filter_by(chave='acesso_liberado').first()
+                if config and config.valor == 'false':
+                    return render_template('home.html', acesso_bloqueado=True)
+
             login_user(user)
 
             # Redirecionamento baseado no nivel de permissao
@@ -52,11 +59,19 @@ def logout():
 @auth_bp.route('/registrar', methods=['GET', 'POST'])
 def rota_registrar():
     """Rota para o cadastro inicial de novos usuários (pais/responsáveis)."""
+    from models import Configuracao
+    config = Configuracao.query.filter_by(chave='acesso_liberado').first()
+    if config and config.valor == 'false':
+        return render_template('home.html', acesso_bloqueado=True)
+
     if request.method == 'POST':
         nome = request.form.get('nome')
         email = request.form.get('email')
         senha = request.form.get('senha')
         confirmar_senha = request.form.get('confirmar_senha')
+
+        if len(senha) < 6:
+            return render_template('pages/registro.html', erro='A senha deve ter no mínimo 6 caracteres.')
 
         if senha != confirmar_senha:
             return render_template('pages/registro.html', erro='As senhas não coincidem.')

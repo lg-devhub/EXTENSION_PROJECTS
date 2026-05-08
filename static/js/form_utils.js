@@ -230,16 +230,27 @@ function limparCamposEndereco() {
     });
 }
 
-// ─── MOSTRAR ERRO DE CEP ─────────────────────────────────────────────────────
-function mostrarErroCEP(msg, cor = '#ef4444') {
+// ─── MOSTRAR ERRO OU AVISO DE CEP ───────────────────────────────────────────
+function mostrarErroCEP(msg, tipo = 'erro') {
     const erroEl = document.getElementById('cep-erro');
     const inputCep = document.getElementById('cep');
     if (!erroEl) return;
+    
     erroEl.innerHTML = msg;
     erroEl.style.display = 'block';
-    if (inputCep) inputCep.style.borderColor = cor;
-    const btn = document.querySelector('.btn-submit');
-    if (btn) { btn.disabled = true; btn.style.opacity = '0.5'; btn.style.cursor = 'not-allowed'; }
+    
+    if (tipo === 'erro') {
+        erroEl.style.background = '#fff1f2';
+        erroEl.style.borderColor = '#fda4af';
+        erroEl.style.color = '#9f1239';
+        if (inputCep) inputCep.style.borderColor = '#ef4444';
+    } else {
+        // Alerta/Aviso (Fora da área prioritária)
+        erroEl.style.background = '#fffbeb';
+        erroEl.style.borderColor = '#fcd34d';
+        erroEl.style.color = '#92400e';
+        if (inputCep) inputCep.style.borderColor = '#f59e0b';
+    }
 }
 
 function limparErroCEP() {
@@ -247,11 +258,9 @@ function limparErroCEP() {
     const inputCep = document.getElementById('cep');
     if (erroEl) erroEl.style.display = 'none';
     if (inputCep) inputCep.style.borderColor = '#cbd5e1';
-    const btn = document.querySelector('.btn-submit');
-    if (btn) { btn.disabled = false; btn.style.opacity = '1'; btn.style.cursor = 'pointer'; }
 }
 
-// ─── BUSCAR CEP (ViaCEP + Nominatim) ────────────────────────────────────────
+// ─── BUSCAR CEP (API Interna com validação de Taubaté e Prioridade) ─────────
 async function buscarCEP() {
     const inputCep = document.getElementById('cep');
     if (!inputCep) return;
@@ -266,62 +275,43 @@ async function buscarCEP() {
     inputCep.disabled = true;
 
     try {
-        // 1) Busca dados do CEP via ViaCEP
-        const resp = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
-        if (!resp.ok) throw new Error('Erro de rede');
+        // Busca na nossa API interna
+        const resp = await fetch(`/api/check_cep/${cep}`);
         const data = await resp.json();
 
         inputCep.disabled = false;
         inputCep.placeholder = originalPlaceholder;
 
-        if (data.erro) {
-            mostrarErroCEP('❌ CEP não encontrado. Verifique se os dígitos estão corretos.');
+        if (resp.status === 404 || data.error) {
+            mostrarErroCEP('❌ CEP não encontrado. Verifique os dígitos.', 'erro');
             return;
         }
 
-        // 2) Validar cidade = Taubaté (sem preencher campos ainda)
-        const cidadeNorm = (data.localidade || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-        if (cidadeNorm !== 'taubate') {
-            mostrarErroCEP('🏙️ <strong>Cidade não permitida.</strong><br>Este sistema é exclusivo para residentes de <strong>Taubaté – SP</strong>.');
-            return;
-        }
-
-        // 3) Busca coordenadas via Nominatim para calcular distância real
-        const query = encodeURIComponent(`${data.logradouro || data.bairro}, Taubaté, SP, Brasil`);
-        const nominatimUrl = `https://nominatim.openstreetmap.org/search?q=${query}&format=json&limit=1&countrycodes=br`;
-
-        const nomResp = await fetch(nominatimUrl, {
-            headers: { 'Accept-Language': 'pt-BR', 'User-Agent': 'ParoquiaCatequese/1.0' }
-        });
-        const nomData = await nomResp.json();
-
-        // 4) Validar distância (se não encontrou coordenadas, aceita CEP de Taubaté)
-        if (nomData && nomData.length > 0) {
-            const lat = parseFloat(nomData[0].lat);
-            const lng = parseFloat(nomData[0].lon);
-            const dist = haversineKm(PAROQUIA_LAT, PAROQUIA_LNG, lat, lng);
-
-            if (dist > RAIO_KM) {
-                const bairroNome = data.bairro || 'Não identificado';
-                mostrarErroCEP(
-                    `📍 <strong>Fora do raio de atendimento.</strong><br>` +
-                    `O bairro <strong>${bairroNome}</strong> está a aproximadamente <strong>${dist.toFixed(1)} km</strong> da Paróquia Sagrada Família.<br>` +
-                    `Apenas endereços dentro do raio de <strong>${RAIO_KM} km</strong> são aceitos online.`,
-                    '#f59e0b'
-                );
-                // Campos NÃO são preenchidos — retorna sem preencher
-                return;
-            }
-        }
-
-        // 5) Só chega aqui se passou em TODAS as validações → preenche os campos
+        // 1. Preenchimento Automático (Sempre preenche se o CEP for válido)
         const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
         setVal('endereco', data.logradouro);
         setVal('bairro',   data.bairro);
-        setVal('cidade',   data.localidade);
+        setVal('cidade',   data.cidade);
         setVal('estado',   data.uf);
 
-        limparErroCEP();
+        // 2. Validação Visual (Avisos sem bloqueio conforme Opção 1)
+        if (!data.is_taubate) {
+            mostrarErroCEP('🏙️ <strong>Atenção:</strong> Este CEP não pertence a Taubaté. Informamos que a inscrição não será aceita nesta modalidade. Para mais informações, entre em contato com a Secretaria.', 'alerta');
+        } 
+        else if (!data.is_priority) {
+            mostrarErroCEP('📍 <strong>Aviso:</strong> O CEP informado está fora da área prioritária de 3km da Paróquia. Informamos que a inscrição não será aceita nesta modalidade. Para mais informações, entre em contato com a Secretaria.', 'alerta');
+        } else {
+            // Feedback positivo para área prioritária
+            const erroEl = document.getElementById('cep-erro');
+            if (erroEl) {
+                erroEl.innerHTML = '✅ <strong>Área Prioritária:</strong> Endereço localizado dentro da área de atendimento da Paróquia.';
+                erroEl.style.display = 'block';
+                erroEl.style.background = '#f0fdf4';
+                erroEl.style.borderColor = '#86efac';
+                erroEl.style.color = '#166534';
+            }
+        }
+
         if (data.logradouro) {
             const endEl = document.getElementById('endereco');
             if (endEl) endEl.focus();
@@ -330,7 +320,8 @@ async function buscarCEP() {
     } catch (err) {
         inputCep.disabled = false;
         inputCep.placeholder = originalPlaceholder;
-        mostrarErroCEP('⚠️ Erro ao consultar o CEP. Verifique sua conexão ou preencha manualmente.');
+        console.error('Erro ao buscar CEP:', err);
+        mostrarErroCEP('⚠️ Erro ao consultar o CEP. Preencha os campos manualmente.', 'erro');
     }
 }
 

@@ -7,6 +7,26 @@
 <p>Seja bem-vindo ao portal do professor. Acompanhe suas turmas e avisos.</p>
 {% endblock %}
 
+{% block extra_css %}
+<style>
+    /* Notebook */
+    @media (min-width: 1025px) and (max-width: 1440px) {
+        .stats-row { gap: 15px; margin-bottom: 20px; }
+        .stat-card { padding: 20px; }
+        .stat-value { font-size: 24px; }
+        .stat-title { font-size: 10px; }
+        .stat-desc { font-size: 11px; }
+        
+        .dashboard-grid { gap: 20px; }
+        .panel { padding: 20px; }
+        .panel h2 { font-size: 18px; }
+        
+        .item-card { padding: 12px; margin-bottom: 12px; }
+        .item-card h4 { font-size: 14px; }
+        .item-card p { font-size: 12px; }
+    }
+</style>
+{% endblock %}
 {% block content %}
 <!-- Stats Row -->
 <div class="stats-row">
