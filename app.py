@@ -126,10 +126,32 @@ def setup_admin():
         database.session.rollback()
         print(f">>> SETUP ERRO: Falha ao configurar admin: {e}")
 
+def check_db_updates():
+    """Adiciona colunas faltantes ao banco de dados sem precisar resetar tudo."""
+    try:
+        from sqlalchemy import inspect, text
+        inspector = inspect(database.engine)
+        cols = [c['name'] for c in inspector.get_columns('usuarios')]
+        
+        # Google ID para Login
+        if 'google_id' not in cols:
+            database.session.execute(text("ALTER TABLE usuarios ADD COLUMN google_id VARCHAR(200) UNIQUE"))
+            print(">>> MIGRAÇÃO: Coluna google_id adicionada.")
+        
+        # Foto de Perfil
+        if 'foto_perfil' not in cols:
+            database.session.execute(text("ALTER TABLE usuarios ADD COLUMN foto_perfil TEXT"))
+            print(">>> MIGRAÇÃO: Coluna foto_perfil adicionada.")
+        
+        database.session.commit()
+    except Exception as e:
+        print(f">>> ERRO NA MIGRAÇÃO: {e}")
+
 # Inicialização do Banco de Dados (Garante criação de tabelas no Render/Produção)
 with app.app_context():
     try:
         database.create_all()
+        check_db_updates()
         setup_admin()
     except Exception as e:
         print(f"Erro na inicialização do banco: {e}")

@@ -17,6 +17,8 @@ class Usuario(database.Model, UserMixin):
     nome = database.Column(database.String(100), nullable=False)
     senha = database.Column(database.String(255), nullable=False)
     email = database.Column(database.String(150), unique=True, nullable=False)
+    google_id = database.Column(database.String(200), unique=True, nullable=True)
+    foto_perfil = database.Column(database.Text, nullable=True)
 
 # ==========================================
 # MODELO DE RESPONSÁVEL

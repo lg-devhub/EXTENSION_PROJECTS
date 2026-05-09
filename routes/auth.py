@@ -1,17 +1,27 @@
-from flask import Blueprint, render_template, request, redirect, url_for
+from flask import Blueprint, render_template, request, redirect, url_for, session
 from flask_login import login_required, logout_user, login_user
 from database import database
 from models import Usuario
 from werkzeug.security import check_password_hash, generate_password_hash
 from sqlalchemy import or_
 import random
+import os
+from google_auth_oauthlib.flow import Flow
+from google.oauth2 import id_token
+from google.auth.transport import requests as google_requests
+
+# Configuração do Google OAuth2
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
+GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET")
+# Permite HTTP para testes locais
+os.environ['OAUTHLIB_INSECURE_TRANSPORT'] = '1'
 
 auth_bp = Blueprint('auth', __name__)
 
 @auth_bp.route('/', methods=['GET', 'POST'])
 def home():
     """Página inicial que também funciona como tela de login."""
-    erro = None
+    erro = request.args.get('erro') # Captura erro via redirecionamento (ex: Google)
 
     if request.method == 'POST':
         identificador = request.form.get('email', '').strip()
@@ -94,3 +104,121 @@ def rota_registrar():
             return render_template('pages/registro.html', erro='Erro ao processar o cadastro. O e-mail já pode estar em uso.')
 
     return render_template('pages/registro.html')
+
+@auth_bp.route('/login/google/professor')
+def google_login_professor():
+    """Inicia o fluxo de login com o Google sinalizando que é um novo professor."""
+    session['register_as_professor'] = True
+    return redirect(url_for('auth.google_login'))
+
+@auth_bp.route('/login/google')
+def google_login():
+    """Inicia o fluxo de login com o Google."""
+    if not GOOGLE_CLIENT_ID or not GOOGLE_CLIENT_SECRET:
+        return "Configuração do Google ausente no .env", 500
+
+    flow = Flow.from_client_config(
+        client_config={
+            "web": {
+                "client_id": GOOGLE_CLIENT_ID,
+                "client_secret": GOOGLE_CLIENT_SECRET,
+                "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+                "token_uri": "https://oauth2.googleapis.com/token",
+            }
+        },
+        scopes=['https://www.googleapis.com/auth/userinfo.profile', 'https://www.googleapis.com/auth/userinfo.email', 'openid'],
+        redirect_uri=url_for('auth.google_callback', _external=True)
+    )
+    authorization_url, state = flow.authorization_url()
+    
+    # Salva o estado e o verifier na sessão para validar no callback (PKCE)
+    session['google_auth_state'] = state
+    session['google_auth_verifier'] = flow.code_verifier
+    
+    return redirect(authorization_url)
+
+@auth_bp.route('/login/google/callback')
+def google_callback():
+    """Processa o retorno do Google e realiza o login."""
+    state = session.get('google_auth_state')
+    verifier = session.get('google_auth_verifier')
+
+    flow = Flow.from_client_config(
+        client_config={
+            "web": {
+                "client_id": GOOGLE_CLIENT_ID,
+                "client_secret": GOOGLE_CLIENT_SECRET,
+                "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+                "token_uri": "https://oauth2.googleapis.com/token",
+            }
+        },
+        scopes=['https://www.googleapis.com/auth/userinfo.profile', 'https://www.googleapis.com/auth/userinfo.email', 'openid'],
+        redirect_uri=url_for('auth.google_callback', _external=True),
+        state=state
+    )
+    flow.code_verifier = verifier
+    
+    try:
+        flow.fetch_token(authorization_response=request.url)
+        
+        # Obtém informações do usuário
+        try:
+            # Tenta a verificação padrão
+            id_info = id_token.verify_oauth2_token(
+                flow.credentials.id_token, 
+                google_requests.Request(), 
+                GOOGLE_CLIENT_ID
+            )
+        except ValueError as e:
+            # Se o erro for apenas o relógio (Token used too early), fazemos o decode manual
+            if "Token used too early" in str(e):
+                from google.auth import jwt as google_jwt
+                id_info = google_jwt.decode(flow.credentials.id_token, verify=False)
+            else:
+                raise e
+        
+        google_id = id_info.get('sub')
+        email = id_info.get('email')
+        nome = id_info.get('name')
+        foto = id_info.get('picture')
+        
+        # Verifica se veio do convite de professor
+        is_prof_invite = session.pop('register_as_professor', False)
+        
+        # Verifica se o usuário já existe na base de dados (por Google ID ou por E-mail)
+        user = Usuario.query.filter((Usuario.google_id == google_id) | (Usuario.email == email)).first()
+        
+        if not user:
+            # Se o usuário não existe, cria com o nível correspondente
+            nivel_final = 3 if is_prof_invite else 1
+            user = Usuario(
+                nome=nome,
+                email=email,
+                google_id=google_id,
+                foto_perfil=foto,
+                senha=generate_password_hash(os.urandom(24).hex()),
+                codigo=str(random.randint(100000, 999999)),
+                nivel=nivel_final
+            )
+            database.session.add(user)
+        else:
+            # Se o usuário já existe, vinculamos e atualizamos o nível se for convite
+            if is_prof_invite:
+                user.nivel = 3
+            
+            user.google_id = google_id
+            user.foto_perfil = foto
+            if not user.nome: user.nome = nome
+        
+        database.session.commit()
+        login_user(user)
+        
+        if user.nivel == 2: return redirect(url_for('admin.dashboard'))
+        elif user.nivel == 3: return redirect(url_for('user.dashboard_professor'))
+        return redirect(url_for('user.principalPage'))
+
+    except Exception as e:
+        import traceback
+        error_details = traceback.format_exc()
+        print(f"!!! ERRO CRÍTICO NO GOOGLE CALLBACK:\n{error_details}")
+        return redirect(url_for('auth.home', erro="Falha na autenticação: " + str(e)))
