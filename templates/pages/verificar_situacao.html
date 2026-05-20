@@ -31,8 +31,8 @@
                 <label>Filtrar por Sacramento</label>
                 <select id="courseFilter" onchange="filtrar()">
                     <option value="Todos">Todos</option>
-                    <option value="Eucaristia">Eucaristia</option>
-                    <option value="Crisma">Crisma</option>
+                    <option value="Eucaristia">1ª Eucaristia</option>
+                    <option value="Crisma">Crismandos</option>
                 </select>
             </div>
             <div class="filter-group">
@@ -70,7 +70,7 @@
                 </div>
                 <div class="student-details">
                     <div class="student-name">{{ aluno.nome }}</div>
-                    <div class="student-course">{{ aluno.curso }}</div>
+                    <div class="student-course">{{ '1ª Eucaristia' if aluno.curso == 'Eucaristia' else ('Crismandos' if aluno.curso == 'Crisma' else aluno.curso) }}</div>
                     <div class="student-date"><i class="fa-regular fa-calendar"></i> Cadastrado em: {{ aluno.data_cadastro.strftime('%d/%m/%Y') if aluno.data_cadastro else 'N/A' }}</div>
                 </div>
             </div>

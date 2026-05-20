@@ -98,13 +98,13 @@
 
 {% block content %}
 <nav class="admin-tabs">
-    <a href="{{ url_for('admin.turmas', curso='eucaristia') }}" class="tab-item {% if curso == 'eucaristia' %}active{% endif %}">Eucaristia</a>
-    <a href="{{ url_for('admin.turmas', curso='crisma_jovem') }}" class="tab-item {% if curso == 'crisma_jovem' %}active{% endif %}">Crisma Jovem</a>
-    <a href="{{ url_for('admin.turmas', curso='crisma_adulto') }}" class="tab-item {% if curso == 'crisma_adulto' %}active{% endif %}">Crisma Adulto</a>
+    <a href="{{ url_for('admin.turmas', curso='eucaristia') }}" class="tab-item {% if curso == 'eucaristia' %}active{% endif %}">1ª Eucaristia</a>
+    <a href="{{ url_for('admin.turmas', curso='crisma_jovem') }}" class="tab-item {% if curso == 'crisma_jovem' %}active{% endif %}">Crismandos Jovens</a>
+    <a href="{{ url_for('admin.turmas', curso='crisma_adulto') }}" class="tab-item {% if curso == 'crisma_adulto' %}active{% endif %}">Crismandos Adultos</a>
 </nav>
 
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
-    <h2 style="font-size: 18px; color: #0f172a;">Turmas de {{ curso.replace('_', ' ').title() }} ({{ turmas|length }})</h2>
+    <h2 style="font-size: 18px; color: #0f172a;">Turmas de {{ '1ª Eucaristia' if curso == 'eucaristia' else ('Crismandos Jovens' if curso == 'crisma_jovem' else ('Crismandos Adultos' if curso == 'crisma_adulto' else curso)) }} ({{ turmas|length }})</h2>
     <button onclick="abrirModal()" style="background: #2563eb; color: white; border: none; padding: 10px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 13px;">
         <i class='bx bx-plus'></i> Nova Turma
     </button>

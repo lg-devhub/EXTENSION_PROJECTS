@@ -69,6 +69,23 @@ def serve_uploads(filename):
     return "Arquivo não encontrado.", 404
 
 # ==========================================
+# SEGURANÇA E CACHE CONTROL (PREVINE BOTÃO VOLTAR PÓS LOGOUT)
+# ==========================================
+
+@app.after_request
+def add_security_headers(response):
+    """
+    Previne que as páginas do dashboard sejam armazenadas em cache no navegador.
+    Garante que se o usuário deslogar e clicar em 'Voltar', o navegador seja 
+    forçado a requisitar a página do servidor de novo, que por sua vez redirecionará
+    para a tela de login devido à ausência de sessão ativa.
+    """
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate, max-age=0"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
+    return response
+
+# ==========================================
 # REGISTRO DE BLUEPRINTS (MÓDULOS)
 # ==========================================
 

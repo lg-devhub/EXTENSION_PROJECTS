@@ -33,7 +33,7 @@
     <div class="crono-item {{ 'crisma' if item.curso == 'Crisma' else '' }}">
       <div class="crono-item-header">
         <h3>{{ item.titulo }}</h3>
-        <span class="curso-badge {{ 'crisma' if item.curso == 'Crisma' else 'eucaristia' }}">{{ item.curso }}</span>
+        <span class="curso-badge {{ 'crisma' if item.curso == 'Crisma' else 'eucaristia' }}">{{ '1ª Eucaristia' if item.curso == 'Eucaristia' else ('Crismandos' if item.curso == 'Crisma' else item.curso) }}</span>
       </div>
 
       {% if item.tipo == 'texto' %}

@@ -18,7 +18,7 @@
 
 {% block welcome_header %}
 <h1>Edição de Ficha</h1>
-<p>{{ aluno.curso }} - ID #{{ aluno.id }}</p>
+<p>{{ '1ª Eucaristia' if aluno.curso == 'Eucaristia' else ('Crismandos' if aluno.curso == 'Crisma' else aluno.curso) }} - ID #{{ aluno.id }}</p>
 {% endblock %}
 
 {% block content %}

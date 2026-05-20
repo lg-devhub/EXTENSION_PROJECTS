@@ -102,7 +102,7 @@
             {% endif %}
         </div>
         <h2 style="font-size: 24px; color: #0f172a; margin-bottom: 10px;">{{ aluno.nome }}</h2>
-        <span style="display: inline-block; padding: 6px 15px; background: #eff6ff; color: #2563eb; border-radius: 20px; font-size: 13px; font-weight: 800; text-transform: uppercase;">{{ aluno.curso }}</span>
+        <span style="display: inline-block; padding: 6px 15px; background: #eff6ff; color: #2563eb; border-radius: 20px; font-size: 13px; font-weight: 800; text-transform: uppercase;">{{ '1ª Eucaristia' if aluno.curso == 'Eucaristia' else ('Crismandos' if aluno.curso == 'Crisma' else aluno.curso) }}</span>
         
         <div style="margin-top: 40px; text-align: left; background: #fcfdfe; border-radius: 16px; padding: 20px; border: 1px solid #f1f5f9;">
             <div style="margin-bottom: 20px;">

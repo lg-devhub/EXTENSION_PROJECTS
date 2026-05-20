@@ -1,6 +1,6 @@
 {% extends "base_user.html" %}
 
-{% block title %}Cadastro Eucaristia - Paróquia Sagrada Família{% endblock %}
+{% block title %}Cadastro 1ª Eucaristia - Paróquia Sagrada Família{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_Catequese.css') }}">
@@ -37,8 +37,8 @@
 {% endblock %}
 
 {% block welcome_header %}
-<h1>Cadastro - Eucaristia</h1>
-<p>Preencha os dados do inscrito para a Primeira Eucaristia.</p>
+<h1>Cadastro - 1ª Eucaristia</h1>
+<p>Preencha os dados do inscrito para a 1ª Eucaristia.</p>
 {% endblock %}
 
 {% block content %}
@@ -293,11 +293,11 @@ function validarIdadeEucaristia() {
     erroElement.style.display = 'none';
 
     if (idade > 12) {
-        erroElement.innerHTML = `<strong>Aviso de Idade:</strong><br>Sua idade é superior a 12 anos. Você deve realizar a inscrição diretamente para a <strong>Crisma</strong>.`;
+        erroElement.innerHTML = `<strong>Aviso de Idade:</strong><br>Sua idade é superior a 12 anos. Você deve realizar a inscrição diretamente para os <strong>Crismandos</strong>.`;
         erroElement.style.display = 'block';
         bloquearFormulario('idade');
     } else if (idade < 10) {
-        erroElement.innerHTML = `<strong>Aviso de Idade:</strong><br>O inscrito ainda não tem idade suficiente para iniciar a Eucaristia (mínimo 10 anos).`;
+        erroElement.innerHTML = `<strong>Aviso de Idade:</strong><br>O inscrito ainda não tem idade suficiente para iniciar a 1ª Eucaristia (mínimo 10 anos).`;
         erroElement.style.display = 'block';
         bloquearFormulario('idade');
     } else {

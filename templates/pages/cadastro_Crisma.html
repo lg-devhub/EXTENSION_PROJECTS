@@ -1,6 +1,6 @@
 {% extends "base_user.html" %}
 
-{% block title %}Cadastro Crisma - Paróquia Sagrada Família{% endblock %}
+{% block title %}Cadastro Crismandos - Paróquia Sagrada Família{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/cadastro_Catequese.css') }}">
@@ -37,8 +37,8 @@
 {% endblock %}
 
 {% block welcome_header %}
-<h1>Cadastro - Crisma</h1>
-<p>Preencha os dados do inscrito para a Crisma.</p>
+<h1>Cadastro - Crismandos</h1>
+<p>Preencha os dados do inscrito para os Crismandos.</p>
 {% endblock %}
 
 {% block content %}
@@ -332,7 +332,7 @@ function validarIdadeCrisma() {
     erroElement.style.display = 'none';
 
     if (idade < 13) {
-        erroElement.innerHTML = `<strong>Aviso de Idade:</strong><br>O inscrito deve realizar a <strong>Eucaristia</strong> primeiro (idade mínima para Crisma é 13 anos).`;
+        erroElement.innerHTML = `<strong>Aviso de Idade:</strong><br>O inscrito deve realizar a <strong>1ª Eucaristia</strong> primeiro (idade mínima para Crismandos é 13 anos).`;
         erroElement.style.display = 'block';
         bloquearFormulario();
         if (secaoResp) { secaoResp.style.display = 'block'; camposResp.forEach(c => c.required = true); }

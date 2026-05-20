@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Painel Administrativo - Paróquia Sagrada Família{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/iconeparoquia.png') }}">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_v2.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/dark_mode.css') }}">
@@ -39,7 +39,7 @@
             <i class='bx bxs-home-alt-2'></i><span>Início</span>
         </a>
         <a href="{{ url_for('admin.alunos_catequese') }}" class="abn-item {% if 'alunos_catequese' in request.path %}active{% endif %}">
-            <i class='bx bxs-book-heart'></i><span>Eucaristia</span>
+            <i class='bx bxs-book-heart'></i><span>1ª Eucaristia</span>
         </a>
         <a href="{{ url_for('admin.crismandos') }}" class="abn-item {% if 'crismandos' in request.path %}active{% endif %}">
             <i class='bx bxs-sun'></i><span>Crismandos</span>
@@ -72,7 +72,7 @@
                 <i class='bx bxs-dashboard blue'></i> Início
             </a>
             <a href="{{ url_for('admin.alunos_catequese') }}" class="nav-item {% if 'alunos_catequese' in request.path or 'visualizar_ficha' in request.path %}active{% endif %}">
-                <i class='bx bxs-user-detail green'></i> Eucaristia
+                <i class='bx bxs-user-detail green'></i> 1ª Eucaristia
             </a>
             <a href="{{ url_for('admin.crismandos') }}" class="nav-item {% if 'crismandos' in request.path %}active{% endif %}">
                 <i class='bx bxs-user-account orange'></i> Crismandos
@@ -148,6 +148,227 @@
     if (closeSidebar) closeSidebar.addEventListener('click', toggleMenu);
     if (overlay) overlay.addEventListener('click', toggleMenu);
 </script>
+<!-- Logout Confirmation Modal (Glassmorphism design) -->
+<div id="logoutConfirmModal" class="logout-modal-backdrop">
+    <div class="logout-modal-card">
+        <div class="logout-modal-icon">
+            <i class='bx bx-log-out'></i>
+        </div>
+        <h2>Confirmar Saída</h2>
+        <p>Você deseja realmente sair da sua conta e encerrar a sessão atual?</p>
+        <div class="logout-modal-actions">
+            <button id="btnConfirmLogoutCancel" class="logout-btn logout-btn-cancel">Cancelar</button>
+            <a href="{{ url_for('auth.logout') }}" id="btnConfirmLogoutOk" class="logout-btn logout-btn-confirm">Sair</a>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Estilos para o Modal Premium de Confirmação de Saída */
+.logout-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 99999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.logout-modal-backdrop.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.logout-modal-card {
+    background: rgba(30, 41, 59, 0.75);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 24px;
+    padding: 35px 30px;
+    width: 90%;
+    max-width: 420px;
+    text-align: center;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), 
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transform: scale(0.9);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    color: #f8fafc;
+    font-family: 'Inter', sans-serif;
+}
+
+.logout-modal-backdrop.active .logout-modal-card {
+    transform: scale(1);
+}
+
+.logout-modal-icon {
+    width: 70px;
+    height: 70px;
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(239, 68, 68, 0.05) 100%);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 20px auto;
+    box-shadow: 0 8px 24px rgba(239, 68, 68, 0.15);
+}
+
+.logout-modal-icon i {
+    font-size: 32px;
+    color: #ef4444;
+    animation: pulseIcon 2s infinite;
+}
+
+@keyframes pulseIcon {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+
+.logout-modal-card h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: #fff;
+    letter-spacing: -0.5px;
+}
+
+.logout-modal-card p {
+    font-size: 14px;
+    color: #94a3b8;
+    line-height: 1.6;
+    margin-bottom: 28px;
+    font-weight: 400;
+}
+
+.logout-modal-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.logout-btn {
+    flex: 1;
+    padding: 13px 20px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-decoration: none;
+    text-align: center;
+    display: inline-block;
+    box-sizing: border-box;
+}
+
+.logout-btn-cancel {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #cbd5e1;
+}
+
+.logout-btn-cancel:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+.logout-btn-confirm {
+    background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+    border: none;
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+}
+
+.logout-btn-confirm:hover {
+    background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+    transform: translateY(-1px);
+}
+
+.logout-btn-confirm:active {
+    transform: translateY(0);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const modal = document.getElementById('logoutConfirmModal');
+    const cancelBtn = document.getElementById('btnConfirmLogoutCancel');
+
+    function showModal(e) {
+        if (e) e.preventDefault();
+        modal.classList.add('active');
+    }
+
+    function hideModal() {
+        modal.classList.remove('active');
+    }
+
+    // Intercept all links that trigger logout (excluding the confirm button in the modal itself)
+    function bindLogoutLinks() {
+        const logoutLinks = document.querySelectorAll('a[href*="/logout"]:not(#btnConfirmLogoutOk)');
+        logoutLinks.forEach(link => {
+            // Remove dynamically to prevent multiple listeners
+            link.removeEventListener('click', showModal);
+            link.addEventListener('click', showModal);
+        });
+    }
+    
+    bindLogoutLinks();
+    
+    // Observer details to keep hooks working even if DOM updates dynamically
+    const observer = new MutationObserver(bindLogoutLinks);
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    if (cancelBtn) {
+        cancelBtn.addEventListener('click', hideModal);
+    }
+
+    // Close on backdrop click
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            hideModal();
+        }
+    });
+
+    // Handle ESC key to close
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal.classList.contains('active')) {
+            hideModal();
+        }
+    });
+
+    // Browser back button interception on main dashboard only
+    const path = window.location.pathname;
+    const isMainDashboard = path === '/admin/dashboard' || 
+                            path === '/professor/dashboard' || 
+                            path === '/dashboard.html';
+
+    if (isMainDashboard) {
+        // Push states to create history layers to intercept back action
+        window.history.pushState({ noBack: true }, "");
+        window.history.pushState({ noBack: true }, "");
+
+        window.addEventListener('popstate', function(event) {
+            // Show modal
+            showModal();
+            // Re-push state to keep user on dashboard
+            window.history.pushState({ noBack: true }, "");
+        });
+    }
+});
+</script>
+
 {% include "partials/theme_toggle.html" %}
 {% block extra_js %}{% endblock %}
 </body>
