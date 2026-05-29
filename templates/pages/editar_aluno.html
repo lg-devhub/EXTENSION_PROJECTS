@@ -230,40 +230,82 @@ document.getElementById('cep').addEventListener('input', (e) => {
     let v = e.target.value.replace(/\D/g, "");
     if (v.length > 5) v = v.substring(0, 5) + "-" + v.substring(5, 8);
     e.target.value = v;
+    if (v.replace(/\D/g, '').length === 8) buscarCEP();
 });
+
+function mostrarErroCEP(msg, tipo = 'erro') {
+    const erroEl = document.getElementById('cep-erro');
+    const inputCep = document.getElementById('cep');
+    if (!erroEl) return;
+    
+    erroEl.innerHTML = msg;
+    erroEl.style.display = 'block';
+    
+    if (tipo === 'erro') {
+        erroEl.style.background = '#fff1f2';
+        erroEl.style.borderColor = '#fda4af';
+        erroEl.style.color = '#9f1239';
+        if (inputCep) inputCep.style.borderColor = '#ef4444';
+    } else {
+        // Alerta/Aviso (Fora da área prioritária)
+        erroEl.style.background = '#fffbeb';
+        erroEl.style.borderColor = '#fcd34d';
+        erroEl.style.color = '#92400e';
+        if (inputCep) inputCep.style.borderColor = '#f59e0b';
+    }
+}
+
+function limparErroCEP() {
+    const erroEl = document.getElementById('cep-erro');
+    const inputCep = document.getElementById('cep');
+    if (erroEl) erroEl.style.display = 'none';
+    if (inputCep) inputCep.style.borderColor = '#cbd5e1';
+}
 
 async function buscarCEP() {
     const inputCep = document.getElementById('cep');
+    if (!inputCep) return;
     const cep = inputCep.value.replace(/\D/g, "");
-    const erroElement = document.getElementById('cep-erro');
-    
     if (cep.length !== 8) return;
     
-    erroElement.style.display = 'none';
-    inputCep.style.borderColor = "#cbd5e1";
+    limparErroCEP();
     inputCep.disabled = true;
 
     try {
-        const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+        const response = await fetch(`/api/check_cep/${cep}`);
         const data = await response.json();
         inputCep.disabled = false;
 
-        if (data.erro) {
-            erroElement.innerText = "CEP não encontrado.";
-            erroElement.style.display = 'block';
+        if (response.status === 404 || data.error) {
+            mostrarErroCEP('❌ CEP não encontrado. Verifique os dígitos.', 'erro');
             return;
         }
 
         document.getElementById('endereco').value = data.logradouro || "";
         document.getElementById('bairro').value = data.bairro || "";
-        document.getElementById('cidade').value = data.localidade || "";
+        document.getElementById('cidade').value = data.cidade || "";
         const selectEstado = document.querySelector('select[name="estado"]');
         if (selectEstado) selectEstado.value = data.uf;
+
+        if (!data.is_taubate) {
+            mostrarErroCEP('🏙️ <strong>Aviso:</strong> Este CEP está fora de Taubaté (faixa permitida: 12000-000 a 12119-969). O bairro está fora do raio de atendimento da Igreja. Você pode prosseguir e efetuar a inscrição normalmente, mas solicitamos que entre em contato com a Secretaria.', 'alerta');
+        } 
+        else if (!data.is_priority) {
+            mostrarErroCEP('📍 <strong>Aviso:</strong> O bairro informado está fora do raio de atendimento prioritário da Igreja. Você pode prosseguir e efetuar a inscrição normalmente, mas solicitamos que entre em contato com a Secretaria.', 'alerta');
+        } else {
+            const erroEl = document.getElementById('cep-erro');
+            if (erroEl) {
+                erroEl.innerHTML = '✅ <strong>Endereço Autorizado:</strong> Endereço localizado dentro da área de atendimento da Paróquia.';
+                erroEl.style.display = 'block';
+                erroEl.style.background = '#f0fdf4';
+                erroEl.style.borderColor = '#86efac';
+                erroEl.style.color = '#166534';
+            }
+        }
         
     } catch (error) {
         inputCep.disabled = false;
-        erroElement.innerText = "Erro ao consultar CEP.";
-        erroElement.style.display = 'block';
+        mostrarErroCEP('⚠️ Erro ao consultar o CEP. Preencha os campos manualmente.', 'erro');
     }
 }
 

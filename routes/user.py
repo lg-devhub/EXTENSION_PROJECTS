@@ -29,27 +29,26 @@ def check_cep(cep):
         cidade = data.get('localidade', '').upper()
         bairro = data.get('bairro', '').upper()
         
-        # 1. Validação de Cidade (Taubaté)
-        # Faixa: 12000-000 a 12119-999
-        is_taubate = (cidade == 'TAUBATÉ' or cidade == 'TAUBATE')
+        # 1. Validação de Cidade (Taubaté) - Filtrar CEPs entre 12000-000 e 12119-969
+        try:
+            cep_num = int(cep)
+            is_taubate = (12000000 <= cep_num <= 12119969)
+        except ValueError:
+            is_taubate = False
         
         # 2. Validação de Prioridade (Lista de Bairros Autorizados)
         priority_neighborhoods = [
             'JARDIM DAS NAÇÕES', 'JARDIM DAS NACOES',
-            'INDEPENDÊNCIA', 'INDEPENDENCIA',
-            'CENTRO',
             'VILA JABOTICABEIRA',
-            'JARDIM SANTA CLARA',
-            'JARDIM MARIA AUGUSTA',
-            'JARDIM ANA ROSA',
+            'CENTRO',
+            'INDEPENDÊNCIA', 'INDEPENDENCIA',
+            'JARDIM PAULISTA',
             'VILA SÃO GERALDO', 'VILA SAO GERALDO',
-            'VILA SÃO JOSÉ', 'VILA SAO JOSE',
-            'JARDIM EULÁLIA', 'JARDIM EULALIA',
-            'VILA EDMUNDO',
-            'JARDIM BARONESA',
-            'JARDIM DAS MONÇÕES', 'JARDIM DAS MONCOES',
-            'CAMPOS ELÍSEOS', 'CAMPOS ELISEOS',
-            'ESTIVA'
+            'JARDIM SANTA CLARA',
+            'JARDIM MOURISCO',
+            'VILA NOSSA SENHORA DAS GRAÇAS', 'VILA NOSSA SENHORA DAS GRACAS',
+            'VILA IAPI',
+            'RESIDENCIAL INDEPENDÊNCIA', 'RESIDENCIAL INDEPENDENCIA'
         ]
         
         is_priority = False

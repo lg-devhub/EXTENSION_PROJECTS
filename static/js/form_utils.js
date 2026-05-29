@@ -296,15 +296,15 @@ async function buscarCEP() {
 
         // 2. Validação Visual (Avisos sem bloqueio conforme Opção 1)
         if (!data.is_taubate) {
-            mostrarErroCEP('🏙️ <strong>Atenção:</strong> Este CEP não pertence a Taubaté. Informamos que a inscrição não será aceita nesta modalidade. Para mais informações, entre em contato com a Secretaria.', 'alerta');
+            mostrarErroCEP('🏙️ <strong>Aviso:</strong> Este CEP está fora de Taubaté (faixa permitida: 12000-000 a 12119-969). O bairro está fora do raio de atendimento da Igreja. Você pode prosseguir e efetuar a inscrição normalmente, mas solicitamos que entre em contato com a Secretaria.', 'alerta');
         } 
         else if (!data.is_priority) {
-            mostrarErroCEP('📍 <strong>Aviso:</strong> O CEP informado está fora da área prioritária de 3km da Paróquia. Informamos que a inscrição não será aceita nesta modalidade. Para mais informações, entre em contato com a Secretaria.', 'alerta');
+            mostrarErroCEP('📍 <strong>Aviso:</strong> O bairro informado está fora do raio de atendimento prioritário da Igreja. Você pode prosseguir e efetuar a inscrição normalmente, mas solicitamos que entre em contato com a Secretaria.', 'alerta');
         } else {
             // Feedback positivo para área prioritária
             const erroEl = document.getElementById('cep-erro');
             if (erroEl) {
-                erroEl.innerHTML = '✅ <strong>Área Prioritária:</strong> Endereço localizado dentro da área de atendimento da Paróquia.';
+                erroEl.innerHTML = '✅ <strong>Endereço Autorizado:</strong> Endereço localizado dentro da área de atendimento da Paróquia.';
                 erroEl.style.display = 'block';
                 erroEl.style.background = '#f0fdf4';
                 erroEl.style.borderColor = '#86efac';
