@@ -32,7 +32,7 @@ O sistema é dividido em três perfis principais:
 
 ### 1. Administrador (Secretaria Paroquial)
 **O coração do sistema.** Tem acesso total a todas as funcionalidades.
-* **Acesso Padrão:** Login via `sistemacatequese@gmail.com` / Usuário: `Elen` (configurável no `.env`).
+* **Acesso Padrão:** Login via `sistemacatequese@gmail.com` / Usuário: `Carla` (configurável no `.env`).
 * **Gerenciar Inscrições:** Pode visualizar todos os inscritos (Eucaristia e Crisma). Pode **Analisar Fichas**, aprovar documentos enviados (RG, Batismo, Foto) e definir se a inscrição está `Aprovada`, `Em Análise` ou `Pendente`.
 * **Gerenciar Turmas:** Cria novas turmas, define capacidade máxima e aloca alunos aprovados.
 * **Mural e Cronograma:** Publica avisos importantes e atualiza o calendário da catequese (suporta upload de imagens e PDFs).
