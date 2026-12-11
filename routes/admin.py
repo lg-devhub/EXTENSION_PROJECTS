@@ -1,14 +1,16 @@
 import os
 import time
 from datetime import datetime
-from flask import Blueprint, render_template, request, redirect, url_for, jsonify, abort
-from flask_login import current_user
+from flask import Blueprint, render_template, request, redirect, url_for, jsonify, abort, current_app
+from flask_login import current_user, login_required
+from sqlalchemy.orm import selectinload, joinedload
 from werkzeug.security import generate_password_hash
 from database import database
 from models import Usuario, Catequisando, Responsavel, Endereco, Documento, Configuracao, Turma, Comunicado, Cronograma, Mensagem
-from routes.utils import login_required_nivel, calcular_status_inscricao, mapear_status
+from routes.utils import login_required_nivel, calcular_status_inscricao, mapear_status, calcular_idade
+from routes.auth import gerar_token_convite_professor
 from functions.google_drive import buscar_ou_criar_pasta, upload_arquivo, PASTA_EUCARISTIA_ID, PASTA_CRISMA_ID
-from functions.eucaristia_Cadastro import formatar_nome_arquivo
+from functions.eucaristia_Cadastro import formatar_nome_arquivo, arquivo_valido
 
 admin_bp = Blueprint('admin', __name__)
 
@@ -291,6 +293,7 @@ out tags;
 
 
 @admin_bp.route('/api/instituicoes')
+@login_required
 def api_instituicoes():
     """
     Retorna instituições de ensino filtradas por nível para o autocomplete.
@@ -343,11 +346,13 @@ def api_instituicoes():
 def dashboard():
     """Painel principal do administrador com resumo de estatísticas."""
     try:
-        recentes = Catequisando.query.order_by(Catequisando.id.desc()).limit(5).all()
-        qtd_e = Catequisando.query.filter_by(curso="Eucaristia").count()
-        qtd_c = Catequisando.query.filter_by(curso="Crisma").count()
+        todos_alunos = Catequisando.query.options(
+            selectinload(Catequisando.documentos)
+        ).order_by(Catequisando.id.desc()).all()
 
-        todos_alunos = Catequisando.query.all()
+        recentes = todos_alunos[:5]
+        qtd_e = sum(1 for a in todos_alunos if a.curso == "Eucaristia")
+        qtd_c = sum(1 for a in todos_alunos if a.curso == "Crisma")
         qtd_aprovados = 0
         qtd_analise = 0
         qtd_pendencias = 0
@@ -364,21 +369,9 @@ def dashboard():
         return render_template('pages/test_admin.html', recentes=recentes, qtd_eucaristia=qtd_e, 
                                qtd_crismandos=qtd_c, qtd_aprovados=qtd_aprovados, 
                                qtd_analise=qtd_analise, qtd_pendencias=qtd_pendencias)
-    except Exception as e:
-        import traceback
-        return f"""
-        <div style="font-family: sans-serif; padding: 40px; background: #fff1f2; color: #9f1239; border: 1px solid #fda4af; border-radius: 12px; margin: 20px;">
-            <h1 style="margin-top: 0;">❌ Erro Interno no Servidor (Depuração)</h1>
-            <p>Ocorreu um erro ao carregar o dashboard administrativo no Render.</p>
-            <div style="background: #ffffff; padding: 15px; border-radius: 8px; border: 1px solid #fecdd3; overflow-x: auto;">
-                <code style="font-weight: bold; color: #e11d48;">{str(e)}</code>
-            </div>
-            <h3 style="margin-bottom: 10px; margin-top: 25px;">Rastro do Erro (Traceback):</h3>
-            <pre style="background: #1e293b; color: #f8fafc; padding: 15px; border-radius: 8px; overflow-x: auto; font-size: 13px;">{traceback.format_exc()}</pre>
-            <br>
-            <a href="/admin/reset-banco-secreto" style="display: inline-block; background: #e11d48; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 600;">Resetar Banco (Tentar Corrigir Schema)</a>
-        </div>
-        """
+    except Exception:
+        current_app.logger.exception("Erro ao carregar dashboard administrativo")
+        abort(500)
 
 @admin_bp.route('/admin/mural', methods=['GET'])
 @login_required_nivel(2)
@@ -388,14 +381,9 @@ def mural():
         comunicados = Comunicado.query.order_by(Comunicado.data_publicacao.desc()).all()
         cronogramas = Cronograma.query.order_by(Cronograma.data_publicacao.desc()).all()
         return render_template('pages/admin_mural.html', comunicados=comunicados, cronogramas=cronogramas)
-    except Exception as e:
-        import traceback
-        return f"""
-        <div style="font-family: sans-serif; padding: 40px; background: #fff1f2; color: #9f1239; border: 1px solid #fda4af; border-radius: 12px; margin: 20px;">
-            <h1 style="margin-top: 0;">❌ Erro no Mural (Depuração)</h1>
-            <pre style="background: #1e293b; color: #f8fafc; padding: 15px; border-radius: 8px; overflow-x: auto; font-size: 13px;">{traceback.format_exc()}</pre>
-        </div>
-        """
+    except Exception:
+        current_app.logger.exception("Erro ao carregar mural administrativo")
+        abort(500)
 
 @admin_bp.route('/admin/mural/post', methods=['POST'])
 @login_required_nivel(2)
@@ -423,10 +411,10 @@ def mural_post():
             database.session.add(novo)
         else:
             arquivo = request.files.get('arquivo')
-            if arquivo and arquivo.filename:
+            if arquivo and arquivo.filename and arquivo_valido(arquivo.filename):
                 ext = os.path.splitext(arquivo.filename)[1].lower()
                 # Salva em static/uploads para compatibilidade com o interceptor
-                upload_dir = os.path.join(request.environ.get('PROJECT_ROOT', os.getcwd()), 'static', 'uploads', 'cronogramas')
+                upload_dir = os.path.join(current_app.root_path, 'static', 'uploads', 'cronogramas')
                 os.makedirs(upload_dir, exist_ok=True)
                 nome_arquivo = f"crono_{int(time.time())}{ext}"
                 arquivo.save(os.path.join(upload_dir, nome_arquivo))
@@ -468,7 +456,10 @@ def turmas():
     curso_aba = request.args.get('curso', 'eucaristia')
     tipo_map = {'eucaristia': 'Eucaristia', 'crisma_jovem': 'Crisma Jovem', 'crisma_adulto': 'Crisma Adulto'}
     
-    turmas_list = Turma.query.filter_by(tipo=tipo_map.get(curso_aba, 'Eucaristia')).all()
+    turmas_list = Turma.query.options(
+        selectinload(Turma.alunos),
+        joinedload(Turma.professor)
+    ).filter_by(tipo=tipo_map.get(curso_aba, 'Eucaristia')).all()
     professores = Usuario.query.filter_by(nivel=3).all()
     
     # Filtra catequisandos aprovados e ainda sem turma atribuída
@@ -479,8 +470,8 @@ def turmas():
         if curso_aba == 'eucaristia' and aluno.curso == 'Eucaristia':
             alunos_sem_turma.append(aluno)
         elif aluno.curso == 'Crisma':
-            idade = (datetime.now() - datetime.strptime(aluno.idade, '%Y-%m-%d')).days // 365 if aluno.idade else 0
-            if (curso_aba == 'crisma_jovem' and idade <= 17) or (curso_aba == 'crisma_adulto' and idade >= 18):
+            idade = calcular_idade(aluno.idade)
+            if idade is not None and ((curso_aba == 'crisma_jovem' and idade <= 17) or (curso_aba == 'crisma_adulto' and idade >= 18)):
                 alunos_sem_turma.append(aluno)
                 
     return render_template('pages/admin_turmas.html', turmas=turmas_list, alunos_sem_turma=alunos_sem_turma, 
@@ -491,13 +482,20 @@ def turmas():
 @admin_bp.route('/admin/turmas/api/create', methods=['POST'])
 @login_required_nivel(2)
 def api_create_turma():
-    data = request.json
+    data = request.get_json(silent=True) or {}
+    nome = (data.get('nome') or '').strip()
+    if not nome:
+        return jsonify({'success': False, 'message': 'Nome da turma é obrigatório.'}), 400
     tipo_bruto = data.get('tipo')
     tipo_map = {'eucaristia': 'Eucaristia', 'crisma_jovem': 'Crisma Jovem', 'crisma_adulto': 'Crisma Adulto'}
     tipo_formatado = tipo_map.get(tipo_bruto, 'Eucaristia')
-    
-    nova = Turma(nome=data.get('nome'), tipo=tipo_formatado, 
-                capacidade=int(data.get('capacidade', 15)), id_professor=data.get('id_professor') or None)
+    try:
+        capacidade = max(1, int(data.get('capacidade', 15)))
+    except (ValueError, TypeError):
+        capacidade = 15
+
+    nova = Turma(nome=nome, tipo=tipo_formatado,
+                 capacidade=capacidade, id_professor=data.get('id_professor') or None)
     database.session.add(nova)
     database.session.commit()
     return jsonify({'success': True, 'id': nova.id})
@@ -506,10 +504,16 @@ def api_create_turma():
 @login_required_nivel(2)
 def api_update_turma(id):
     turma = Turma.query.get_or_404(id)
-    data = request.json
-    if 'nome' in data: turma.nome = data['nome']
-    if 'capacidade' in data: turma.capacidade = int(data['capacidade'])
-    if 'id_professor' in data: turma.id_professor = data['id_professor'] or None
+    data = request.get_json(silent=True) or {}
+    if 'nome' in data and (data['nome'] or '').strip():
+        turma.nome = data['nome'].strip()
+    if 'capacidade' in data:
+        try:
+            turma.capacidade = max(1, int(data['capacidade']))
+        except (ValueError, TypeError):
+            return jsonify({'success': False, 'message': 'Capacidade inválida.'}), 400
+    if 'id_professor' in data:
+        turma.id_professor = data['id_professor'] or None
     database.session.commit()
     return jsonify({'success': True})
 
@@ -561,11 +565,11 @@ def api_move_student():
 @login_required_nivel(2)
 def api_auto_distribute():
     """Lógica complexa para distribuição automática de alunos respeitando diversidade de escolas."""
-    data = request.json
+    data = request.get_json(silent=True) or {}
     curso_aba = data.get('curso')
     tipo_turma = {'eucaristia': 'Eucaristia', 'crisma_jovem': 'Crisma Jovem', 'crisma_adulto': 'Crisma Adulto'}.get(curso_aba)
     
-    turmas = Turma.query.filter_by(tipo=tipo_turma).all()
+    turmas = Turma.query.options(selectinload(Turma.alunos)).filter_by(tipo=tipo_turma).all()
     if not turmas: return jsonify({'success': False, 'message': 'Crie turmas primeiro.'})
     
     # Coleta alunos alvo da distribuição
@@ -573,8 +577,8 @@ def api_auto_distribute():
     for a in Catequisando.query.filter_by(status='Aprovado', id_turma=None).all():
         if curso_aba == 'eucaristia' and a.curso == 'Eucaristia': alunos_alvo.append(a)
         elif a.curso == 'Crisma':
-            idade = (datetime.now() - datetime.strptime(a.idade, '%Y-%m-%d')).days // 365 if a.idade else 0
-            if (curso_aba == 'crisma_jovem' and idade <= 17) or (curso_aba == 'crisma_adulto' and idade >= 18):
+            idade = calcular_idade(a.idade)
+            if idade is not None and ((curso_aba == 'crisma_jovem' and idade <= 17) or (curso_aba == 'crisma_adulto' and idade >= 18)):
                 alunos_alvo.append(a)
 
     if not alunos_alvo: return jsonify({'success': False, 'message': 'Sem alunos para distribuir.'})
@@ -629,32 +633,41 @@ def api_auto_distribute():
 
 # --- Listagem de Inscritos por Curso ---
 
+def _listar_alunos_por_curso(curso):
+    """Carrega alunos de um curso com eager loading de documentos e responsáveis sem N+1."""
+    alunos = Catequisando.query.options(
+        selectinload(Catequisando.documentos)
+    ).filter_by(curso=curso).all()
+
+    user_ids = {a.id_usuario for a in alunos}
+    responsaveis_map = {}
+    if user_ids:
+        for r in Responsavel.query.filter(Responsavel.id_usuario.in_(user_ids)).all():
+            responsaveis_map.setdefault(r.id_usuario, r.nome_responsavel)
+
+    status_map = {
+        'Aprovado': 'aprovado',
+        'Em Análise': 'analise',
+        'Pendente': 'pendencia',
+        'Divergência na documentação': 'pendencia'
+    }
+    for a in alunos:
+        status_texto, _ = calcular_status_inscricao(a)
+        a.status_label = status_texto
+        a.status = status_map.get(status_texto, 'analise')
+        a.responsavel = responsaveis_map.get(a.id_usuario, '—')
+    return alunos
+
 @admin_bp.route('/admin/alunos_catequese')
 @login_required_nivel(2)
 def alunos_catequese():
-    alunos = Catequisando.query.filter_by(curso="Eucaristia").all()
-    for a in alunos:
-        # Calcula status real baseado nos documentos
-        status_texto, _ = calcular_status_inscricao(a)
-        a.status_label = status_texto
-        status_map = {'Aprovado': 'aprovado', 'Em Análise': 'analise', 'Pendente': 'pendencia', 'Divergência na documentação': 'pendencia'}
-        a.status = status_map.get(status_texto, 'analise')
-        # Busca nome do responsável
-        resp = Responsavel.query.filter_by(id_usuario=a.id_usuario).first()
-        a.responsavel = resp.nome_responsavel if resp else '—'
+    alunos = _listar_alunos_por_curso("Eucaristia")
     return render_template('pages/admin_alunos_catequese.html', alunos=alunos)
 
 @admin_bp.route('/admin/crismandos')
 @login_required_nivel(2)
 def crismandos():
-    alunos = Catequisando.query.filter_by(curso="Crisma").all()
-    for a in alunos:
-        status_texto, _ = calcular_status_inscricao(a)
-        a.status_label = status_texto
-        status_map = {'Aprovado': 'aprovado', 'Em Análise': 'analise', 'Pendente': 'pendencia', 'Divergência na documentação': 'pendencia'}
-        a.status = status_map.get(status_texto, 'analise')
-        resp = Responsavel.query.filter_by(id_usuario=a.id_usuario).first()
-        a.responsavel = resp.nome_responsavel if resp else '—'
+    alunos = _listar_alunos_por_curso("Crisma")
     return render_template('pages/admin_crismandos.html', alunos=alunos)
 
 @admin_bp.route('/visualizar_ficha/<int:id>')
@@ -691,8 +704,14 @@ def finalizar_ficha(id):
 def atualizar_documento_status(id):
     """Aprova/Recusa um documento individual e, se aprovado, move para o Drive."""
     doc = Documento.query.get_or_404(id)
-    aluno = Catequisando.query.get(doc.id_catequisando)
-    novo_status = request.get_json().get('status')
+    aluno = database.session.get(Catequisando, doc.id_catequisando)
+    if not aluno:
+        return jsonify({'success': False, 'message': 'Catequisando não encontrado.'}), 404
+
+    payload = request.get_json(silent=True) or {}
+    novo_status = payload.get('status')
+    if novo_status not in ('Aprovado', 'analise', 'pendencia', 'desaprovado'):
+        return jsonify({'success': False, 'message': 'Status inválido.'}), 400
     
     doc.status = novo_status
     database.session.commit()
@@ -701,20 +720,22 @@ def atualizar_documento_status(id):
     aluno.status = status_texto
     database.session.commit()
     
-    if novo_status == 'Aprovado':
-        # Fluxo de upload para Google Drive
+    if novo_status == 'Aprovado' and doc.caminho_arquivo and not doc.caminho_arquivo.startswith('http'):
+        # Fluxo de upload para Google Drive com validação de caminho
         try:
             raiz = PASTA_EUCARISTIA_ID if aluno.curso == 'Eucaristia' else PASTA_CRISMA_ID
             p_final = buscar_ou_criar_pasta(f"{aluno.id}_{formatar_nome_arquivo(aluno.nome)}", 
                                            buscar_ou_criar_pasta(str(datetime.now().year), raiz))
             
-            caminho_local = os.path.abspath(os.path.join('static', doc.caminho_arquivo))
-            if os.path.exists(caminho_local):
+            static_dir = os.path.realpath(os.path.join(current_app.root_path, 'static'))
+            caminho_local = os.path.realpath(os.path.join(static_dir, doc.caminho_arquivo.lstrip('/')))
+            if caminho_local.startswith(static_dir + os.sep) and os.path.isfile(caminho_local):
                 nome_drive = f"{doc.tipo_documento}_{formatar_nome_arquivo(aluno.nome)}.{doc.caminho_arquivo.split('.')[-1]}"
                 res = upload_arquivo(caminho_local, nome_drive, p_final)
                 if res: doc.caminho_arquivo = res.get('webViewLink')
                 database.session.commit()
-        except Exception as e: print(f"Erro Drive: {e}")
+        except Exception:
+            current_app.logger.exception("Erro ao enviar documento aprovado para o Google Drive")
 
     return jsonify({'success': True})
 
@@ -733,8 +754,8 @@ def configuracoes():
     qtd_j = 0
     qtd_a = 0
     for c in crismandos:
-        if c.idade:
-            idade = (datetime.now() - datetime.strptime(c.idade, '%Y-%m-%d')).days // 365
+        idade = calcular_idade(c.idade)
+        if idade is not None:
             if idade <= 17: qtd_j += 1
             else: qtd_a += 1
             
@@ -744,13 +765,17 @@ def configuracoes():
         'crisma_adultos': qtd_a
     }
     
-    return render_template('pages/admin_config.html', limites=limites, professores=professores, stats=stats)
+    return render_template('pages/admin_config.html', limites=limites, professores=professores, stats=stats,
+                           professor_invite_token=gerar_token_convite_professor())
 
 @admin_bp.route('/admin/salvar_limites', methods=['POST'])
 @login_required_nivel(2)
 def salvar_limites():
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
+    chaves_permitidas = {'vagas_eucaristia', 'vagas_crisma_jovens', 'vagas_crisma_adultos'}
     for k, v in data.items():
+        if k not in chaves_permitidas:
+            continue
         c = Configuracao.query.filter_by(chave=k).first()
         if c: c.valor = str(v)
         else: database.session.add(Configuracao(chave=k, valor=str(v)))
@@ -760,8 +785,10 @@ def salvar_limites():
 @admin_bp.route('/admin/configurar_acesso', methods=['POST'])
 @login_required_nivel(2)
 def configurar_acesso():
-    data = request.get_json()
+    data = request.get_json(silent=True) or {}
     status = data.get('status') # "true" ou "false"
+    if status not in ('true', 'false'):
+        return jsonify({"success": False, "message": "Valor de status inválido."}), 400
     
     config = Configuracao.query.filter_by(chave='acesso_liberado').first()
     if config:
@@ -777,13 +804,25 @@ def configurar_acesso():
 @admin_bp.route('/admin/adicionar_membro', methods=['POST'])
 @login_required_nivel(2)
 def adicionar_membro():
-    data = request.get_json()
-    if Usuario.query.filter_by(email=data.get('email')).first():
+    data = request.get_json(silent=True) or {}
+    nome = (data.get('nome') or '').strip()
+    email = (data.get('email') or '').strip().lower()
+    senha = data.get('senha') or ''
+    try:
+        nivel = int(data.get('nivel', 3))
+    except (ValueError, TypeError):
+        return jsonify({"success": False, "message": "Nível inválido"}), 400
+
+    if nivel not in (1, 3):
+        return jsonify({"success": False, "message": "Nível não permitido por esta rota"}), 403
+    if not nome or not email or len(senha) < 6:
+        return jsonify({"success": False, "message": "Preencha nome, e-mail e senha (mín. 6 caracteres)"}), 400
+    if Usuario.query.filter_by(email=email).first():
         return jsonify({"success": False, "message": "Email já cadastrado"}), 400
 
-    novo = Usuario(nome=data.get('nome'), email=data.get('email'), 
-                  senha=generate_password_hash(data.get('senha')),
-                  codigo=f"{data.get('nivel')}{os.urandom(2).hex()}", nivel=int(data.get('nivel')))
+    novo = Usuario(nome=nome, email=email,
+                  senha=generate_password_hash(senha),
+                  codigo=f"{nivel}{os.urandom(2).hex()}", nivel=nivel)
     database.session.add(novo)
     database.session.commit()
     return jsonify({"success": True})
@@ -813,8 +852,10 @@ def fechar_ano():
 
     ano = datetime.now().year
     
-    # Coleta apenas alunos aprovados
-    alunos_aprovados = Catequisando.query.filter_by(status='Aprovado').all()
+    # Coleta apenas alunos aprovados com eager loading de documentos
+    alunos_aprovados = Catequisando.query.options(
+        selectinload(Catequisando.documentos)
+    ).filter_by(status='Aprovado').all()
 
     if not alunos_aprovados:
         return jsonify({
@@ -822,24 +863,29 @@ def fechar_ano():
             'message': 'Nenhum aluno aprovado encontrado para arquivar.'
         })
 
-    # Monta lista com todos os dados necessários para gerar a ficha
+    # Busca responsáveis e endereços em lote para evitar N+1
+    user_ids = {a.id_usuario for a in alunos_aprovados}
+    responsaveis = Responsavel.query.filter(Responsavel.id_usuario.in_(user_ids)).all() if user_ids else []
+    resp_map = {r.id_usuario: r for r in responsaveis}
+    resp_ids = {r.id for r in responsaveis}
+    enderecos = Endereco.query.filter(Endereco.id_responsavel.in_(resp_ids)).all() if resp_ids else []
+    end_map = {e.id_responsavel: e for e in enderecos}
+
     alunos_com_dados = []
     for aluno in alunos_aprovados:
-        responsavel = Responsavel.query.filter_by(id_usuario=aluno.id_usuario).first()
-        endereco = Endereco.query.filter_by(id_responsavel=responsavel.id).first() if responsavel else None
-        documentos = Documento.query.filter_by(id_catequisando=aluno.id).all()
+        responsavel = resp_map.get(aluno.id_usuario)
+        endereco = end_map.get(responsavel.id) if responsavel else None
         alunos_com_dados.append({
             'aluno': aluno,
             'responsavel': responsavel,
             'endereco': endereco,
-            'documentos': documentos
+            'documentos': list(aluno.documentos)
         })
 
     # Etapa 1: Arquiva no Drive
     resultado = arquivar_ano(ano, alunos_com_dados)
 
     # Só reseta se pelo menos um upload foi bem-sucedido OU não há erros críticos
-    # (política: arquiva o que der e reseta de qualquer forma após confirmação)
     if resultado['sucesso'] == 0 and resultado['total'] > 0:
         return jsonify({
             'success': False,
@@ -850,11 +896,12 @@ def fechar_ano():
     # Etapa 2: Reseta o banco
     try:
         resetar_banco_letivo(database, models_module)
-    except Exception as e:
+    except Exception:
+        current_app.logger.exception("Falha ao resetar banco no encerramento do ano")
         return jsonify({
             'success': False,
-            'message': f'Fichas arquivadas ({resultado["sucesso"]}/{resultado["total"]}), mas falhou ao resetar o banco: {str(e)}'
-        })
+            'message': f'Fichas arquivadas ({resultado["sucesso"]}/{resultado["total"]}), mas falhou ao resetar o banco.'
+        }), 500
 
     return jsonify({
         'success': True,
@@ -865,30 +912,29 @@ def fechar_ano():
         'message': f'Ano {ano} encerrado com sucesso! {resultado["sucesso"]} fichas arquivadas.'
     })
 
-@admin_bp.route('/admin/reset-banco-secreto')
+@admin_bp.route('/admin/reset-banco-secreto', methods=['POST'])
 @login_required_nivel(2)
 def reset_banco_secreto():
-    """Rota de emergência para resetar o banco de dados no Render Gratuito."""
-    admin_email = os.getenv('ADMIN_EMAIL', 'admin@gmail.com')
-    admin_username = os.getenv('ADMIN_USERNAME', 'admin')
-    admin_password = os.getenv('ADMIN_PASSWORD', 'admin')
+    """Rota administrativa (somente POST) para recriar o esquema do banco."""
+    admin_email = os.getenv('ADMIN_EMAIL')
+    admin_username = os.getenv('ADMIN_USERNAME', 'Administrador')
+    admin_password = os.getenv('ADMIN_PASSWORD')
+
+    if not admin_email or not admin_password:
+        return "ADMIN_EMAIL e ADMIN_PASSWORD precisam estar configurados no ambiente.", 400
     
     try:
-        # Fecha todas as sessões ativas para evitar travamentos
         database.session.remove()
         
-        # Desabilita verificação de chaves estrangeiras temporariamente para o drop (específico para MySQL/Postgres)
         engine = database.engine
         if engine.name == 'mysql':
             database.session.execute(database.text('SET FOREIGN_KEY_CHECKS = 0;'))
         elif engine.name == 'postgresql':
             database.session.execute(database.text('SET CONSTRAINTS ALL DEFERRED;'))
 
-        # Apaga tudo e recria
         database.drop_all()
         database.create_all()
         
-        # Recria o Admin
         admin = Usuario(
             nome=admin_username, 
             email=admin_email, 
@@ -899,11 +945,9 @@ def reset_banco_secreto():
         database.session.add(admin)
         database.session.commit()
         
-        # Reabilita chaves estrangeiras
         if engine.name == 'mysql':
             database.session.execute(database.text('SET FOREIGN_KEY_CHECKS = 1;'))
 
-        # Verifica quantos usuários existem agora (deve ser apenas 1)
         total_usuarios = Usuario.query.count()
         
         return f"""
@@ -917,6 +961,7 @@ def reset_banco_secreto():
             <a href='/admin/dashboard' style="display: inline-block; padding: 12px 24px; background: #2563eb; color: white; text-decoration: none; border-radius: 8px; font-weight: 600;">Voltar ao Painel</a>
         </div>
         """
-    except Exception as e:
+    except Exception:
         database.session.rollback()
-        return f"<h1>❌ Erro ao resetar:</h1><p>{str(e)}</p>"
+        current_app.logger.exception("Erro ao resetar banco")
+        return "<h1>❌ Erro ao resetar o banco de dados.</h1>", 500

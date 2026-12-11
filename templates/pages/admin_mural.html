@@ -94,6 +94,7 @@
         </div>
 
         <form id="main-form" action="{{ url_for('admin.mural_post') }}" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="contexto" id="form-contexto" value="comunicados">
             
             <div class="form-group">
@@ -172,6 +173,7 @@
                     <div style="text-align: right;">
                         <span style="display: block; font-size: 12px; color: #94a3b8; font-weight: 700; margin-bottom: 5px;">{{ c.data_publicacao.strftime('%d/%m/%Y') }}</span>
                         <form action="{{ url_for('admin.deletar_comunicado', id=c.id) }}" method="POST" onsubmit="return confirm('Excluir aviso?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" style="background: rgba(239, 68, 68, 0.05); border: none; color: #ef4444; cursor: pointer; padding: 8px; border-radius: 8px; transition: 0.2s;"><i class='bx bx-trash' style="font-size: 18px;"></i></button>
                         </form>
                     </div>
@@ -200,6 +202,7 @@
                     <div style="text-align: right;">
                         <span style="display: block; font-size: 12px; color: #94a3b8; font-weight: 700; margin-bottom: 5px;">{{ item.data_publicacao.strftime('%d/%m/%Y') }}</span>
                         <form action="{{ url_for('admin.deletar_cronograma', id=item.id) }}" method="POST" onsubmit="return confirm('Remover item do cronograma?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button type="submit" style="background: rgba(239, 68, 68, 0.05); border: none; color: #ef4444; cursor: pointer; padding: 8px; border-radius: 8px; transition: 0.2s;"><i class='bx bx-trash' style="font-size: 18px;"></i></button>
                         </form>
                     </div>

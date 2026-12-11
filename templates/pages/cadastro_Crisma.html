@@ -45,6 +45,7 @@
 <div class="container">
     <div class="card">
         <form class="form" id="form-crisma" action="{{ url_for('user.rota_Crisma') }}" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             {% if aviso_parcial %}
             <div style="background-color: #fffbeb; border: 1px solid #f59e0b; color: #b45309; padding: 20px; border-radius: 12px; margin-bottom: 25px; text-align: center;">

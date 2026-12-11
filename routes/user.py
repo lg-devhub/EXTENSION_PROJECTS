@@ -1,11 +1,12 @@
 import os
 from datetime import datetime
-from flask import Blueprint, render_template, abort, request, redirect, url_for, jsonify
+from flask import Blueprint, render_template, abort, request, redirect, url_for, jsonify, current_app
 from flask_login import login_required, current_user
+from sqlalchemy.orm import selectinload
 import requests
 from database import database
 from models import Usuario, Catequisando, Responsavel, Endereco, Documento, Configuracao, Turma, Cronograma, Comunicado
-from routes.utils import login_required_nivel, calcular_status_inscricao
+from routes.utils import login_required_nivel, calcular_status_inscricao, calcular_idade
 from functions.eucaristia_Cadastro import eucaristia_Cadastro, arquivo_valido, formatar_nome_arquivo
 from functions.crisma_Cadastro import crisma_Cadastro
 
@@ -16,7 +17,7 @@ user_bp = Blueprint('user', __name__)
 def check_cep(cep):
     """Endpoint para buscar CEP, auto-preencher e validar prioridade."""
     cep = cep.replace('-', '').replace('.', '').strip()
-    if len(cep) != 8:
+    if len(cep) != 8 or not cep.isdigit():
         return jsonify({"error": "CEP inválido"}), 400
         
     try:
@@ -66,8 +67,9 @@ def check_cep(cep):
             "is_priority": is_priority,
             "is_taubate": is_taubate
         })
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
+    except Exception:
+        current_app.logger.exception("Erro ao consultar CEP")
+        return jsonify({"error": "Erro ao consultar o serviço de CEP."}), 500
 
 @user_bp.route('/dashboard.html')
 @login_required_nivel([1, 3]) # Usuários e Professores
@@ -76,7 +78,9 @@ def principalPage():
     if current_user.nivel == 3:
         return redirect(url_for('user.dashboard_professor'))
         
-    alunos = Catequisando.query.filter_by(id_usuario=current_user.id).all()
+    alunos = Catequisando.query.options(
+        selectinload(Catequisando.documentos)
+    ).filter_by(id_usuario=current_user.id).all()
     tem_aprovado = any(a.status == 'Aprovado' or calcular_status_inscricao(a)[0] == 'Aprovado' for a in alunos)
     
     total_inscricoes = len(alunos)
@@ -112,8 +116,8 @@ def selecionar_Catequese():
     conf_a = Configuracao.query.filter_by(chave='vagas_crisma_adultos').first()
     limite_a = int(conf_a.valor) if conf_a and conf_a.valor.isdigit() else 0
     
-    qtd_j = sum(1 for c in crismandos if c.idade and (datetime.now() - datetime.strptime(c.idade, '%Y-%m-%d')).days // 365 <= 17)
-    qtd_a = sum(1 for c in crismandos if c.idade and (datetime.now() - datetime.strptime(c.idade, '%Y-%m-%d')).days // 365 >= 18)
+    qtd_j = sum(1 for c in crismandos if (idade := calcular_idade(c.idade)) is not None and idade <= 17)
+    qtd_a = sum(1 for c in crismandos if (idade := calcular_idade(c.idade)) is not None and idade >= 18)
     
     c_lotado = (qtd_j >= limite_j and limite_j > 0) and (qtd_a >= limite_a and limite_a > 0)
 
@@ -145,11 +149,12 @@ def rota_Crisma():
 @login_required_nivel(1)
 def verificar_situacao():
     """Lista todos os cadastros feitos pelo usuário e sua situação atual."""
-    alunos = Catequisando.query.filter_by(id_usuario=current_user.id).all()
+    alunos = Catequisando.query.options(
+        selectinload(Catequisando.documentos)
+    ).filter_by(id_usuario=current_user.id).all()
     for a in alunos:
         status_texto, _ = calcular_status_inscricao(a)
         a.status = status_texto
-    database.session.commit()
     return render_template('pages/verificar_situacao.html', alunos=alunos)
 
 @user_bp.route('/minha_ficha/<int:id>')
@@ -269,10 +274,11 @@ def editar_aluno(id):
             
             return redirect(url_for('user.minha_ficha', id=aluno.id))
             
-        except Exception as e:
+        except Exception:
             database.session.rollback()
+            current_app.logger.exception("Erro ao editar aluno")
             return render_template('pages/editar_aluno.html', aluno=aluno, responsavel=resp, endereco=end, 
-                                 documentos=docs, error_message=f"Erro ao salvar: {e}")
+                                 documentos=docs, error_message="Erro ao salvar as alterações. Tente novamente.")
 
     return render_template('pages/editar_aluno.html', aluno=aluno, responsavel=resp, endereco=end, documentos=docs)
 
@@ -320,14 +326,18 @@ def cronograma_professor():
 @login_required_nivel(3)
 def minhas_turmas():
     """Lista as turmas atribuídas ao professor logado."""
-    turmas = current_user.turmas_como_professor
+    turmas = Turma.query.options(
+        selectinload(Turma.alunos)
+    ).filter_by(id_professor=current_user.id).all()
     return render_template('pages/professor_turmas.html', turmas=turmas)
 
 @user_bp.route('/professor/turma/<int:id_turma>')
 @login_required_nivel(3)
 def detalhes_turma_professor(id_turma):
     """Exibe detalhes de uma turma específica para o professor."""
-    turma = Turma.query.get_or_404(id_turma)
+    turma = Turma.query.options(
+        selectinload(Turma.alunos).selectinload(Catequisando.documentos)
+    ).filter_by(id=id_turma).first_or_404()
     if turma.id_professor != current_user.id:
         abort(403)
     return render_template('pages/professor_detalhes_turma.html', turma=turma)

@@ -213,7 +213,7 @@
                 Peça para o professor escanear este QR Code. Ao logar com o Google, ele se tornará professor automaticamente.
             </p>
             <div style="background: white; padding: 12px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 10px;">
-                <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data={{ url_for('auth.google_login_professor', _external=True)|urlencode }}" alt="QR Code Professor" style="width: 140px; height: 140px; display: block;">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data={{ url_for('auth.google_login_professor', token=professor_invite_token, _external=True)|urlencode }}" alt="QR Code Professor" style="width: 140px; height: 140px; display: block;">
             </div>
             <span style="font-size: 11px; color: #0369a1; font-weight: 800;">GOOGLE MÁGICO</span>
         </div>
@@ -466,7 +466,14 @@ function executarFechamento() {
                 if (data.erros && data.erros.length > 0) {
                     const errosDiv = document.getElementById('resultErros');
                     errosDiv.style.display = 'block';
-                    errosDiv.innerHTML = '<strong>Erros durante o arquivamento:</strong><br>' + data.erros.join('<br>');
+                    errosDiv.textContent = '';
+                    const tituloErro = document.createElement('strong');
+                    tituloErro.textContent = 'Erros durante o arquivamento:';
+                    errosDiv.appendChild(tituloErro);
+                    data.erros.forEach(err => {
+                        errosDiv.appendChild(document.createElement('br'));
+                        errosDiv.appendChild(document.createTextNode(String(err)));
+                    });
                 }
             } else {
                 document.getElementById('resultIcon').innerHTML = "<i class='bx bx-x-circle' style='color:#ef4444; font-size:36px;'></i>";

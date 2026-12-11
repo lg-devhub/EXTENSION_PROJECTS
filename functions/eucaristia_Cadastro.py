@@ -1,11 +1,21 @@
-from flask import render_template, request, redirect, url_for
+from flask import render_template, request, redirect, url_for, current_app
 from flask_login import current_user
 from database import database
 from models import Catequisando, Endereco, Responsavel, Configuracao, Documento
 import os
 import unicodedata
 import re
-import traceback
+
+# ==========================================
+# UTILITÁRIOS DE ARQUIVOS
+# ==========================================
+
+def formatar_nome_arquivo(nome):
+    """Remove acentos e caracteres especiais para nomes de arquivos seguros."""
+    nome = (nome or 'arquivo').strip().lower()
+    nome = unicodedata.normalize('NFKD', nome).encode('ascii', 'ignore').decode('ascii')
+    nome = re.sub(r'[^a-z0-9_]', '_', nome)
+    return nome or 'arquivo'
 
 # ==========================================
 # UTILITÁRIOS DE ARQUIVOS
@@ -51,7 +61,7 @@ def eucaristia_Cadastro():
                 email_responsavel=request.form.get('email_responsavel')
             )
             database.session.add(novo_Responsavel)
-            database.session.commit() # Commit antecipado para gerar ID do responsável
+            database.session.flush() # Gera ID do responsável sem commitar parcialmente
 
             # 2. Criação do Endereço
             novo_Endereco = Endereco(
@@ -78,7 +88,7 @@ def eucaristia_Cadastro():
             )
             database.session.add(novo_Endereco)
             database.session.add(novo_Catequisando)
-            database.session.commit() # Commit para gerar ID do catequisando
+            database.session.flush() # Gera ID do catequisando na mesma transação
 
             # 4. Processamento de Documentos (Salvamento Local Temporário)
             documentos_campos = {
@@ -143,9 +153,9 @@ def eucaristia_Cadastro():
             database.session.commit()
             return redirect(url_for('user.verificar_situacao'))
 
-        except Exception as e:
+        except Exception:
             database.session.rollback()
-            print(f"ERRO NO CADASTRO EUCARISTIA: {traceback.format_exc()}")
-            return f"Erro ao processar cadastro: {e}", 500
+            current_app.logger.exception("Erro no cadastro de Eucaristia")
+            return render_template('pages/cadastro_Eucaristia.html', error_message="Erro ao processar o cadastro. Verifique os dados e tente novamente."), 500
 
     return render_template('pages/cadastro_Eucaristia.html', error_message=error_message)

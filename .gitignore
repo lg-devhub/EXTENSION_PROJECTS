@@ -53,3 +53,5 @@ scripts/__pycache__/
 scratch/
 drive_error_log.txt
 *.log
+.agents/
+docs/

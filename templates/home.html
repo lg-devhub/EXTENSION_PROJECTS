@@ -186,6 +186,7 @@
       {% endif %}
 
       <form action="{{ url_for('auth.home') }}" method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="input-group">
           <label for="email">E-mail ou Usuário</label>
           <div class="input-field">

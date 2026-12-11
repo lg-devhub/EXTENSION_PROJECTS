@@ -1,28 +1,11 @@
-from flask import render_template, request, redirect, url_for
+from flask import render_template, request, redirect, url_for, current_app
 from flask_login import current_user
 from database import database
 from models import Catequisando, Endereco, Responsavel, Configuracao, Documento
+from functions.eucaristia_Cadastro import formatar_nome_arquivo, EXTENSOES_PERMITIDAS, arquivo_valido
+from routes.utils import calcular_idade
 from datetime import datetime
 import os
-import unicodedata
-import re
-import traceback
-
-# ==========================================
-# UTILITÁRIOS DE ARQUIVOS
-# ==========================================
-
-def formatar_nome_arquivo(nome):
-    """Normaliza nomes de arquivos (sem acentos e caracteres especiais)."""
-    nome = nome.strip().lower()
-    nome = unicodedata.normalize('NFKD', nome).encode('ascii', 'ignore').decode('ascii')
-    nome = re.sub(r'[^a-z0-9_]', '_', nome)
-    return nome
-
-EXTENSOES_PERMITIDAS = {'pdf', 'jpg', 'jpeg', 'png'}
-def arquivo_valido(filename):
-    """Verifica se a extensão do arquivo é permitida pelo sistema."""
-    return '.' in filename and filename.split('.')[-1].lower() in EXTENSOES_PERMITIDAS
 
 # ==========================================
 # LÓGICA DE CADASTRO - CRISMA
@@ -35,7 +18,7 @@ def crisma_Cadastro():
     conf_jovens = Configuracao.query.filter_by(chave='vagas_crisma_jovens').first()
     limite_jovens_atingido = False
     if conf_jovens and conf_jovens.valor.isdigit() and int(conf_jovens.valor) > 0:
-        qtd = sum(1 for c in crismandos if c.idade and (datetime.now() - datetime.strptime(c.idade, '%Y-%m-%d')).days // 365 <= 17)
+        qtd = sum(1 for c in crismandos if (idade := calcular_idade(c.idade)) is not None and idade <= 17)
         if qtd >= int(conf_jovens.valor):
             limite_jovens_atingido = True
 
@@ -43,7 +26,7 @@ def crisma_Cadastro():
     conf_adultos = Configuracao.query.filter_by(chave='vagas_crisma_adultos').first()
     limite_adultos_atingido = False
     if conf_adultos and conf_adultos.valor.isdigit() and int(conf_adultos.valor) > 0:
-        qtd = sum(1 for c in crismandos if c.idade and (datetime.now() - datetime.strptime(c.idade, '%Y-%m-%d')).days // 365 >= 18)
+        qtd = sum(1 for c in crismandos if (idade := calcular_idade(c.idade)) is not None and idade >= 18)
         if qtd >= int(conf_adultos.valor):
             limite_adultos_atingido = True
 
@@ -65,9 +48,9 @@ def crisma_Cadastro():
             # Validação dinâmica de idade baseada no formulário enviado
             data_nasc_str = request.form.get('data_nascimento')
             if data_nasc_str:
-                data_nasc = datetime.strptime(data_nasc_str, '%Y-%m-%d')
-                idade = (datetime.now() - data_nasc).days // 365
-                
+                idade = calcular_idade(data_nasc_str)
+                if idade is None:
+                    return render_template('pages/cadastro_Crisma.html', error_message="Data de nascimento inválida.", aviso_parcial=aviso_parcial)
                 if idade <= 17 and limite_jovens_atingido:
                     return render_template('pages/cadastro_Crisma.html', error_message="Limite de vagas para Jovens atingido.", aviso_parcial=aviso_parcial)
                 elif idade >= 18 and limite_adultos_atingido:
@@ -82,7 +65,7 @@ def crisma_Cadastro():
                 email_responsavel=request.form.get('email_responsavel')
             )
             database.session.add(novo_Responsavel)
-            database.session.commit()
+            database.session.flush()
 
             # 4. Criação do Endereço
             novo_Endereco = Endereco(
@@ -111,7 +94,7 @@ def crisma_Cadastro():
 
             database.session.add(novo_Endereco)
             database.session.add(novo_Crisma)
-            database.session.commit()
+            database.session.flush()
             
             # 6. Processamento de Documentos (Salvamento Local)
             documentos_campos = {
@@ -173,9 +156,9 @@ def crisma_Cadastro():
             database.session.commit()
             return redirect(url_for('user.verificar_situacao'))
 
-        except Exception as e:
+        except Exception:
             database.session.rollback()
-            print(f"ERRO NO CADASTRO CRISMA: {traceback.format_exc()}")
-            return f"Erro ao processar cadastro: {e}", 500
+            current_app.logger.exception("Erro no cadastro de Crisma")
+            return render_template('pages/cadastro_Crisma.html', error_message="Erro ao processar o cadastro. Verifique os dados e tente novamente.", aviso_parcial=aviso_parcial), 500
 
     return render_template('pages/cadastro_Crisma.html', error_message=error_message, aviso_parcial=aviso_parcial)

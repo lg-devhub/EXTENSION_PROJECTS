@@ -208,6 +208,7 @@
             <p style="font-size: 13px; color: #64748b; margin-bottom: 20px;">Escreva uma mensagem de retorno para o responsável.</p>
             
             <form id="form-finalizar" action="{{ url_for('admin.finalizar_ficha', id=aluno.id) }}" method="POST">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <textarea id="texto_retorno" name="texto_retorno" rows="4" 
                     style="width: 100%; padding: 15px; border-radius: 12px; border: 1.5px solid #cbd5e1; font-size: 14px; margin-bottom: 20px; outline: none; transition: 0.2s; resize: vertical;" 
                     placeholder="Ex: Documentação conferida. Inscrição confirmada!">{{ aluno.texto_retorno or '' }}</textarea>

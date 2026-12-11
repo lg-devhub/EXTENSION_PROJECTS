@@ -46,10 +46,12 @@ def buscar_ou_criar_pasta(nome, parent_id=None):
     if not service: return None
 
     try:
-        # Define a query de busca (nome exato, apenas pastas, não deletadas)
-        query = f"name = '{nome}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false"
+        # Escapa aspas simples e barras invertidas para evitar quebra/injeção na query do Drive
+        safe_nome = str(nome).replace("\\", "\\\\").replace("'", "\\'")
+        query = f"name = '{safe_nome}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false"
         if parent_id:
-            query += f" and '{parent_id}' in parents"
+            safe_parent = str(parent_id).replace("\\", "\\\\").replace("'", "\\'")
+            query += f" and '{safe_parent}' in parents"
 
         resultado = service.files().list(q=query, fields="files(id, name)").execute()
         arquivos = resultado.get('files', [])

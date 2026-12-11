@@ -1,6 +1,11 @@
 from database import database
-from datetime import datetime
+from datetime import datetime, timezone
 from flask_login import UserMixin
+
+
+def _utcnow_naive():
+    """Retorna datetime UTC naive compatível com colunas DateTime existentes."""
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 # ==========================================
 # MODELO DE USUÁRIO (Autenticação)
@@ -27,13 +32,16 @@ class Responsavel(database.Model):
     """Dados detalhados do pai/mãe/tutor legal do aluno."""
     __tablename__ = 'responsavel'
     id = database.Column(database.Integer, primary_key=True)
-    id_usuario = database.Column(database.Integer, database.ForeignKey('usuarios.id'), nullable=False)
+    id_usuario = database.Column(database.Integer, database.ForeignKey('usuarios.id'), nullable=False, index=True)
     nome_responsavel = database.Column(database.String(100), nullable=False)
     cpf_responsavel = database.Column(database.String(20), nullable=False)
     telefone_responsavel = database.Column(database.String(150), nullable=False)
     email_responsavel = database.Column(database.String(150), nullable=False)
     
-    usuario_responsavel = database.relationship('Usuario', backref=database.backref('responsavel', lazy=True))
+    usuario_responsavel = database.relationship(
+        'Usuario',
+        backref=database.backref('responsavel', lazy=True, cascade='all, delete-orphan')
+    )
 
 # ==========================================
 # MODELO DE ENDEREÇO
@@ -42,14 +50,17 @@ class Endereco(database.Model):
     """Endereço vinculado a um responsável."""
     __tablename__ = 'endereco'
     id = database.Column(database.Integer, primary_key=True)
-    id_responsavel = database.Column(database.Integer, database.ForeignKey('responsavel.id'), nullable=False)
+    id_responsavel = database.Column(database.Integer, database.ForeignKey('responsavel.id'), nullable=False, index=True)
     endereco = database.Column(database.String(150), nullable=False)
     bairro = database.Column(database.String(150), nullable=False)
     cidade = database.Column(database.String(150), nullable=False)
     estado = database.Column(database.String(150), nullable=False)
     cep = database.Column(database.String(150), nullable=False)
     
-    endereco_responsavel = database.relationship('Responsavel', backref=database.backref('endereco', lazy=True))
+    endereco_responsavel = database.relationship(
+        'Responsavel',
+        backref=database.backref('endereco', lazy=True, cascade='all, delete-orphan')
+    )
 
 # ==========================================
 # MODELO DE CATEQUISANDO (Inscrito)
@@ -61,23 +72,26 @@ class Catequisando(database.Model):
     """
     __tablename__ = 'catequisandos'
     id = database.Column(database.Integer, primary_key=True)
-    id_usuario = database.Column(database.Integer, database.ForeignKey('usuarios.id'), nullable=False)
+    id_usuario = database.Column(database.Integer, database.ForeignKey('usuarios.id'), nullable=False, index=True)
     nome = database.Column(database.String(100), nullable=False)
-    data_cadastro = database.Column(database.Date, nullable=False, default=datetime.utcnow)
+    data_cadastro = database.Column(database.Date, nullable=False, default=_utcnow_naive)
     idade = database.Column(database.String(150), nullable=False) # Data de nascimento formatada
-    curso = database.Column(database.String(150), nullable=False) # 'Eucaristia' ou 'Crisma'
+    curso = database.Column(database.String(150), nullable=False, index=True) # 'Eucaristia' ou 'Crisma'
     cpf = database.Column(database.String(20))
     rg = database.Column(database.String(20))
     batizado = database.Column(database.String(10)) 
-    status = database.Column(database.String(50), default="analise") 
+    status = database.Column(database.String(50), default="analise", index=True) 
     instituicao_ensino = database.Column(database.String(150))
     serie_ano_grau = database.Column(database.String(50))
     telefone_aluno = database.Column(database.String(20)) # Para Crisma
     observacoes = database.Column(database.Text) # Informações adicionais
-    id_turma = database.Column(database.Integer, database.ForeignKey('turmas.id'), nullable=True)
+    id_turma = database.Column(database.Integer, database.ForeignKey('turmas.id'), nullable=True, index=True)
     texto_retorno = database.Column(database.Text, nullable=True) # Observações do Admin
     
-    usuario_criador = database.relationship('Usuario', backref=database.backref('catequisandos', lazy=True))
+    usuario_criador = database.relationship(
+        'Usuario',
+        backref=database.backref('catequisandos', lazy=True, cascade='all, delete-orphan')
+    )
     turma = database.relationship('Turma', backref=database.backref('alunos', lazy=True))
 
     def get_foto_url(self):
@@ -124,15 +138,18 @@ class Documento(database.Model):
     """Documentos enviados via upload. Podem ser links locais ou do Google Drive."""
     __tablename__ = 'documentos'
     id = database.Column(database.Integer, primary_key=True)
-    id_catequisando = database.Column(database.Integer, database.ForeignKey('catequisandos.id'), nullable=False)
+    id_catequisando = database.Column(database.Integer, database.ForeignKey('catequisandos.id'), nullable=False, index=True)
     nome_documento = database.Column(database.String(200)) 
     tipo_documento = database.Column(database.String(200)) 
     caminho_arquivo = database.Column(database.String(200)) 
     link_drive = database.Column(database.String(500)) 
     status = database.Column(database.String(50), default="analise") 
-    data_entrega = database.Column(database.Date, default=datetime.utcnow)
+    data_entrega = database.Column(database.Date, default=_utcnow_naive)
 
-    catequisando = database.relationship('Catequisando', backref=database.backref('documentos', lazy=True))
+    catequisando = database.relationship(
+        'Catequisando',
+        backref=database.backref('documentos', lazy=True, cascade='all, delete-orphan')
+    )
 
 # ==========================================
 # MODELO DE TURMA
@@ -142,9 +159,9 @@ class Turma(database.Model):
     __tablename__ = 'turmas'
     id = database.Column(database.Integer, primary_key=True)
     nome = database.Column(database.String(100), nullable=False)
-    tipo = database.Column(database.String(50), nullable=False) # 'Eucaristia', 'Crisma Jovem', etc
+    tipo = database.Column(database.String(50), nullable=False, index=True) # 'Eucaristia', 'Crisma Jovem', etc
     capacidade = database.Column(database.Integer, default=15)
-    id_professor = database.Column(database.Integer, database.ForeignKey('usuarios.id'), nullable=True)
+    id_professor = database.Column(database.Integer, database.ForeignKey('usuarios.id'), nullable=True, index=True)
     
     professor = database.relationship('Usuario', foreign_keys=[id_professor], backref='turmas_como_professor')
 
@@ -156,10 +173,10 @@ class Comunicado(database.Model):
     __tablename__ = 'comunicados'
     id = database.Column(database.Integer, primary_key=True)
     tipo = database.Column(database.String(50), nullable=False) # 'aviso' ou 'noticia'
-    destinatario = database.Column(database.String(50), nullable=False, default='todos') # 'usuarios', 'professores', 'todos'
+    destinatario = database.Column(database.String(50), nullable=False, default='todos', index=True) # 'usuarios', 'professores', 'todos'
     titulo = database.Column(database.String(200), nullable=False)
     conteudo = database.Column(database.Text, nullable=False)
-    data_publicacao = database.Column(database.DateTime, default=datetime.utcnow)
+    data_publicacao = database.Column(database.DateTime, default=_utcnow_naive)
 
 # ==========================================
 # MODELO DE CRONOGRAMA
@@ -169,12 +186,12 @@ class Cronograma(database.Model):
     __tablename__ = 'cronogramas'
     id = database.Column(database.Integer, primary_key=True)
     curso = database.Column(database.String(50), nullable=False) 
-    destinatario = database.Column(database.String(50), nullable=False, default='todos') # 'usuarios', 'professores', 'todos'
+    destinatario = database.Column(database.String(50), nullable=False, default='todos', index=True) # 'usuarios', 'professores', 'todos'
     titulo = database.Column(database.String(200), nullable=False)
     tipo = database.Column(database.String(20), nullable=False) # 'texto' ou 'arquivo'
     conteudo = database.Column(database.Text, nullable=True)     
     caminho_arquivo = database.Column(database.String(300), nullable=True) 
-    data_publicacao = database.Column(database.DateTime, default=datetime.utcnow)
+    data_publicacao = database.Column(database.DateTime, default=_utcnow_naive)
 
 # ==========================================
 # MODELO DE CONFIGURAÇÃO
@@ -193,13 +210,16 @@ class Mensagem(database.Model):
     """Troca de mensagens diretas entre Responsáveis e Professores."""
     __tablename__ = 'mensagens'
     id = database.Column(database.Integer, primary_key=True)
-    id_catequisando = database.Column(database.Integer, database.ForeignKey('catequisandos.id'), nullable=False)
-    id_remetente = database.Column(database.Integer, database.ForeignKey('usuarios.id'), nullable=False)
-    id_destinatario = database.Column(database.Integer, database.ForeignKey('usuarios.id'), nullable=False)
+    id_catequisando = database.Column(database.Integer, database.ForeignKey('catequisandos.id'), nullable=False, index=True)
+    id_remetente = database.Column(database.Integer, database.ForeignKey('usuarios.id'), nullable=False, index=True)
+    id_destinatario = database.Column(database.Integer, database.ForeignKey('usuarios.id'), nullable=False, index=True)
     texto = database.Column(database.Text, nullable=False)
-    data_envio = database.Column(database.DateTime, default=datetime.utcnow)
+    data_envio = database.Column(database.DateTime, default=_utcnow_naive)
     lida = database.Column(database.Boolean, default=False)
 
-    catequisando = database.relationship('Catequisando', backref=database.backref('mensagens', lazy=True))
+    catequisando = database.relationship(
+        'Catequisando',
+        backref=database.backref('mensagens', lazy=True, cascade='all, delete-orphan')
+    )
     remetente = database.relationship('Usuario', foreign_keys=[id_remetente])
     destinatario = database.relationship('Usuario', foreign_keys=[id_destinatario])

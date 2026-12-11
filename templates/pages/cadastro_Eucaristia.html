@@ -45,6 +45,7 @@
 <div class="container">
     <div class="card">
         <form class="form" id="form-eucaristia" action="{{ url_for('user.rota_Eucaristia') }}" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             {% if error_message %}
             <div style="background-color: #fee2e2; border: 1px solid #ef4444; color: #991b1b; padding: 30px 20px; border-radius: 12px; margin-bottom: 25px; text-align: center;">
                 <div style="font-size: 40px; margin-bottom: 10px;">🛑</div>

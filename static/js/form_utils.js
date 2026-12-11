@@ -153,7 +153,17 @@ function filtrarEscola(valor) {
     resultado.forEach(nome => {
         const li = document.createElement('li');
         const regex = new RegExp(`(${termos.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-        li.innerHTML = nome.replace(regex, '<strong>$1</strong>');
+        const partes = nome.split(regex);
+        partes.forEach((parte, idx) => {
+            if (!parte) return;
+            if (idx % 2 === 1) {
+                const strong = document.createElement('strong');
+                strong.textContent = parte;
+                li.appendChild(strong);
+            } else {
+                li.appendChild(document.createTextNode(parte));
+            }
+        });
         li.onclick = () => {
             const input = document.getElementById('instituicao_ensino');
             if (input) input.value = nome;

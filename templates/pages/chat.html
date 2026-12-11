@@ -226,6 +226,7 @@
         </div>
 
         <form class="chat-input-area" id="chatForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" name="id_catequisando" value="{{ aluno.id }}">
             <input type="hidden" name="id_destinatario" value="{{ destinatario.id }}">
             <input type="text" class="chat-input" name="texto" id="messageInput" placeholder="Digite sua mensagem aqui..." autocomplete="off">

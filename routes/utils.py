@@ -1,13 +1,24 @@
 import functools
+from datetime import datetime
 from flask import abort
 from flask_login import current_user
-from models import Documento
 
 # Mapeamento de documentos obrigatórios por curso
 DOCS_OBRIGATORIOS = {
     'Eucaristia': ['batismo', 'doc_id', 'foto', 'comprovante'],
     'Crisma': ['foto', 'certidao_nascimento', 'comprovante', 'eucaristia', 'batismo_cert']
 }
+
+def calcular_idade(data_nasc_str):
+    """Calcula a idade em anos completos a partir de uma string YYYY-MM-DD de forma segura."""
+    if not data_nasc_str:
+        return None
+    try:
+        nasc = datetime.strptime(data_nasc_str.strip(), '%Y-%m-%d')
+        hoje = datetime.now()
+        return hoje.year - nasc.year - ((hoje.month, hoje.day) < (nasc.month, nasc.day))
+    except (ValueError, TypeError):
+        return None
 
 def login_required_nivel(niveis_permitidos, lm=None):
     """
@@ -16,18 +27,20 @@ def login_required_nivel(niveis_permitidos, lm=None):
     O Admin (2) sempre tem acesso a tudo.
     """
     if isinstance(niveis_permitidos, int):
-        niveis_permitidos = [niveis_permitidos]
+        permitidos = [niveis_permitidos]
+    else:
+        permitidos = list(niveis_permitidos)
     
     # Admin sempre incluído
-    if 2 not in niveis_permitidos:
-        niveis_permitidos.append(2)
+    if 2 not in permitidos:
+        permitidos.append(2)
 
     def decorator(f):
         @functools.wraps(f)
         def decorated_function(*args, **kwargs):
             if not current_user.is_authenticated:
                 return abort(401) # Ou redirecionar para login
-            if current_user.nivel not in niveis_permitidos:
+            if current_user.nivel not in permitidos:
                 abort(403) 
             return f(*args, **kwargs)
         return decorated_function
@@ -48,8 +61,8 @@ def calcular_status_inscricao(aluno):
     if aluno.status == 'desaprovado':
         return "Divergência na documentação", [aluno.texto_retorno or "Cadastro recusado"]
     
-    # Caso contrário, calcular baseado nos documentos enviados
-    docs = Documento.query.filter_by(id_catequisando=aluno.id).all()
+    # Caso contrário, calcular baseado nos documentos enviados (usa relacionamento para permitir eager loading)
+    docs = list(aluno.documentos)
     docs_status = {d.tipo_documento: d.status for d in docs}
     
     # Clona a lista de obrigatórios para não afetar o dicionário global

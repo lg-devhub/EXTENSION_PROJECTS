@@ -1,7 +1,11 @@
+import hmac
+import logging
 import os
+import secrets
 from dotenv import load_dotenv
-from flask import Flask, render_template, redirect, url_for
-from flask_login import LoginManager
+from flask import Flask, abort, jsonify, redirect, request, send_from_directory, session, url_for
+from flask_login import LoginManager, current_user, login_required
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import generate_password_hash
 
 # Carrega variáveis de ambiente do arquivo .env
@@ -9,7 +13,7 @@ load_dotenv()
 
 # Banco de dados e Modelos
 from database import database
-from models import Usuario
+from models import Catequisando, Documento, Usuario
 
 # Blueprints
 from routes.auth import auth_bp
@@ -22,7 +26,28 @@ from routes.chat import chat_bp
 # ==========================================
 
 app = Flask(__name__)
-app.secret_key = os.getenv('SECRET_KEY', 'catequese-secret-key-super-safe-123')
+
+_is_production = os.getenv('FLASK_ENV') == 'production' or bool(os.getenv('RENDER'))
+_secret_key = os.getenv('SECRET_KEY')
+if not _secret_key:
+    if _is_production:
+        raise RuntimeError("SECRET_KEY não configurada no ambiente de produção.")
+    _secret_key = secrets.token_hex(32)
+    logging.warning("SECRET_KEY não definida no .env; usando chave temporária de desenvolvimento.")
+
+app.secret_key = _secret_key
+
+if _is_production:
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
+    app.config['PREFERRED_URL_SCHEME'] = 'https'
+
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.config['SESSION_COOKIE_SECURE'] = _is_production
+app.config['REMEMBER_COOKIE_HTTPONLY'] = True
+app.config['REMEMBER_COOKIE_SAMESITE'] = 'Lax'
+app.config['REMEMBER_COOKIE_SECURE'] = _is_production
+app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16 MB
 
 uri = os.getenv("DATABASE_URL")
 if uri:
@@ -30,9 +55,15 @@ if uri:
         uri = uri.replace("postgres://", "postgresql://", 1)
     app.config['SQLALCHEMY_DATABASE_URI'] = uri
 else:
-    app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv("DATABASE_URL", 'mysql+pymysql://root:@localhost/database_igreja')
+    if _is_production:
+        raise RuntimeError("DATABASE_URL não configurada no ambiente de produção.")
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:@localhost/database_igreja'
 
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
+    'pool_pre_ping': True,
+    'pool_recycle': 280,
+}
 
 # Inicialização de Extensões
 database.init_app(app)
@@ -45,27 +76,84 @@ def user_loader(id):
     """Carrega o usuário atual para o Flask-Login a partir do ID na sessão."""
     try:
         return database.session.get(Usuario, int(id))
-    except:
+    except (ValueError, TypeError):
         return None
 
-from flask import Flask, render_template, redirect, url_for, send_from_directory
+
+# ==========================================
+# PROTEÇÃO CSRF
+# ==========================================
+
+def generate_csrf_token():
+    """Gera ou recupera o token CSRF vinculado à sessão do usuário."""
+    if 'csrf_token' not in session:
+        session['csrf_token'] = secrets.token_hex(32)
+    return session['csrf_token']
+
+
+@app.context_processor
+def inject_csrf_token():
+    return dict(csrf_token=generate_csrf_token)
+
+
+@app.before_request
+def validate_csrf():
+    """Valida token CSRF em requisições que alteram estado."""
+    if request.method in ('POST', 'PUT', 'PATCH', 'DELETE'):
+        token = session.get('csrf_token')
+        submitted = request.form.get('csrf_token') or request.headers.get('X-CSRFToken')
+        if not token or not submitted or not hmac.compare_digest(str(token), str(submitted)):
+            if request.is_json or '/api/' in request.path or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({'success': False, 'error': 'Token CSRF inválido ou ausente.'}), 400
+            abort(400)
+
+
 @app.route('/uploads/<path:filename>')
 @app.route('/static/uploads/<path:filename>')
+@login_required
 def serve_uploads(filename):
-    """Serve arquivos da pasta de uploads, procurando em múltiplos locais possíveis."""
-    if filename.startswith('uploads/'):
-        filename = filename.replace('uploads/', '', 1)
-        
+    """Serve arquivos da pasta de uploads apenas para usuários autorizados."""
+    clean_name = filename.replace('\\', '/').lstrip('/')
+    if clean_name.startswith('uploads/'):
+        clean_name = clean_name.replace('uploads/', '', 1)
+
+    if not clean_name or '..' in clean_name.split('/'):
+        abort(403)
+
+    # Controle de acesso por nível e propriedade do arquivo
+    if current_user.nivel != 2:
+        if clean_name.startswith('cronogramas/'):
+            pass  # Cronogramas são acessíveis a usuários autenticados
+        else:
+            first_seg = clean_name.split('/', 1)[0]
+            aluno = None
+            if first_seg.isdigit():
+                aluno = database.session.get(Catequisando, int(first_seg))
+            else:
+                doc = Documento.query.filter(
+                    Documento.caminho_arquivo.in_([clean_name, f"uploads/{clean_name}"])
+                ).first()
+                if doc:
+                    aluno = database.session.get(Catequisando, doc.id_catequisando)
+            if not aluno:
+                abort(404)
+            if current_user.nivel == 1 and aluno.id_usuario != current_user.id:
+                abort(403)
+            if current_user.nivel == 3 and (not aluno.turma or aluno.turma.id_professor != current_user.id):
+                abort(403)
+
     # Lista de locais para procurar o arquivo (Raiz ou dentro de Static)
     locais = [
         os.path.join(app.root_path, 'uploads'),
         os.path.join(app.root_path, 'static', 'uploads')
     ]
-    
+
     for diretorio in locais:
-        if os.path.exists(os.path.join(diretorio, filename)):
-            return send_from_directory(diretorio, filename)
-            
+        real_dir = os.path.realpath(diretorio)
+        real_target = os.path.realpath(os.path.join(real_dir, clean_name))
+        if real_target.startswith(real_dir + os.sep) and os.path.isfile(real_target):
+            return send_from_directory(real_dir, clean_name)
+
     return "Arquivo não encontrado.", 404
 
 # ==========================================
@@ -74,15 +162,14 @@ def serve_uploads(filename):
 
 @app.after_request
 def add_security_headers(response):
-    """
-    Previne que as páginas do dashboard sejam armazenadas em cache no navegador.
-    Garante que se o usuário deslogar e clicar em 'Voltar', o navegador seja 
-    forçado a requisitar a página do servidor de novo, que por sua vez redirecionará
-    para a tela de login devido à ausência de sessão ativa.
-    """
-    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate, max-age=0"
-    response.headers["Pragma"] = "no-cache"
-    response.headers["Expires"] = "0"
+    """Adiciona cabeçalhos de segurança HTTP e previne cache de páginas autenticadas."""
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if request.endpoint != 'static':
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
     return response
 
 # ==========================================
@@ -104,39 +191,60 @@ def unauthorized(e):
     return redirect(url_for('auth.home'))
 
 
+@app.errorhandler(403)
+def forbidden(e):
+    return "Acesso negado.", 403
+
+
+@app.errorhandler(404)
+def not_found(e):
+    return "Página não encontrada.", 404
+
+
+@app.errorhandler(500)
+def internal_error(e):
+    database.session.rollback()
+    return "Erro interno do servidor.", 500
+
+
 # ==========================================
 # INICIALIZAÇÃO E SETUP DO ADMIN
 # ==========================================
 
-def setup_admin():  
-    """Cria ou força a atualização da conta administrativa principal baseada nas variáveis de ambiente."""
-    admin_email = os.getenv('ADMIN_EMAIL', 'sistemacatequese@gmail.com')
-    admin_username = os.getenv('ADMIN_USERNAME', 'Elen')
-    admin_password = os.getenv('ADMIN_PASSWORD', 'Catequese963!')
-    
-    # Busca por e-mail OU pelo código fixo "1111" para evitar duplicidade ou bloqueios
+def setup_admin():
+    """Cria a conta administrativa inicial se ADMIN_EMAIL e ADMIN_PASSWORD estiverem no ambiente."""
+    admin_email = os.getenv('ADMIN_EMAIL')
+    admin_username = os.getenv('ADMIN_USERNAME', 'Administrador')
+    admin_password = os.getenv('ADMIN_PASSWORD')
+    force_reset = os.getenv('ADMIN_FORCE_RESET', 'false').lower() in ('1', 'true', 'yes')
+
+    if not admin_email or not admin_password:
+        logging.info("ADMIN_EMAIL ou ADMIN_PASSWORD não configurados; setup automático do admin ignorado.")
+        return
+
+    # Busca por e-mail OU pelo código fixo "1111" para evitar duplicidade
     admin = Usuario.query.filter((Usuario.email == admin_email) | (Usuario.codigo == "1111")).first()
-    
+
     if not admin:
-        # Se não existe em nenhum lugar, cria do zero
         admin = Usuario(
-            nome=admin_username, 
-            email=admin_email, 
-            senha=generate_password_hash(admin_password), 
+            nome=admin_username,
+            email=admin_email,
+            senha=generate_password_hash(admin_password),
             codigo="1111",
             nivel=2
         )
         database.session.add(admin)
         print(f">>> SETUP: Criando nova conta admin mestre: {admin_email}")
-    else:
-        # Se encontrou (pelo e-mail ou código), reseta TUDO para os valores do ambiente
+    elif force_reset:
         admin.nome = admin_username
         admin.email = admin_email
         admin.codigo = "1111"
         admin.nivel = 2
         admin.senha = generate_password_hash(admin_password)
-        print(f">>> SETUP: Credenciais do admin {admin_email} sincronizadas/resetadas.")
-    
+        print(f">>> SETUP: Credenciais do admin {admin_email} sincronizadas via ADMIN_FORCE_RESET.")
+    else:
+        return
+
     try:
         database.session.commit()
     except Exception as e:
@@ -162,6 +270,7 @@ def check_db_updates():
         
         database.session.commit()
     except Exception as e:
+        database.session.rollback()
         print(f">>> ERRO NA MIGRAÇÃO: {e}")
 
 # Inicialização do Banco de Dados (Garante criação de tabelas no Render/Produção)
@@ -174,4 +283,5 @@ with app.app_context():
         print(f"Erro na inicialização do banco: {e}")
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    debug_mode = os.getenv('FLASK_DEBUG', 'false').lower() in ('1', 'true', 'yes')
+    app.run(debug=debug_mode)
