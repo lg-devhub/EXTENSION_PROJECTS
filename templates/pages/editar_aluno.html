@@ -99,6 +99,7 @@
                         <input id="telefone_responsavel" name="telefone_responsavel" type="text" value="{{ responsavel.telefone_responsavel if responsavel else '' }}" required>
                     </div>
                 </div>
+                <div class="form-group"><label>E-mail do responsável *</label><input type="email" name="email_responsavel" value="{{ responsavel.email_responsavel if responsavel else current_user.email }}" required></div>
             </div>
 
             <div class="section">
@@ -156,7 +157,7 @@
                             </div>
                             {% if doc_obj %}
                                 <span class="doc-status-indicator status-{{ doc_obj.status }}">
-                                    {% if doc_obj.status == 'aprovado' %}Aprovado
+                                    {% if doc_obj.status|lower == 'aprovado' %}Aprovado
                                     {% elif doc_obj.status == 'desaprovado' %}Recusado
                                     {% elif doc_obj.status == 'pendencia' %}Pendente
                                     {% else %}Em Análise

@@ -73,6 +73,8 @@ class Catequisando(database.Model):
     __tablename__ = 'catequisandos'
     id = database.Column(database.Integer, primary_key=True)
     id_usuario = database.Column(database.Integer, database.ForeignKey('usuarios.id'), nullable=False, index=True)
+    id_responsavel = database.Column(database.Integer, database.ForeignKey("responsavel.id"), nullable=True, index=True)
+    responsavel_inscricao = database.relationship("Responsavel")
     nome = database.Column(database.String(100), nullable=False)
     data_cadastro = database.Column(database.Date, nullable=False, default=_utcnow_naive)
     idade = database.Column(database.String(150), nullable=False) # Data de nascimento formatada
@@ -93,6 +95,9 @@ class Catequisando(database.Model):
         backref=database.backref('catequisandos', lazy=True, cascade='all, delete-orphan')
     )
     turma = database.relationship('Turma', backref=database.backref('alunos', lazy=True))
+
+    def get_responsavel(self):
+        return self.responsavel_inscricao or Responsavel.query.filter_by(id_usuario=self.id_usuario).order_by(Responsavel.id).first()
 
     def get_foto_url(self):
         """Retorna o caminho ou link da foto de perfil se existir."""
@@ -116,6 +121,9 @@ class Catequisando(database.Model):
                         # Se falhar o current_app (ex: fora de contexto), tenta caminho relativo básico
                         if os.path.exists(os.path.join('static', 'uploads', clean_path)):
                             return clean_path
+
+                if path_local and not path_local.startswith('http'):
+                    return path_local
 
                 # Prioridade 2: Link do Google Drive
                 link_drive = getattr(doc, 'link_drive', None) or (doc.caminho_arquivo if doc.caminho_arquivo.startswith('http') else None)

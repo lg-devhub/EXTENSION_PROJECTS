@@ -18,7 +18,10 @@
                         init.headers = headers;
                     }
                 }
-                return origFetch.call(this, input, init);
+                return origFetch.call(this, input, init).catch(error => {
+                    if (!['GET','HEAD'].includes(method)) alert('Não foi possível concluir a operação. Verifique sua conexão e tente novamente.');
+                    throw error;
+                });
             };
         })();
     </script>
@@ -26,11 +29,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_v2.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/dark_mode.css') }}">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/icons-local.css') }}">
     {% block extra_css %}{% endblock %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/portal.css') }}">
 </head>
 
-<body>
+<body class="portal">
 
     <!-- Overlay para Mobile -->
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
@@ -38,7 +42,7 @@
     <!-- Mobile Header Premium (só aparece em telas <= 1024px via CSS) -->
     <header class="mobile-header-premium">
         <div class="mhp-left">
-            <button class="mhp-menu-btn" id="menuToggle"><i class='bx bx-menu'></i></button>
+            <button class="mhp-menu-btn" id="menuToggle" aria-label="Abrir navegação" aria-expanded="false"><i class='bx bx-menu'></i></button>
             <div class="mhp-brand">
                 <img src="{{ url_for('static', filename='img/iconeparoquia.png') }}" alt="Logo">
                 <div>
@@ -86,7 +90,8 @@
             </div>
         </div>
 
-        <nav class="nav-menu">
+        <nav class="nav-menu" aria-label="Menu principal">
+            <span class="nav-section">Portal da catequese</span>
             <a href="{{ url_for('admin.dashboard') }}" class="nav-item {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
                 <i class='bx bxs-dashboard blue'></i> Início
             </a>
@@ -147,6 +152,9 @@
             </a>
         </header>
 
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}<div role="status" class="portal-flash {{ category }}">{{ message }}</div>{% endfor %}
+        {% endwith %}
         {% block content %}{% endblock %}
     </main>
 
@@ -160,6 +168,7 @@
 
     function toggleMenu() {
         sidebar.classList.toggle('open');
+        menuToggle?.setAttribute('aria-expanded', sidebar.classList.contains('open'));
         overlay.classList.toggle('visible');
     }
 
@@ -177,7 +186,7 @@
         <p>Você deseja realmente sair da sua conta e encerrar a sessão atual?</p>
         <div class="logout-modal-actions">
             <button id="btnConfirmLogoutCancel" class="logout-btn logout-btn-cancel">Cancelar</button>
-            <a href="{{ url_for('auth.logout') }}" id="btnConfirmLogoutOk" class="logout-btn logout-btn-confirm">Sair</a>
+            <form method="post" action="{{ url_for('auth.logout') }}" id="btnConfirmLogoutOk" style="flex:1"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="logout-btn logout-btn-confirm" style="width:100%">Sair</button></form>
         </div>
     </div>
 </div>

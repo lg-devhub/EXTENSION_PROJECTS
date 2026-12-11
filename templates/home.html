@@ -11,10 +11,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700&display=swap" rel="stylesheet">
   
   <!-- Font Awesome para Ícones -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/icons-local.css') }}">
   
   <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
-  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/icons-local.css') }}">
   <style>
     /* Modal Acesso Bloqueado */
     .modal-access {
@@ -207,8 +207,8 @@
         </div>
 
         <div class="options">
-          <label><input type="checkbox"> Lembrar de mim</label>
-          <a href="#" class="forgot-link">Esqueceu sua senha?</a>
+          <label><input type="checkbox" name="lembrar"> Lembrar de mim</label>
+          <span class="forgot-link" title="Solicite apoio da secretaria para recuperar o acesso.">Dúvidas? Procure a secretaria.</span>
         </div>
 
         <button type="submit" class="btn primary">

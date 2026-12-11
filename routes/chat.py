@@ -18,6 +18,8 @@ def _resolver_destinatario_chat(aluno):
         destinatario_id = aluno.turma.id_professor if aluno.turma else None
         return destinatario_id, None
     if current_user.nivel == 3:
+        if aluno.status != 'Aprovado':
+            abort(403)
         if not aluno.turma or aluno.turma.id_professor != current_user.id:
             abort(403)
         return aluno.id_usuario, None
@@ -67,7 +69,7 @@ def abrir_chat(id_catequisando):
     if not destinatario_id:
         return "Erro: Turma sem professor atribuído ainda.", 400
 
-    mensagens = Mensagem.query.filter_by(id_catequisando=id_catequisando).order_by(Mensagem.data_envio.asc()).all()
+    mensagens = Mensagem.query.filter_by(id_catequisando=id_catequisando).filter(Mensagem.id_remetente.in_([current_user.id, destinatario_id]), Mensagem.id_destinatario.in_([current_user.id, destinatario_id])).order_by(Mensagem.data_envio.asc()).all()
 
     # Marcar mensagens como lidas ao abrir o chat
     Mensagem.query.filter_by(

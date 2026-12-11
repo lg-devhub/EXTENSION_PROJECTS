@@ -21,6 +21,12 @@ from functions.google_drive import buscar_ou_criar_pasta, upload_arquivo, PASTA_
 from functions.eucaristia_Cadastro import formatar_nome_arquivo
 
 
+def _safe_csv(value):
+    if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
+        return chr(39) + value
+    return value
+
+
 def gerar_csv_alunos(alunos_com_dados, curso, ano):
     """
     Gera um arquivo CSV consolidado com todos os alunos de um determinado curso.
@@ -45,14 +51,14 @@ def gerar_csv_alunos(alunos_com_dados, curso, ano):
             if aluno.curso != curso:
                 continue
 
-            writer.writerow([
+            writer.writerow([_safe_csv(v) for v in [
                 aluno.id, aluno.nome, aluno.idade, aluno.cpf or '', aluno.rg or '', aluno.curso, aluno.batizado or '',
                 aluno.instituicao_ensino or '', aluno.serie_ano_grau or '', aluno.telefone_aluno or '', aluno.observacoes or '',
                 resp.nome_responsavel if resp else '', resp.cpf_responsavel if resp else '', 
                 resp.telefone_responsavel if resp else '', resp.email_responsavel if resp else '',
                 end.endereco if end else '', end.bairro if end else '', 
                 end.cidade if end else '', end.estado if end else '', end.cep if end else ''
-            ])
+            ]])
         
         return f.name
 
@@ -119,7 +125,7 @@ def arquivar_ano(ano, alunos_aprovados_com_dados):
             resultado['erros'].append(msg)
 
     # Ajusta o total para refletir que agora o objetivo são as planilhas consolidadas
-    resultado['total'] = sum(1 for p in pastas_ano.values() if p)
+    resultado['total'] = len({item['aluno'].curso for item in alunos_aprovados_com_dados})
     
     return resultado
 
@@ -138,9 +144,9 @@ def resetar_banco_letivo(database, models):
         # Ordem importa por causa das FKs
         database.session.query(models.Mensagem).delete()
         database.session.query(models.Documento).delete()
+        database.session.query(models.Catequisando).delete()
         database.session.query(models.Endereco).delete()
         database.session.query(models.Responsavel).delete()
-        database.session.query(models.Catequisando).delete()
         database.session.query(models.Turma).delete()
         database.session.query(models.Comunicado).delete()
         database.session.query(models.Cronograma).delete()

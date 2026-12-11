@@ -312,7 +312,7 @@ def api_instituicoes():
         .filter(Catequisando.instituicao_ensino != None)\
         .filter(Catequisando.instituicao_ensino != '')\
         .distinct().all()
-    do_banco = [r[0].strip() for r in registros if r[0] and r[0].strip()]
+    do_banco = [r[0].strip() for r in registros if r[0] and r[0].strip()] if current_user.nivel == 2 else []
 
     # ── 3. Overpass (cache 24h por nível) ────────────────────────────────────
     CACHE_TTL = 86400
@@ -393,8 +393,10 @@ def mural_post():
     destinatario = request.form.get('destinatario', 'todos')
     titulo = request.form.get('titulo', '').strip()
     
-    if not titulo:
-        return redirect(url_for('admin.mural'))
+    if not titulo or len(titulo) > 200 or destinatario not in ('todos', 'usuarios', 'professores') or contexto not in ('comunicados', 'cronograma'):
+        abort(400)
+    if contexto == 'comunicados' or request.form.get('tipo_item', 'texto') == 'texto':
+        if not request.form.get('conteudo', '').strip(): abort(400)
 
     if contexto == 'comunicados':
         conteudo = request.form.get('conteudo', '').strip()
@@ -411,12 +413,14 @@ def mural_post():
             database.session.add(novo)
         else:
             arquivo = request.files.get('arquivo')
-            if arquivo and arquivo.filename and arquivo_valido(arquivo.filename):
+            from routes.validation import validar_arquivo
+            if not arquivo or not arquivo.filename or not validar_arquivo(arquivo): abort(400)
+            if arquivo:
                 ext = os.path.splitext(arquivo.filename)[1].lower()
                 # Salva em static/uploads para compatibilidade com o interceptor
-                upload_dir = os.path.join(current_app.root_path, 'static', 'uploads', 'cronogramas')
+                upload_dir = os.path.join(current_app.config['UPLOAD_FOLDER'], 'cronogramas')
                 os.makedirs(upload_dir, exist_ok=True)
-                nome_arquivo = f"crono_{int(time.time())}{ext}"
+                nome_arquivo = f"crono_{os.urandom(8).hex()}{ext}"
                 arquivo.save(os.path.join(upload_dir, nome_arquivo))
                 
                 novo = Cronograma(curso=curso, destinatario=destinatario, titulo=titulo, tipo='arquivo', 
@@ -438,15 +442,11 @@ def deletar_comunicado(id):
 @login_required_nivel(2)
 def deletar_cronograma(id):
     item = Cronograma.query.get_or_404(id)
-    if item.caminho_arquivo:
-        # Tenta remover o arquivo físico
-        try:
-            caminho_fisico = os.path.join(os.getcwd(), 'static', item.caminho_arquivo)
-            if os.path.exists(caminho_fisico): os.remove(caminho_fisico)
-        except: pass
-    
+    caminho = item.caminho_arquivo
     database.session.delete(item)
     database.session.commit()
+    if caminho:
+        remover_arquivo_local(caminho)
     return redirect(url_for('admin.mural'))
 
 @admin_bp.route('/admin/turmas', methods=['GET'])
@@ -484,15 +484,20 @@ def turmas():
 def api_create_turma():
     data = request.get_json(silent=True) or {}
     nome = (data.get('nome') or '').strip()
-    if not nome:
-        return jsonify({'success': False, 'message': 'Nome da turma é obrigatório.'}), 400
+    if not nome or len(nome) > 100:
+        return jsonify({'success': False, 'message': 'Informe um nome de turma com até 100 caracteres.'}), 400
     tipo_bruto = data.get('tipo')
     tipo_map = {'eucaristia': 'Eucaristia', 'crisma_jovem': 'Crisma Jovem', 'crisma_adulto': 'Crisma Adulto'}
-    tipo_formatado = tipo_map.get(tipo_bruto, 'Eucaristia')
+    tipo_formatado = tipo_map.get(tipo_bruto)
+    if not tipo_formatado:
+        return jsonify({'success': False, 'message': 'Curso inválido.'}), 400
     try:
-        capacidade = max(1, int(data.get('capacidade', 15)))
+        capacidade = int(data.get('capacidade', 15))
+        if capacidade < 1: raise ValueError
     except (ValueError, TypeError):
-        capacidade = 15
+        return jsonify({'success': False, 'message': 'Capacidade inválida.'}), 400
+    if data.get('id_professor') and not Usuario.query.filter_by(id=data['id_professor'], nivel=3).first():
+        return jsonify({'success': False, 'message': 'Catequista inválido.'}), 400
 
     nova = Turma(nome=nome, tipo=tipo_formatado,
                  capacidade=capacidade, id_professor=data.get('id_professor') or None)
@@ -509,10 +514,14 @@ def api_update_turma(id):
         turma.nome = data['nome'].strip()
     if 'capacidade' in data:
         try:
-            turma.capacidade = max(1, int(data['capacidade']))
+            capacidade = int(data['capacidade'])
+            if capacidade < max(1, len(turma.alunos)): raise ValueError
+            turma.capacidade = capacidade
         except (ValueError, TypeError):
             return jsonify({'success': False, 'message': 'Capacidade inválida.'}), 400
     if 'id_professor' in data:
+        if data['id_professor'] and not Usuario.query.filter_by(id=data['id_professor'], nivel=3).first():
+            return jsonify({'success': False, 'message': 'Catequista inválido.'}), 400
         turma.id_professor = data['id_professor'] or None
     database.session.commit()
     return jsonify({'success': True})
@@ -529,7 +538,7 @@ def api_delete_turma(id):
 @admin_bp.route('/admin/turmas/api/move_student', methods=['POST'])
 @login_required_nivel(2)
 def api_move_student():
-    data = request.json
+    data = request.get_json(silent=True) or {}
     aluno_id = data.get('aluno_id')
     turma_id = data.get('turma_id')
     
@@ -539,6 +548,12 @@ def api_move_student():
     
     if turma_id:
         turma = Turma.query.get_or_404(turma_id)
+        if aluno.id_turma == turma.id:
+            return jsonify({'success': True})
+        idade = calcular_idade(aluno.idade)
+        tipo = 'Eucaristia' if aluno.curso == 'Eucaristia' else ('Crisma Jovem' if idade is not None and idade < 18 else 'Crisma Adulto')
+        if aluno.status != 'Aprovado' or turma.tipo != tipo or idade is None:
+            return jsonify({'success': False, 'message': 'Aluno não aprovado ou turma incompatível.'}), 400
         if len(turma.alunos) >= turma.capacidade:
             return jsonify({'success': False, 'message': 'Turma lotada!'})
         
@@ -608,7 +623,7 @@ def api_auto_distribute():
         if possiveis:
             # Escolhe a turma com mais vagas sobrando
             escolhida = max(possiveis, key=lambda t: t.capacidade - len(t.alunos))
-            aluno.id_turma = escolhida.id
+            aluno.turma = escolhida
             distribuidos += 1
             
             # Atualiza o rastreamento em memória para o próximo aluno no loop
@@ -654,8 +669,8 @@ def _listar_alunos_por_curso(curso):
     for a in alunos:
         status_texto, _ = calcular_status_inscricao(a)
         a.status_label = status_texto
-        a.status = status_map.get(status_texto, 'analise')
-        a.responsavel = responsaveis_map.get(a.id_usuario, '—')
+        a.status_display = status_map.get(status_texto, 'analise')
+        a.responsavel = a.get_responsavel().nome_responsavel if a.get_responsavel() else '—'
     return alunos
 
 @admin_bp.route('/admin/alunos_catequese')
@@ -675,7 +690,7 @@ def crismandos():
 def visualizar_ficha(id):
     
     aluno = Catequisando.query.get_or_404(id)
-    resp = Responsavel.query.filter_by(id_usuario=aluno.id_usuario).first()
+    resp = aluno.get_responsavel()
     end = Endereco.query.filter_by(id_responsavel=resp.id).first() if resp else None
     docs = Documento.query.filter_by(id_catequisando=aluno.id).all()
     return render_template('pages/ver_Ficha.html', aluno=aluno, responsavel=resp, endereco=end, documentos=docs)
@@ -686,15 +701,18 @@ def finalizar_ficha(id):
     """Finaliza a avaliação do cadastro pelo coordenador (Aprovar/Recusar/Pendência)."""
     aluno = Catequisando.query.get_or_404(id)
     acao = request.form.get('acao')
-    aluno.texto_retorno = request.form.get('texto_retorno')
+    if acao not in ('aprovar', 'pendencia', 'desaprovado'):
+        abort(400)
+    aluno.texto_retorno = request.form.get('texto_retorno', '').strip()
+    if acao != 'aprovar' and not aluno.texto_retorno:
+        abort(400)
     
     if acao == 'aprovar':
         aluno.status = 'Aprovado'
-        # Tenta alocar automaticamente em uma turma ao aprovar
-        from routes.user import user_bp # Import circular mitigado por escopo local ou helper
-        # Aqui podemos chamar uma função utilitária de alocação
+        pass
     else:
-        aluno.status = acao # 'pendencia' ou 'desaprovado'
+        aluno.status = acao
+        aluno.id_turma = None
         
     database.session.commit()
     return redirect(url_for('admin.alunos_catequese' if aluno.curso == 'Eucaristia' else 'admin.crismandos'))
@@ -710,29 +728,28 @@ def atualizar_documento_status(id):
 
     payload = request.get_json(silent=True) or {}
     novo_status = payload.get('status')
-    if novo_status not in ('Aprovado', 'analise', 'pendencia', 'desaprovado'):
+    if novo_status not in ('aprovado', 'Aprovado', 'analise', 'pendencia', 'desaprovado'):
         return jsonify({'success': False, 'message': 'Status inválido.'}), 400
     
-    doc.status = novo_status
+    doc.status = novo_status.lower()
+    if doc.status != 'aprovado' and aluno.status == 'Aprovado':
+        aluno.status = 'analise'
+        aluno.id_turma = None
     database.session.commit()
     
-    status_texto, _ = calcular_status_inscricao(aluno)
-    aluno.status = status_texto
-    database.session.commit()
-    
-    if novo_status == 'Aprovado' and doc.caminho_arquivo and not doc.caminho_arquivo.startswith('http'):
+    if novo_status.lower() == 'aprovado' and doc.caminho_arquivo and not doc.caminho_arquivo.startswith('http'):
         # Fluxo de upload para Google Drive com validação de caminho
         try:
             raiz = PASTA_EUCARISTIA_ID if aluno.curso == 'Eucaristia' else PASTA_CRISMA_ID
             p_final = buscar_ou_criar_pasta(f"{aluno.id}_{formatar_nome_arquivo(aluno.nome)}", 
                                            buscar_ou_criar_pasta(str(datetime.now().year), raiz))
             
-            static_dir = os.path.realpath(os.path.join(current_app.root_path, 'static'))
-            caminho_local = os.path.realpath(os.path.join(static_dir, doc.caminho_arquivo.lstrip('/')))
+            static_dir = os.path.realpath(current_app.config['UPLOAD_FOLDER'])
+            caminho_local = os.path.realpath(os.path.join(static_dir, doc.caminho_arquivo.removeprefix('uploads/')))
             if caminho_local.startswith(static_dir + os.sep) and os.path.isfile(caminho_local):
                 nome_drive = f"{doc.tipo_documento}_{formatar_nome_arquivo(aluno.nome)}.{doc.caminho_arquivo.split('.')[-1]}"
                 res = upload_arquivo(caminho_local, nome_drive, p_final)
-                if res: doc.caminho_arquivo = res.get('webViewLink')
+                if res: doc.link_drive = res.get('webViewLink')
                 database.session.commit()
         except Exception:
             current_app.logger.exception("Erro ao enviar documento aprovado para o Google Drive")
@@ -776,6 +793,8 @@ def salvar_limites():
     for k, v in data.items():
         if k not in chaves_permitidas:
             continue
+        if not str(v).isdigit():
+            return jsonify({'success': False, 'message': 'Informe limites inteiros não negativos.'}), 400
         c = Configuracao.query.filter_by(chave=k).first()
         if c: c.valor = str(v)
         else: database.session.add(Configuracao(chave=k, valor=str(v)))
@@ -815,7 +834,7 @@ def adicionar_membro():
 
     if nivel not in (1, 3):
         return jsonify({"success": False, "message": "Nível não permitido por esta rota"}), 403
-    if not nome or not email or len(senha) < 6:
+    if not nome or len(nome) > 100 or not email or '@' not in email or len(email) > 150 or len(senha) < 6:
         return jsonify({"success": False, "message": "Preencha nome, e-mail e senha (mín. 6 caracteres)"}), 400
     if Usuario.query.filter_by(email=email).first():
         return jsonify({"success": False, "message": "Email já cadastrado"}), 400
@@ -834,6 +853,8 @@ def deletar_membro(id):
     if user.nivel == 2: # Segurança: Não deixa deletar admin por aqui
         return jsonify({"success": False, "message": "Não é possível deletar um administrador."}), 403
     
+    if user.catequisandos or user.turmas_como_professor or Mensagem.query.filter((Mensagem.id_remetente == id) | (Mensagem.id_destinatario == id)).first():
+        return jsonify(success=False, message='Desvincule as turmas e inscrições antes de excluir o usuário.'), 409
     database.session.delete(user)
     database.session.commit()
     return jsonify({"success": True})
@@ -850,7 +871,11 @@ def fechar_ano():
     from functions.year_closing import arquivar_ano, resetar_banco_letivo
     import models as models_module
 
+    if (request.get_json(silent=True) or {}).get('confirmacao') != 'CONFIRMAR':
+        return jsonify(success=False, message='Confirmação obrigatória.'), 400
     ano = datetime.now().year
+    if Catequisando.query.filter(Catequisando.status != 'Aprovado').first():
+        return jsonify(success=False, message='Finalize as inscrições pendentes antes de encerrar o ano.'), 409
     
     # Coleta apenas alunos aprovados com eager loading de documentos
     alunos_aprovados = Catequisando.query.options(
@@ -873,7 +898,7 @@ def fechar_ano():
 
     alunos_com_dados = []
     for aluno in alunos_aprovados:
-        responsavel = resp_map.get(aluno.id_usuario)
+        responsavel = aluno.get_responsavel()
         endereco = end_map.get(responsavel.id) if responsavel else None
         alunos_com_dados.append({
             'aluno': aluno,
@@ -886,10 +911,10 @@ def fechar_ano():
     resultado = arquivar_ano(ano, alunos_com_dados)
 
     # Só reseta se pelo menos um upload foi bem-sucedido OU não há erros críticos
-    if resultado['sucesso'] == 0 and resultado['total'] > 0:
+    if resultado['total'] == 0 or resultado['sucesso'] != resultado['total'] or resultado['erros']:
         return jsonify({
             'success': False,
-            'message': 'Nenhuma ficha foi arquivada. Verifique a conexão com o Google Drive.',
+            'message': 'Arquivamento incompleto. Nenhum dado foi excluído.',
             'erros': resultado['erros']
         })
 
@@ -916,6 +941,8 @@ def fechar_ano():
 @login_required_nivel(2)
 def reset_banco_secreto():
     """Rota administrativa (somente POST) para recriar o esquema do banco."""
+    if os.getenv("ENABLE_WEB_RESET") != "true":
+        abort(403)
     admin_email = os.getenv('ADMIN_EMAIL')
     admin_username = os.getenv('ADMIN_USERNAME', 'Administrador')
     admin_password = os.getenv('ADMIN_PASSWORD')
@@ -965,3 +992,37 @@ def reset_banco_secreto():
         database.session.rollback()
         current_app.logger.exception("Erro ao resetar banco")
         return "<h1>❌ Erro ao resetar o banco de dados.</h1>", 500
+
+def remover_arquivo_local(caminho):
+    if not caminho or not caminho.startswith('uploads/'):
+        return
+    relativo = caminho.removeprefix('uploads/')
+    for base in (current_app.config['UPLOAD_FOLDER'], os.path.join(current_app.root_path,'static','uploads')):
+        raiz = os.path.realpath(base)
+        alvo = os.path.realpath(os.path.join(raiz, relativo))
+        if alvo.startswith(raiz + os.sep) and os.path.isfile(alvo):
+            try:
+                os.remove(alvo)
+            except OSError:
+                current_app.logger.warning('Não foi possível remover um anexo local excluído.')
+
+
+@admin_bp.route('/admin/alunos/excluir/<int:id>', methods=['POST'])
+@login_required_nivel(2)
+def excluir_aluno(id):
+    aluno = database.session.get(Catequisando, id)
+    if not aluno: abort(404)
+    curso = aluno.curso
+    resp = aluno.responsavel_inscricao
+    caminhos = [doc.caminho_arquivo for doc in aluno.documentos]
+    database.session.delete(aluno)
+    database.session.flush()
+    if resp and not Catequisando.query.filter_by(id_responsavel=resp.id).first():
+        database.session.delete(resp)
+    database.session.commit()
+    from flask import flash
+    for caminho in caminhos:
+        if not Documento.query.filter_by(caminho_arquivo=caminho).first():
+            remover_arquivo_local(caminho)
+    flash('Inscrição excluída do sistema.', 'success')
+    return redirect(url_for('admin.alunos_catequese' if curso == 'Eucaristia' else 'admin.crismandos'))

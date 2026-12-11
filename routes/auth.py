@@ -65,7 +65,8 @@ def home():
                 if config and config.valor == 'false':
                     return render_template('home.html', acesso_bloqueado=True)
 
-            login_user(user)
+            session.clear()
+            login_user(user, remember=bool(request.form.get("lembrar")))
 
             # Redirecionamento baseado no nivel de permissao
             if user.nivel == 2:
@@ -79,11 +80,13 @@ def home():
 
     return render_template('home.html', erro=erro)
 
-@auth_bp.route('/logout')
+@auth_bp.route('/logout', methods=['POST'])
 @login_required
 def logout():
     """Encerra a sessão do usuário e retorna para a home."""
     logout_user()
+    session.clear()
+    session["_remember"] = "clear"
     return redirect(url_for('auth.home'))
 
 @auth_bp.route('/registrar', methods=['GET', 'POST'])
@@ -100,7 +103,7 @@ def rota_registrar():
         senha = request.form.get('senha') or ''
         confirmar_senha = request.form.get('confirmar_senha') or ''
 
-        if not nome or not email or '@' not in email:
+        if not nome or len(nome) > 100 or not email or '@' not in email or len(email) > 150:
             return render_template('pages/registro.html', erro='Preencha nome e um e-mail válido.')
 
         if len(senha) < 6:
@@ -141,7 +144,7 @@ def google_login_professor():
 def google_login():
     """Inicia o fluxo de login com o Google."""
     if not GOOGLE_CLIENT_ID or not GOOGLE_CLIENT_SECRET:
-        return "Configuração do Google ausente no .env", 500
+        return redirect(url_for("auth.home", erro="Login Google indisponível. Entre com e-mail e senha."))
 
     flow = Flow.from_client_config(
         client_config={
@@ -201,6 +204,8 @@ def google_callback():
         
         google_id = id_info.get('sub')
         email = (id_info.get('email') or '').strip().lower()
+        if not google_id or not email or not id_info.get('email_verified'):
+            raise ValueError('Identidade Google não verificada')
         nome = id_info.get('name') or 'Usuário Google'
         foto = id_info.get('picture')
         
@@ -210,6 +215,12 @@ def google_callback():
         # Verifica se o usuário já existe na base de dados (por Google ID ou por E-mail)
         user = Usuario.query.filter((Usuario.google_id == google_id) | (Usuario.email == email)).first()
         
+        from models import Configuracao
+        config = Configuracao.query.filter_by(chave='acesso_liberado').first()
+        if not is_prof_invite and (not user or user.nivel == 1) and config and config.valor == 'false':
+            return redirect(url_for('auth.home', erro='Acesso temporariamente fechado.'))
+        if user and user.google_id and user.google_id != google_id:
+            raise ValueError('Conta Google divergente')
         if not user:
             nivel_final = 3 if is_prof_invite else 1
             user = Usuario(

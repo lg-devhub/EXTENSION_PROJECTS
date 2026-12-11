@@ -4,7 +4,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/verificar_situacao.css') }}">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/icons-local.css') }}">
 <style>
     /* Ajustes específicos */
     .header-section { margin-bottom: 20px; }
@@ -65,7 +65,7 @@
                     {% if foto_perfil %}
                         <img src="{{ url_for('serve_uploads', filename=foto_perfil) if not foto_perfil.startswith('http') else foto_perfil }}" alt="{{ aluno.nome }}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
                     {% else %}
-                        <img src="https://ui-avatars.com/api/?name={{ aluno.nome|urlencode }}&background=eef2f7&color=2563eb" alt="{{ aluno.nome }}">
+                        <span class="local-avatar">{{ aluno.nome[0]|upper }}</span>
                     {% endif %}
                 </div>
                 <div class="student-details">
@@ -77,15 +77,15 @@
             <div class="student-actions">
                 {% set badge_class = 'yellow' %}
                 {% set dot_color = 'dot-yellow' %}
-                {% set badge_name = aluno.status %}
+                {% set badge_name = aluno.status_label %}
                 
-                {% if aluno.status == 'Aprovado' %}
+                {% if aluno.status_label == 'Aprovado' %}
                     {% set badge_class = 'green' %}
                     {% set dot_color = 'dot-green' %}
-                {% elif aluno.status == 'Pendente' %}
+                {% elif aluno.status_label == 'Pendente' %}
                     {% set badge_class = 'blue' %}
                     {% set dot_color = 'dot-blue' %}
-                {% elif aluno.status == 'Divergência na documentação' %}
+                {% elif aluno.status_label == 'Divergência na documentação' %}
                     {% set badge_class = 'red' %}
                     {% set dot_color = 'dot-red' %}
                 {% endif %}

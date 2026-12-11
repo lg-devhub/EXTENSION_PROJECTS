@@ -1,4 +1,4 @@
-from flask import render_template, request, redirect, url_for, current_app
+from flask import render_template, request, redirect, url_for, current_app, flash
 from flask_login import current_user
 from database import database
 from models import Catequisando, Endereco, Responsavel, Configuracao, Documento
@@ -16,17 +16,6 @@ def formatar_nome_arquivo(nome):
     nome = unicodedata.normalize('NFKD', nome).encode('ascii', 'ignore').decode('ascii')
     nome = re.sub(r'[^a-z0-9_]', '_', nome)
     return nome or 'arquivo'
-
-# ==========================================
-# UTILITÁRIOS DE ARQUIVOS
-# ==========================================
-
-def formatar_nome_arquivo(nome):
-    """Remove acentos e caracteres especiais para nomes de arquivos seguros."""
-    nome = nome.strip().lower()
-    nome = unicodedata.normalize('NFKD', nome).encode('ascii', 'ignore').decode('ascii')
-    nome = re.sub(r'[^a-z0-9_]', '_', nome)
-    return nome
 
 EXTENSOES_PERMITIDAS = {'pdf', 'jpg', 'jpeg', 'png'}
 def arquivo_valido(filename):
@@ -48,6 +37,10 @@ def eucaristia_Cadastro():
             error_message = "O limite de vagas para a turma de Eucaristia foi atingido."
 
     if request.method == 'POST':
+        from routes.validation import validar_inscricao
+        erro = validar_inscricao("Eucaristia")
+        if erro:
+            return render_template("pages/cadastro_Eucaristia.html", error_message=erro), 400
         if error_message:
             return render_template('pages/cadastro_Eucaristia.html', error_message=error_message)
 
@@ -55,10 +48,10 @@ def eucaristia_Cadastro():
             # 1. Criação do Responsável
             novo_Responsavel = Responsavel(
                 id_usuario=current_user.id,
-                nome_responsavel=request.form.get('nome_responsavel'),
-                cpf_responsavel=request.form.get('cpf_responsavel'),
-                telefone_responsavel=request.form.get('telefone_responsavel'),
-                email_responsavel=request.form.get('email_responsavel')
+                nome_responsavel=request.form.get("nome_responsavel") or request.form.get("nome"),
+                cpf_responsavel=request.form.get("cpf_responsavel") or request.form.get("cpf") or "",
+                telefone_responsavel=request.form.get("telefone_responsavel") or request.form.get("telefone_aluno") or "",
+                email_responsavel=request.form.get("email_responsavel") or current_user.email
             )
             database.session.add(novo_Responsavel)
             database.session.flush() # Gera ID do responsável sem commitar parcialmente
@@ -76,6 +69,7 @@ def eucaristia_Cadastro():
             # 3. Criação do Registro do Aluno (Catequisando)
             novo_Catequisando = Catequisando(
                 id_usuario=current_user.id,
+                id_responsavel=novo_Responsavel.id,
                 nome=request.form.get('nome'),
                 idade=request.form.get('data_nascimento'),
                 curso="Eucaristia",
@@ -100,7 +94,7 @@ def eucaristia_Cadastro():
 
             # Define o caminho absoluto para a pasta static/uploads
             base_dir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
-            upload_folder = os.path.join(base_dir, 'static', 'uploads', str(novo_Catequisando.id))
+            upload_folder = os.path.join(current_app.config['UPLOAD_FOLDER'], str(novo_Catequisando.id))
             
             if not os.path.exists(upload_folder):
                 os.makedirs(upload_folder, exist_ok=True)
@@ -113,7 +107,7 @@ def eucaristia_Cadastro():
                 if file and file.filename != '' and arquivo_valido(file.filename):
                     ext = file.filename.split('.')[-1].lower()
                     nome_limpo = formatar_nome_arquivo(novo_Catequisando.nome)
-                    nome_final = f"{campo}_{nome_limpo}.{ext}"
+                    nome_final = f"{campo}_{os.urandom(6).hex()}.{ext}"
                     
                     caminho_local = os.path.join(upload_folder, nome_final)
                     file.save(caminho_local)
@@ -151,6 +145,7 @@ def eucaristia_Cadastro():
                     database.session.add(novo_doc)
 
             database.session.commit()
+            flash('Inscrição enviada! Acompanhe o parecer da secretaria.', 'success')
             return redirect(url_for('user.verificar_situacao'))
 
         except Exception:

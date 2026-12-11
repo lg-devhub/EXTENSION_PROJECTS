@@ -197,7 +197,7 @@
                         <div style="display: flex; align-items: center; gap: 8px; margin-top: 5px;">
                             <span class="status-mini status-{{ doc.status }}">
                                 {% if doc.status == 'analise' %}Em Análise
-                                {% elif doc.status == 'aprovado' %}Aprovado
+                                {% elif doc.status|lower == 'aprovado' %}Aprovado
                                 {% elif doc.status == 'desaprovado' %}Recusado
                                 {% elif doc.status == 'pendencia' %}Pendente
                                 {% endif %}

@@ -94,7 +94,7 @@
         <p>Definir capacidade máxima por curso.</p>
     </a>
 
-    {% set acesso = limites.get('acesso_liberado', 'false') == 'true' %}
+    {% set acesso = limites.get('acesso_liberado', 'true') == 'true' %}
     <a href="javascript:void(0)" class="config-card access-toggle {{ 'access-open' if acesso else 'access-closed' }}" id="btnToggleAcesso" onclick="configurarAcesso('{{ 'false' if acesso else 'true' }}')">
         <div class="toggle-icon-container">
             <i class='bx {{ 'bx-lock-open-alt' if acesso else 'bx-lock-alt' }}'></i>
@@ -210,10 +210,10 @@
         <div style="background: #f0f9ff; border: 1.5px dashed #0ea5e9; border-radius: 16px; padding: 25px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
             <h4 style="color: #0369a1; margin-bottom: 10px;"><i class='bx bxl-google'></i> 2. Cadastro via Google</h4>
             <p style="font-size: 12px; color: #0c4a6e; line-height: 1.5; margin-bottom: 20px;">
-                Peça para o professor escanear este QR Code. Ao logar com o Google, ele se tornará professor automaticamente.
+                Envie o convite apenas ao catequista autorizado. O convite assinado é válido por 7 dias.
             </p>
             <div style="background: white; padding: 12px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 10px;">
-                <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data={{ url_for('auth.google_login_professor', token=professor_invite_token, _external=True)|urlencode }}" alt="QR Code Professor" style="width: 140px; height: 140px; display: block;">
+                <p>Copie o link de convite e compartilhe diretamente com o catequista.</p>
             </div>
             <span style="font-size: 11px; color: #0369a1; font-weight: 800;">GOOGLE MÁGICO</span>
         </div>
@@ -345,7 +345,7 @@ function salvarLimites() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
     }).then(res => res.json()).then(data => {
-        if (data.success) { alert("Limites salvos!"); location.reload(); }
+        if (data.success) { alert("Limites salvos!"); location.reload(); } else alert(data.message || "Não foi possível salvar.");
     });
 }
 
@@ -450,7 +450,7 @@ function executarFechamento() {
     mostrarStep(3);
     const progressInterval = animarProgress();
 
-    fetch('/admin/fechar_ano', { method: 'POST' })
+    fetch('/admin/fechar_ano', { method: 'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({confirmacao:'CONFIRMAR'}) })
     .then(res => res.json())
     .then(data => {
         clearInterval(progressInterval);

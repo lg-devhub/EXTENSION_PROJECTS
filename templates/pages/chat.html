@@ -6,7 +6,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_v2.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/dark_mode.css') }}">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/icons-local.css') }}">
     <style>
         .chat-container {
             display: flex;
@@ -266,7 +266,7 @@
                 if(res.success) {
                     messageInput.value = '';
                     atualizarMensagens();
-                }
+                } else { alert(res.error || 'Não foi possível enviar a mensagem.'); }
             });
         } catch (error) {
             console.error("Erro:", error);

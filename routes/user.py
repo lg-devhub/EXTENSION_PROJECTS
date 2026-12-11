@@ -1,6 +1,6 @@
 import os
 from datetime import datetime
-from flask import Blueprint, render_template, abort, request, redirect, url_for, jsonify, current_app
+from flask import Blueprint, render_template, abort, request, redirect, url_for, jsonify, current_app, flash
 from flask_login import login_required, current_user
 from sqlalchemy.orm import selectinload
 import requests
@@ -154,7 +154,7 @@ def verificar_situacao():
     ).filter_by(id_usuario=current_user.id).all()
     for a in alunos:
         status_texto, _ = calcular_status_inscricao(a)
-        a.status = status_texto
+        a.status_label = status_texto
     return render_template('pages/verificar_situacao.html', alunos=alunos)
 
 @user_bp.route('/minha_ficha/<int:id>')
@@ -166,7 +166,7 @@ def minha_ficha(id):
         abort(403)
     
     status_inscricao, pendencias = calcular_status_inscricao(aluno)
-    resp = Responsavel.query.filter_by(id_usuario=aluno.id_usuario).first()
+    resp = aluno.get_responsavel()
     end = Endereco.query.filter_by(id_responsavel=resp.id).first() if resp else None
     docs = Documento.query.filter_by(id_catequisando=aluno.id).all()
     
@@ -183,11 +183,15 @@ def editar_aluno(id):
     if current_user.nivel == 1 and aluno.id_usuario != current_user.id:
         abort(403)
         
-    resp = Responsavel.query.filter_by(id_usuario=aluno.id_usuario).first()
+    resp = aluno.get_responsavel()
     end = Endereco.query.filter_by(id_responsavel=resp.id).first() if resp else None
     docs = Documento.query.filter_by(id_catequisando=aluno.id).all()
     
     if request.method == 'POST':
+        from routes.validation import validar_inscricao
+        erro = validar_inscricao(aluno.curso, edicao=True)
+        if erro:
+            return render_template('pages/editar_aluno.html', aluno=aluno, responsavel=resp, endereco=end, documentos=docs, error_message=erro), 400
         try:
             # Atualização de dados cadastrais
             aluno.nome = request.form.get('nome')
@@ -204,7 +208,7 @@ def editar_aluno(id):
                 resp.nome_responsavel = request.form.get('nome_responsavel')
                 resp.cpf_responsavel = request.form.get('cpf_responsavel')
                 resp.telefone_responsavel = request.form.get('telefone_responsavel')
-                resp.email_responsavel = request.form.get('email_responsavel')
+                resp.email_responsavel = request.form.get('email_responsavel') or current_user.email
                 
             if end:
                 end.endereco = request.form.get('endereco')
@@ -215,7 +219,7 @@ def editar_aluno(id):
                 
             # Processamento de Novos Documentos (Caminho Absoluto)
             base_dir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
-            upload_folder = os.path.join(base_dir, 'static', 'uploads', str(aluno.id))
+            upload_folder = os.path.join(current_app.config['UPLOAD_FOLDER'], str(aluno.id))
             os.makedirs(upload_folder, exist_ok=True)
                 
             documentos_campos = {
@@ -238,11 +242,12 @@ def editar_aluno(id):
                 file = request.files.get(campo)
                 if file and file.filename != '' and arquivo_valido(file.filename):
                     ext = file.filename.split('.')[-1].lower()
-                    nome_final = f"{campo}_{formatar_nome_arquivo(aluno.nome)}.{ext}"
+                    nome_final = f"{campo}_{os.urandom(6).hex()}.{ext}"
                     caminho_local = os.path.join(upload_folder, nome_final)
                     file.save(caminho_local)
                     caminho_db = f"uploads/{aluno.id}/{nome_final}"
                     
+                    link_drive = None
                     # --- Upload Imediato para Google Drive (Evita perda de arquivos no Render) ---
                     try:
                         from functions.google_drive import buscar_ou_criar_pasta, upload_arquivo, PASTA_EUCARISTIA_ID, PASTA_CRISMA_ID
@@ -254,23 +259,25 @@ def editar_aluno(id):
                         
                         res = upload_arquivo(caminho_local, nome_final, p_aluno)
                         if res:
-                            caminho_db = res.get('webViewLink')
+                            link_drive = res.get('webViewLink')
                     except Exception as drive_err:
                         print(f"Erro no upload Drive (Edição): {drive_err}")
 
                     doc_existente = next((d for d in docs if d.tipo_documento == campo), None)
                     if doc_existente:
                         doc_existente.caminho_arquivo = caminho_db
+                        doc_existente.link_drive = link_drive
                         doc_existente.status = 'analise'
                     else:
                         novo_doc = Documento(id_catequisando=aluno.id, nome_documento=label, 
-                                           tipo_documento=campo, caminho_arquivo=caminho_db, status='analise')
+                                           tipo_documento=campo, caminho_arquivo=caminho_db, link_drive=link_drive, status='analise')
                         database.session.add(novo_doc)
                         
+            aluno.status = 'analise'
+            aluno.id_turma = None
+            aluno.texto_retorno = None
             database.session.commit()
-            status_texto, _ = calcular_status_inscricao(aluno)
-            aluno.status = status_texto
-            database.session.commit()
+            flash('Alterações salvas. A ficha voltou para análise.', 'success')
             
             return redirect(url_for('user.minha_ficha', id=aluno.id))
             
@@ -288,8 +295,8 @@ def editar_aluno(id):
 @login_required_nivel(3)
 def dashboard_professor():
     """Dashboard para professores."""
-    qtd_e = Catequisando.query.filter_by(curso="Eucaristia").count()
-    qtd_c = Catequisando.query.filter_by(curso="Crisma").count()
+    qtd_e = Catequisando.query.join(Turma).filter(Turma.id_professor == current_user.id, Catequisando.curso == "Eucaristia").count()
+    qtd_c = Catequisando.query.join(Turma).filter(Turma.id_professor == current_user.id, Catequisando.curso == "Crisma").count()
     comunicados = Comunicado.query.filter(Comunicado.destinatario.in_(['professores', 'todos'])).order_by(Comunicado.data_publicacao.desc()).limit(5).all()
     compromissos = Cronograma.query.filter(Cronograma.destinatario.in_(['professores', 'todos'])).order_by(Cronograma.data_publicacao.desc()).limit(5).all()
     return render_template('pages/dashboard_professor.html', 
@@ -350,5 +357,5 @@ def ficha_aluno_professor(id_aluno):
     if not aluno.turma or aluno.turma.id_professor != current_user.id:
         abort(403)
     
-    responsavel = Responsavel.query.filter_by(id_usuario=aluno.id_usuario).first()
+    responsavel = aluno.get_responsavel()
     return render_template('pages/professor_ficha_aluno.html', aluno=aluno, responsavel=responsavel)

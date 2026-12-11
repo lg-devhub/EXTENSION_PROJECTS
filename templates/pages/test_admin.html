@@ -8,6 +8,7 @@
 {% endblock %}
 
 {% block content %}
+<div class="portal-banner"><div><small>Secretaria paroquial</small><h2>Central de gestão da catequese</h2><p>Revise inscrições, organize os catequistas e prepare as turmas do ano letivo.</p></div><a href="{{ url_for('admin.alunos_catequese') }}">Analisar inscrições →</a></div>
 <!-- Stats Row -->
 <div class="stats-row">
     <div class="stat-card blue-border">
@@ -104,7 +105,7 @@
             <div class="list-item">
                 <div class="item-info">
                     <div class="item-icon blue">
-                        <img src="https://ui-avatars.com/api/?name={{ aluno.nome|urlencode }}&background=eff6ff&color=2563eb&bold=true" style="width: 100%; border-radius: 50%;">
+                        <span class="local-avatar">{{ aluno.nome[0]|upper }}</span>
                     </div>
                     <div class="item-text">
                         <h3>{{ aluno.nome }}</h3>

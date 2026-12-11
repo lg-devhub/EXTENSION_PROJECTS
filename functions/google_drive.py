@@ -22,6 +22,8 @@ def get_drive_service():
     Autentica e retorna o serviço do Google Drive.
     Utiliza o Refresh Token para obter acesso permanente sem intervenção manual.
     """
+    if not all((CLIENT_ID, CLIENT_SECRET, REFRESH_TOKEN)):
+        return None
     try:
         creds = Credentials(
             None,
@@ -82,7 +84,7 @@ def upload_arquivo(caminho_local, nome_drive, pasta_id):
     Retorna o dicionário com ID e webViewLink (link público para visualização).
     """
     service = get_drive_service()
-    if not service: return None
+    if not service or not pasta_id: return None
 
     # Detecta automaticamente o tipo de arquivo (jpg, png, pdf, etc)
     mime = mimetypes.guess_type(caminho_local)[0] or 'application/octet-stream'
@@ -102,15 +104,6 @@ def upload_arquivo(caminho_local, nome_drive, pasta_id):
             fields='id, webViewLink'
         ).execute()
 
-        # Torna o arquivo público para visualização (necessário para o Render/Usuário ver)
-        try:
-            service.permissions().create(
-                fileId=arquivo.get('id'),
-                body={'type': 'anyone', 'role': 'reader'}
-            ).execute()
-        except Exception as perm_err:
-            print(f"Aviso: Não foi possível definir permissões públicas: {perm_err}")
-        
         return arquivo
     except Exception as e:
         error_msg = f"ERRO GERAL NO UPLOAD DO ARQUIVO '{nome_drive}': {e}\n"

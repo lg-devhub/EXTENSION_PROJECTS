@@ -278,7 +278,7 @@ async function buscarCEP() {
     if (cep.length !== 8) return;
 
     limparErroCEP();
-    limparCamposEndereco();
+    // Preserva o endereço já digitado em caso de falha da consulta.
 
     const originalPlaceholder = inputCep.placeholder;
     inputCep.placeholder = 'Buscando...';
@@ -292,11 +292,12 @@ async function buscarCEP() {
         inputCep.disabled = false;
         inputCep.placeholder = originalPlaceholder;
 
-        if (resp.status === 404 || data.error) {
+        if (resp.status === 404) {
             mostrarErroCEP('❌ CEP não encontrado. Verifique os dígitos.', 'erro');
             return;
         }
 
+        if (!resp.ok || data.error) throw new Error('Serviço indisponível');
         // 1. Preenchimento Automático (Sempre preenche se o CEP for válido)
         const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
         setVal('endereco', data.logradouro);

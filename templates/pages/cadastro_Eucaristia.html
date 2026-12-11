@@ -42,6 +42,7 @@
 {% endblock %}
 
 {% block content %}
+<div class="section-guide"><strong>Antes de começar:</strong> tenha em mãos os dados do inscrito, do responsável e os documentos em PDF, JPG ou PNG. Confira tudo antes de enviar.</div>
 <div class="container">
     <div class="card">
         <form class="form" id="form-eucaristia" action="{{ url_for('user.rota_Eucaristia') }}" method="POST" enctype="multipart/form-data">
@@ -60,23 +61,23 @@
                 <h3><i class='bx bx-user' style="font-size: 1.2em;"></i> Dados do Inscrito</h3>
                 <div class="form-group">
                     <label>Nome Completo *</label>
-                    <input id="nome" name="nome" type="text" placeholder="Nome completo do inscrito" required>
+                    <input id="nome" name="nome" type="text" placeholder="Nome completo do inscrito" required value="{{ request.form.get('nome', '') }}">
                 </div>
                 <div class="row">
                     <div class="form-group">
                         <label>Data de Nascimento *</label>
-                        <input id="data_nascimento" name="data_nascimento" type="date" onchange="validarIdadeEucaristia()" required>
+                        <input id="data_nascimento" name="data_nascimento" type="date" onchange="validarIdadeEucaristia()" required value="{{ request.form.get('data_nascimento', '') }}">
                         <div id="idade-erro" style="display: none; background: #fff1f2; border: 1px solid #fda4af; color: #9f1239; padding: 15px; border-radius: 10px; margin-top: 10px; font-size: 0.9em; line-height: 1.5;"></div>
                     </div>
                     <div class="form-group">
                         <label>CPF</label>
-                        <input id="cpf" name="cpf" type="text" placeholder="000.000.000-00">
+                        <input id="cpf" name="cpf" type="text" placeholder="000.000.000-00" value="{{ request.form.get('cpf', '') }}">
                     </div>
                 </div>
                 <div class="row">
                     <div class="form-group">
                         <label>RG</label>
-                        <input id="rg" name="rg" type="text" placeholder="00.000.000-0">
+                        <input id="rg" name="rg" type="text" placeholder="00.000.000-0" value="{{ request.form.get('rg', '') }}">
                     </div>
                     <div class="form-group">
                         <label>Batizado *</label>
@@ -115,13 +116,13 @@
                         <div class="autocomplete-wrap">
                             <input id="instituicao_ensino" name="instituicao_ensino" type="text"
                                 placeholder="Digite o nome da escola..." autocomplete="off"
-                                oninput="filtrarEscola(this.value)">
+                                oninput="filtrarEscola(this.value)" value="{{ request.form.get('instituicao_ensino', '') }}">
                             <ul class="autocomplete-list" id="lista-escolas"></ul>
                         </div>
                     </div>
                     <div class="form-group">
                         <label>Série / Ano / Grau *</label>
-                        <input id="serie_ano_grau" name="serie_ano_grau" type="text" placeholder="Ex: 5º Ano">
+                        <input id="serie_ano_grau" name="serie_ano_grau" type="text" placeholder="Ex: 5º Ano" value="{{ request.form.get('serie_ano_grau', '') }}">
                     </div>
                 </div>
             </div>
@@ -140,21 +141,21 @@
                     <h3><i class='bx bx-group' style="font-size: 1.2em;"></i> Dados do Responsável</h3>
                     <div class="form-group">
                         <label>Nome do Responsável *</label>
-                        <input id="nome_responsavel" name="nome_responsavel" type="text" placeholder="Nome completo" required>
+                        <input id="nome_responsavel" name="nome_responsavel" type="text" placeholder="Nome completo" required value="{{ request.form.get('nome_responsavel', '') }}">
                     </div>
                     <div class="row">
                         <div class="form-group">
                             <label>CPF do Responsável *</label>
-                            <input id="cpf_responsavel" name="cpf_responsavel" type="text" placeholder="000.000.000-00" required>
+                            <input id="cpf_responsavel" name="cpf_responsavel" type="text" placeholder="000.000.000-00" required value="{{ request.form.get('cpf_responsavel', '') }}">
                         </div>
                         <div class="form-group">
                             <label>Telefone *</label>
-                            <input id="telefone_responsavel" name="telefone_responsavel" type="text" placeholder="(00) 00000-0000" required>
+                            <input id="telefone_responsavel" name="telefone_responsavel" type="text" placeholder="(00) 00000-0000" required value="{{ request.form.get('telefone_responsavel', '') }}">
                         </div>
                     </div>
                     <div class="form-group">
                         <label>E-mail *</label>
-                        <input id="email_responsavel" name="email_responsavel" type="email" placeholder="exemplo@email.com" required>
+                        <input id="email_responsavel" name="email_responsavel" type="email" placeholder="exemplo@email.com" required value="{{ request.form.get('email_responsavel', '') }}">
                     </div>
                 </div>
 
@@ -163,27 +164,27 @@
                     <h3><i class='bx bx-map' style="font-size: 1.2em;"></i> Endereço</h3>
                     <div class="form-group">
                         <label>CEP *</label>
-                        <input id="cep" name="cep" type="text" placeholder="00000-000" maxlength="9" required>
+                        <input id="cep" name="cep" type="text" placeholder="00000-000" maxlength="9" required value="{{ request.form.get('cep', '') }}">
                         <div id="cep-erro" style="display: none; background: #fff1f2; border: 1px solid #fda4af; color: #9f1239; padding: 15px; border-radius: 10px; margin-top: 10px; font-size: 0.9em; line-height: 1.5;"></div>
                     </div>
                     <div class="form-group">
                         <label>Logradouro *</label>
-                        <input id="endereco" name="endereco" type="text" placeholder="Rua, número, complemento" required>
+                        <input id="endereco" name="endereco" type="text" placeholder="Rua, número, complemento" required value="{{ request.form.get('endereco', '') }}">
                     </div>
                     <div class="row">
                         <div class="form-group">
                             <label>Bairro *</label>
-                            <input id="bairro" name="bairro" type="text" placeholder="Seu bairro" required>
+                            <input id="bairro" name="bairro" type="text" placeholder="Seu bairro" required value="{{ request.form.get('bairro', '') }}">
                         </div>
                         <div class="form-group">
                             <label>Cidade *</label>
-                            <input id="cidade" name="cidade" type="text" placeholder="Sua cidade" required readonly>
+                            <input id="cidade" name="cidade" type="text" placeholder="Sua cidade" required value="{{ request.form.get('cidade', '') }}">
                         </div>
                     </div>
                     <div class="row">
                         <div class="form-group">
                             <label>Estado *</label>
-                            <input id="estado" name="estado" type="text" placeholder="UF" required readonly>
+                            <input id="estado" name="estado" type="text" placeholder="UF" required value="{{ request.form.get('estado', '') }}">
                         </div>
                     </div>
                 </div>
@@ -200,7 +201,7 @@
                         <div class="file-box">
                             <button type="button" onclick="upload('foto')">Escolher arquivo</button>
                             <span class="file-name" id="nome-foto">Nenhum arquivo escolhido</span>
-                            <input id="foto" name="foto" type="file" style="display:none" onchange="showFile(this,'nome-foto')" accept=".jpg,.jpeg,.png,.pdf" required>
+                            <input id="foto" name="foto" type="file" style="position:absolute;width:1px;height:1px;opacity:0" onchange="showFile(this,'nome-foto')" accept=".jpg,.jpeg,.png,.pdf" required>
                         </div>
                     </div>
 
@@ -209,7 +210,7 @@
                         <div class="file-box">
                             <button type="button" onclick="upload('batismo')">Escolher arquivo</button>
                             <span class="file-name" id="nome-batismo">Nenhum arquivo escolhido</span>
-                            <input id="batismo" name="batismo" type="file" style="display:none" onchange="showFile(this,'nome-batismo')" accept=".jpg,.jpeg,.png,.pdf">
+                            <input id="batismo" name="batismo" type="file" style="position:absolute;width:1px;height:1px;opacity:0" onchange="showFile(this,'nome-batismo')" accept=".jpg,.jpeg,.png,.pdf">
                         </div>
                     </div>
 
@@ -218,7 +219,7 @@
                         <div class="file-box">
                             <button type="button" onclick="upload('doc_id')">Escolher arquivo</button>
                             <span class="file-name" id="nome-doc_id">Nenhum arquivo escolhido</span>
-                            <input id="doc_id" name="doc_id" type="file" style="display:none" onchange="showFile(this,'nome-doc_id')" accept=".jpg,.jpeg,.png,.pdf" required>
+                            <input id="doc_id" name="doc_id" type="file" style="position:absolute;width:1px;height:1px;opacity:0" onchange="showFile(this,'nome-doc_id')" accept=".jpg,.jpeg,.png,.pdf" required>
                         </div>
                     </div>
 
@@ -227,7 +228,7 @@
                         <div class="file-box">
                             <button type="button" onclick="upload('comprovante')">Escolher arquivo</button>
                             <span class="file-name" id="nome-comprovante">Nenhum arquivo escolhido</span>
-                            <input id="comprovante" name="comprovante" type="file" style="display:none" onchange="showFile(this,'nome-comprovante')" accept=".jpg,.jpeg,.png,.pdf" required>
+                            <input id="comprovante" name="comprovante" type="file" style="position:absolute;width:1px;height:1px;opacity:0" onchange="showFile(this,'nome-comprovante')" accept=".jpg,.jpeg,.png,.pdf" required>
                         </div>
                     </div>
 

@@ -200,6 +200,10 @@
             </div>
         </div>
 
+        <form method="post" action="{{ url_for('admin.excluir_aluno', id=aluno.id) }}" class="no-print" onsubmit="return confirm('Excluir esta inscrição e suas mensagens e documentos do cadastro?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn-status reject" type="submit">Excluir inscrição</button>
+        </form>
         <!-- Parecer Final -->
         <div class="no-print" style="background: #f8fafc; padding: 30px; border-radius: 20px; border: 1px solid #e2e8f0; margin-top: 40px;">
             <h3 style="font-size: 14px; font-weight: 800; color: #0f172a; text-transform: uppercase; margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
@@ -257,7 +261,7 @@ function openConfirmModal(action) {
         icon.className = 'modal-icon approve';
         iconInner.className = 'bx bx-check-shield';
         title.innerText = 'Aprovar Cadastro';
-        message.innerText = 'Você tem certeza que deseja aprovar o cadastro de {{ aluno.nome }}? O status será atualizado para "Aprovado".';
+        message.innerText = 'Você tem certeza que deseja aprovar o cadastro de ' + {{ aluno.nome|tojson }} + '? O status será atualizado para Aprovado.';
         btnConfirm.innerText = 'Confirmar Aprovação';
         btnConfirm.style.background = '#16a34a';
     } else {

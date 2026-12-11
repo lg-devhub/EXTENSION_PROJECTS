@@ -24,16 +24,13 @@ def login_required_nivel(niveis_permitidos, lm=None):
     """
     Restringe acesso baseado no nível ou lista de níveis.
     Níveis: 1 (Usuário), 2 (Admin), 3 (Professor).
-    O Admin (2) sempre tem acesso a tudo.
+    Cada rota declara os níveis autorizados.
     """
     if isinstance(niveis_permitidos, int):
         permitidos = [niveis_permitidos]
     else:
         permitidos = list(niveis_permitidos)
     
-    # Admin sempre incluído
-    if 2 not in permitidos:
-        permitidos.append(2)
 
     def decorator(f):
         @functools.wraps(f)
@@ -54,7 +51,7 @@ def calcular_status_inscricao(aluno):
     essa decisão é respeitada e não é sobrescrita pelo cálculo de documentos.
     """
     # Se o admin já tomou uma decisão explícita, respeitar
-    if aluno.status == 'Aprovado':
+    if aluno.status in ('Aprovado', 'aprovado'):
         return "Aprovado", []
     if aluno.status == 'pendencia':
         return "Pendente", [aluno.texto_retorno or "Coordenador solicitou correção"]
@@ -101,6 +98,8 @@ def calcular_status_inscricao(aluno):
             pendencias.append(label_map.get(doc_tipo, label))
         elif status == 'desaprovado':
             divergencias.append(label_map.get(doc_tipo, label))
+        elif status.lower() != 'aprovado':
+            em_analise.append(label_map.get(doc_tipo, label))
     
     if divergencias:
         return "Divergência na documentação", divergencias
@@ -109,7 +108,7 @@ def calcular_status_inscricao(aluno):
     if em_analise:
         return "Em Análise", em_analise
     
-    return "Aprovado", []
+    return "Em Análise", []  # aguarda parecer final da secretaria
 
 def mapear_status(status_str):
     """Converte slugs de status técnicos para labels amigáveis ao usuário."""

@@ -1,0 +1,39 @@
+/* Camada de identidade visual do portal. Preserva os componentes existentes. */
+:root { --parish-ink:#17394e; --parish-teal:#176b72; --parish-gold:#b88943; }
+body { font-family: Inter, "Segoe UI", system-ui, sans-serif; }
+body.portal { background:#edf2f4; }
+.portal .sidebar { border-radius:0; border-right:1px solid #d9e3e7; padding:24px 15px; background:#fff; }
+.portal .sidebar-logo { border-bottom:1px solid #e3eaed; padding:0 8px 22px; margin-bottom:20px; }
+.portal .nav-menu { gap:3px; }
+.portal .nav-item { margin:0; padding:10px; border-radius:10px; min-height:46px; font-size:13px; }
+.portal .nav-item.active { background:#e5f2f2; color:#155c63; }
+.portal .nav-item.active::before { background:#176b72; }
+.portal .nav-item.active i { background:#176b72!important; }
+.portal .nav-section { color:#71828c;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1.3px;padding:15px 10px 5px; }
+.portal .top-header { border-bottom:1px solid #d9e3e7; padding-bottom:20px; margin-bottom:24px; }
+.portal .welcome-text h1 { color:var(--parish-ink); letter-spacing:-1px; }
+.portal .welcome-text p { color:#536977; }
+.portal .portal-banner { background:linear-gradient(115deg,#17394e,#176b72); color:#fff; border-radius:18px; padding:24px 28px; display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:24px; position:relative;overflow:hidden; }
+.portal .portal-banner::after { content:"";position:absolute;width:220px;height:220px;border:30px solid #ffffff0b;border-radius:50%;right:-70px;top:-92px;pointer-events:none; }
+.portal .portal-banner h2 { font-size:22px; margin:5px 0 8px; color:#fff; }
+.portal .portal-banner p { color:#e0f4f4; font-size:14px;line-height:1.5; }
+.portal .portal-banner small { color:#f5d9a5; text-transform:uppercase; font-weight:700;letter-spacing:1.5px; }
+.portal .portal-banner a { background:#fff; color:#155c63;text-decoration:none;font-weight:700;padding:12px 17px;border-radius:10px; flex-shrink:0; position:relative;z-index:1; }
+.portal .panel,.portal .stat-card,.portal .card { border:1px solid #dfe8eb;box-shadow:0 5px 16px #17394e08; }
+.portal .panel a,.portal .course-card,.portal button { transition:background .18s,border-color .18s,box-shadow .18s,transform .18s; }
+.portal a:focus-visible,.portal button:focus-visible,.portal input:focus-visible,.portal select:focus-visible,.portal textarea:focus-visible { outline:3px solid #b88943;outline-offset:3px; }
+.portal .section h3 { border-left:4px solid #b88943; padding-left:12px; color:#17394e; }
+.portal .section { scroll-margin-top:100px; }
+.portal .portal-flash { background:#e7f5ee;color:#165737;border:1px solid #b7e2c8;border-radius:12px;padding:15px 18px;margin-bottom:18px;font-weight:600; }
+.portal .portal-flash.error { background:#fce8e8;color:#8c2525;border-color:#eababa; }
+.portal .file-box { flex-wrap:wrap;overflow-wrap:anywhere; }
+.portal .form-group { min-width:0; }
+.portal .form-group input,.portal .form-group select,.portal .form-group textarea { max-width:100%; }
+.portal .form-group label { line-height:1.4; }
+.portal .section-guide { padding:15px 18px;background:#e5f2f2;border-radius:12px;margin-bottom:20px;color:#155c63;line-height:1.5;font-size:14px; }
+.portal .local-avatar { display:grid;place-items:center;width:100%;height:100%;background:#e0efef;color:#176b72;font-weight:700;font-size:12px; }
+html[data-theme="dark"] .portal .portal-banner { background:linear-gradient(115deg,#193d50,#195c62); }
+@media(max-width:1024px){ .portal .portal-banner{padding:20px;flex-wrap:wrap} .portal .portal-banner h2{font-size:19px} .portal .nav-section{padding-top:8px} .portal .mhp-menu-btn{min-width:44px;min-height:44px} }
+@media(max-width:600px){ .portal .main-content{min-width:0;max-width:100%} .portal .portal-banner a{width:100%;text-align:center} .portal .section{padding-left:0;padding-right:0} .portal .file-box{gap:8px} .portal .ficha-grid{grid-template-columns:minmax(0,1fr)!important} .portal .info-card,.portal .profile-card{min-width:0;overflow-wrap:anywhere} .portal #form-finalizar>div{grid-template-columns:1fr!important} }
+@media(prefers-reduced-motion:reduce){ *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important;} }
+@media print { .portal-banner,.portal-flash,.mobile-header-premium,.adm-bottom-nav,.sidebar-overlay{display:none!important;} }
